@@ -1,0 +1,761 @@
+"""The Binary Ninja glue (plugin.py, bn_adapter.py) against the fake API in tests/fake_binaryninja."""
+
+import importlib.util
+import os
+import random
+import string
+import struct
+from types import SimpleNamespace
+
+import binaryninja as bn
+import pytest
+
+import synth
+from nt_types import bn_adapter as A
+from nt_types import plugin as P
+from nt_types.core import headers, prototypes
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PEB64_LOAD = bytes.fromhex("65488b042560000000")  # mov rax, gs:[60h]
+PEB32_LOAD = bytes.fromhex("64a130000000")  # mov eax, fs:[30h]
+LAST_ERROR64 = bytes.fromhex("658b042568000000")  # mov eax, gs:[68h]
+THREAD64_LOAD = bytes.fromhex("65488b042588010000")  # mov rax, gs:[188h]
+
+EXPECTED_COMMANDS = {
+    "NT Types\\Define Native Types (PEB/TEB/PE)": "view",
+    "NT Types\\Apply ntdll Prototypes": "view",
+    "NT Types\\Apply Prototype at Address...": "address",
+    "NT Types\\Annotate PEB/TEB Accesses": "view",
+    "NT Types\\Annotate PEB/TEB Accesses in Current Function": "function",
+    "NT Types\\Remove PEB/TEB Annotations": "view",
+    "NT Types\\Remove PEB/TEB Annotations in Current Function": "function",
+    "NT Types\\Define KUSER_SHARED_DATA": "view",
+    "NT Types\\Apply PE Header Types at Address...": "address",
+    "NT Types\\Show Type Layout...": "view",
+    "NT Types\\List Bundled Prototypes": "view",
+}
+
+
+@pytest.fixture(autouse=True)
+def _fresh_registration(monkeypatch):
+    monkeypatch.setattr(P, "_REGISTERED", False)
+
+
+def _registered():
+    P.register()
+    return {c["name"]: c for c in bn.PluginCommand.registered}
+
+
+def _command(name):
+    return _registered()[f"NT Types\\{name}"]["action"]
+
+
+def _view(arch="x86_64", **kwargs):
+    return bn.BinaryView(b"\x00" * 0x100, start=0x1000, arch=arch, **kwargs)
+
+
+def _logged(level):
+    return [text for lvl, text, _logger in bn.LOG if lvl == level]
+
+
+def _report_text(title):
+    return next(contents for _v, t, contents, _p in reversed(bn.REPORTS) if t == title)
+
+
+# --------------------------------------------------------------------------- registration
+
+
+def test_register_commands_and_settings():
+    commands = _registered()
+    assert {name: c["kind"] for name, c in commands.items()} == EXPECTED_COMMANDS
+    assert all(c["description"] for c in commands.values())
+    settings = bn.Settings()
+    for name, props in P.SETTINGS:
+        assert settings.contains(f"nt_types.{name}")
+    for name in ("overwriteVariables", "addTags", "defineAliases", "createPeSymbols", "syscallTable"):
+        assert settings.contains(f"nt_types.{name}")
+    P.register()  # idempotent
+    assert len(bn.PluginCommand.registered) == len(EXPECTED_COMMANDS)
+    # command labels that open a dialog end with "...", as Binary Ninja's own do
+    assert all(name.endswith("...") for name in EXPECTED_COMMANDS if "Address" in name or "Layout" in name)
+
+
+def test_entry_point_registers_under_any_package_name():
+    package = "pkg_" + "".join(random.choice(string.ascii_lowercase) for _ in range(12))
+    spec = importlib.util.spec_from_file_location(package, os.path.join(ROOT, "__init__.py"),
+                                                  submodule_search_locations=[ROOT])
+    module = importlib.util.module_from_spec(spec)
+    import sys
+    sys.modules[package] = module
+    try:
+        spec.loader.exec_module(module)
+        assert {c["name"] for c in bn.PluginCommand.registered} == set(EXPECTED_COMMANDS)
+    finally:
+        for name in [m for m in sys.modules if m == package or m.startswith(package + ".")]:
+            del sys.modules[name]
+
+
+def test_validity_checks():
+    commands = _registered()
+    view = _view()
+    arm = bn.BinaryView(b"\x00" * 16, arch="aarch64", address_size=None)
+    func = view.add_fake_function(0x1000, [(0x1000, b"\xc3")])
+    arm_func = arm.add_fake_function(0, [(0, b"\x00\x00\x00\x00")])
+    assert commands["NT Types\\Define Native Types (PEB/TEB/PE)"]["is_valid"](view) is True
+    assert commands["NT Types\\Define Native Types (PEB/TEB/PE)"]["is_valid"](None) is False
+    assert commands["NT Types\\Annotate PEB/TEB Accesses in Current Function"]["is_valid"](view, func) is True
+    assert commands["NT Types\\Annotate PEB/TEB Accesses in Current Function"]["is_valid"](arm, arm_func) is False
+    assert commands["NT Types\\Annotate PEB/TEB Accesses"]["is_valid"](view) is True
+    assert commands["NT Types\\Annotate PEB/TEB Accesses"]["is_valid"](arm) is False  # no x86/x64 code
+
+
+def test_options_defaults_and_invalid_values():
+    P._register_settings()
+    options = P.Options.from_settings()
+    assert options == P.Options("auto", False, False, True, True, "auto", True, False, True, True, True, "none")
+    bn.Settings().set_string("nt_types.bitness", "bogus")
+    assert P.Options.from_settings().bitness == "auto"
+    bn.Settings().set_string("nt_types.syscallTable", "24H2")
+    assert P.Options.from_settings().syscall_table == "24h2"
+    bn.Settings.reset()
+    assert P.Options.from_settings() == options  # unregistered keys fall back to our defaults
+
+
+def test_setting_descriptions_name_their_scope():
+    props = dict(P.SETTINGS)
+    assert "Overwrite typed variables" in props["overwritePrototypes"]["description"]
+    assert "Annotate PEB/TEB Accesses" in props["overwriteVariables"]["description"]
+    assert props["overwriteVariables"]["default"] is False
+
+
+# --------------------------------------------------------------------------- type import
+
+
+def test_define_native_types_command():
+    view = _view()
+    task = _command("Define Native Types (PEB/TEB/PE)")(view)
+    expected = {headers.type_name(n, 64) for n in headers.HEADER_NAMES}
+    assert expected <= set(task.summary.defined)
+    assert expected <= set(view.types)
+    assert "_KTHREAD" not in view.types  # opaque: declared, never defined
+    assert {"PEB", "PPEB", "TEB", "PTEB", "RTL_CRITICAL_SECTION"} <= set(task.summary.aliases)
+    assert "KPCR" not in task.summary.aliases  # no kernel structures in a user-mode view
+    assert set(view.metadata[A.METADATA_KEY]) >= set(task.summary.defined) | set(task.summary.aliases)
+    assert task.summary.style == "bn" and task.summary.parser == "view"  # no platform: parsed in the view
+    assert view.undo_groups >= 1
+    assert "Aliases defined" in _report_text("NT Types: types")
+    with_platform = _view(platform=bn.Platform(bn.Architecture("x86_64")))
+    assert A.import_types(with_platform, ["PEB64"]).parser == "isolated"
+    assert any("syntax" in t for t in _logged("debug"))  # parser details are debug output
+
+
+def test_aliases_respect_existing_names():
+    view = _view(platform=bn.Platform(bn.Architecture("x86_64"), types={"PPEB": bn.Type("struct winternl_PEB*")}))
+    A.import_types(view, ["PEB64", "TEB64"])
+    defined = A.define_aliases(view, 64)
+    assert "PEB" in defined and "PPEB" not in defined and "KPCR" not in defined
+    assert A.define_aliases(view, 64) == [] or "PEB" not in A.define_aliases(view, 64)
+
+
+def test_import_keeps_foreign_user_types_and_replaces_own():
+    view = _view()
+    view.types["PEB64"] = bn.Type("struct PEB64", width=0x10)
+    summary = A.import_types(view, ["PEB64"])
+    assert "PEB64" in summary.kept and "PEB64" not in summary.defined
+    assert any("PEB64" in w and "0x10" in w for w in summary.warnings)
+    again = A.import_types(view, ["TEB64"])
+    assert "UNICODE_STRING64" in again.defined  # defined by us before: replaced, not kept
+    replaced = A.import_types(view, ["PEB64"], replace_user_types=True)
+    assert "PEB64" in replaced.defined
+
+
+def test_import_falls_back_to_less_specific_syntax():
+    bn.STATE["reject"] = {"isolated": ["__offset", "__ptr64"], "view": ["__offset", "__ptr64"]}
+    summary = A.import_types(_view(), ["PEB64"])
+    assert summary.style in ("compat", "portable")
+    assert any("fallback" in w for w in summary.warnings)
+    bn.STATE["reject"] = {"isolated": ["struct"], "view": ["struct"]}
+    with pytest.raises(A.TypeImportError):
+        A.import_types(_view(), ["PEB64"])
+
+
+def test_bitness_setting_both_and_kernel_import():
+    P._register_settings()
+    bn.Settings().set_string("nt_types.bitness", "both")
+    view = _view()
+    task = P.import_native_types(view)
+    assert {"PEB32", "PEB64", "TEB32", "TEB64"} <= set(task.summary.defined)
+    bn.Settings().set_string("nt_types.imageMode", "kernel")
+    kernel = P.import_native_types(_view())
+    assert {"KPCR32", "KPCR64", "KPRCB64"} <= set(kernel.summary.defined)
+
+
+def test_task_failure_is_shown_to_the_user():
+    bn.STATE["ui"] = True
+    bn.STATE["reject"] = {"isolated": ["struct"], "view": ["struct"]}
+    task = P.import_native_types(_view())
+    assert task.summary is None
+    assert bn.MAIN_THREAD and bn.MESSAGES[-1][3] == bn.MessageBoxIcon.ErrorIcon
+    assert "Define Native Types failed" in bn.MESSAGES[-1][1] and "See the log" in bn.MESSAGES[-1][1]
+
+
+# --------------------------------------------------------------------------- prototypes
+
+
+def test_apply_ntdll_prototypes_to_functions_and_imports():
+    view = _view()
+    func = view.add_fake_function(0x1000, [(0x1000, b"\xc3")], name="NtClose", user_name=True)
+    kept = view.add_fake_function(0x1010, [(0x1010, b"\xc3")], name="ZwQueryInformationProcess", user_name=True)
+    kept.has_user_type = True
+    other = view.add_fake_function(0x1020, [(0x1020, b"\xc3")], name="main", user_name=True)
+    view.add_fake_function(0x1030, [(0x1030, b"\xc3")], name="EtwEventWrite", user_name=True)
+    view.symbols.append(bn.Symbol(bn.SymbolType.ImportAddressSymbol, 0x1080, "__imp_NtAllocateVirtualMemory"))
+    task = _command("Apply ntdll Prototypes")(view)
+    summary = task.summary
+    assert (summary.functions, summary.imports, summary.kept, summary.errors) == (2, 1, 1, 0)
+    assert "NtClose" in func.user_type.text and other.user_type is None
+    pointer = view.data_vars[0x1080].type
+    assert pointer.type_class == bn.TypeClass.PointerTypeClass and "NtAllocateVirtualMemory" in pointer.target.text
+    assert "MEM_ALLOCATION_TYPE AllocationType" in pointer.target.text  # flag parameters use the enumerations
+    assert {"NTSTATUS", "HANDLE"} <= set(summary.support_types)
+    report = _report_text("NT Types: prototypes")
+    assert "0x1000 function NtClose: NTSTATUS NtClose(HANDLE Handle)" in report  # the applied prototype
+    assert "kept (it has a user type; set nt_types.overwritePrototypes" in report
+    assert "Already up to date" in report and view.undo_groups == 1  # one undo step for everything
+    again = P.apply_ntdll_prototypes(view).summary
+    assert (again.functions, again.up_to_date, again.kept) == (0, 3, 1)  # re-runs are not "kept"
+
+
+def test_prototypes_skip_other_bitness_and_mismatched_ret():
+    view = _view("x86")
+    unwind = view.add_fake_function(0x1000, [(0x1000, b"\xc3")], name="RtlVirtualUnwind", user_name=True)
+    close = view.add_fake_function(0x1010, [(0x1010, b"\xc3")], name="NtClose", user_name=True)
+    close.stack_adjustment = bn.OffsetWithConfidence(8)  # ret 8: not NtClose (ret 4)
+    good = view.add_fake_function(0x1020, [(0x1020, b"\xc3")], name="RtlInitUnicodeString", user_name=True)
+    good.stack_adjustment = bn.OffsetWithConfidence(8)
+    summary = P.apply_ntdll_prototypes(view).summary
+    assert unwind.user_type is None and close.user_type is None and good.user_type is not None
+    assert summary.skipped == 2
+    report = _report_text("NT Types: prototypes")
+    assert "exists only in the 64-bit ntdll.dll" in report and "returns with ret 0x8" in report
+
+
+def test_nothing_found_explains_why():
+    P.apply_ntdll_prototypes(_view())
+    assert "No function or import with the name of a bundled ntdll export" in _report_text("NT Types: prototypes")
+
+
+def test_smaller_platform_types_are_replaced():
+    platform = bn.Platform(bn.Architecture("x86_64"), types={
+        "PROCESSINFOCLASS": SimpleNamespace(members=[1, 2, 3], width=4),
+        "HANDLE": bn.Type("void*", width=8)})
+    view = _view(platform=platform)
+    view.add_fake_function(0x1000, [(0x1000, b"\xc3")], name="NtQueryInformationProcess", user_name=True)
+    summary = P.apply_ntdll_prototypes(view).summary
+    assert "PROCESSINFOCLASS" in summary.support_types and "HANDLE" not in summary.support_types
+    assert any("PROCESSINFOCLASS" in r and "3 members" in r for r in summary.replaced_platform_types)
+
+
+def test_getprocaddress_results_are_typed():
+    view = _view()
+    view.symbols.append(bn.Symbol(bn.SymbolType.ImportAddressSymbol, 0x1090, "GetProcAddress"))
+    view._write(0x1050, b"NtQueryInformationProcess\x00")
+    func = view.add_fake_function(0x1000, [(0x1000, b"\x90" * 4)], name="resolve", user_name=True)
+    out = bn.Variable("rax_1")
+    call = SimpleNamespace(operation=SimpleNamespace(name="MLIL_CALL"), address=0x1000,
+                           dest=SimpleNamespace(operation=SimpleNamespace(name="MLIL_IMPORT"), constant=0x1090),
+                           params=[SimpleNamespace(constant=0), SimpleNamespace(constant=0x1050)], output=[out])
+    store = SimpleNamespace(operation=SimpleNamespace(name="MLIL_STORE"), address=0x1004,
+                            dest=SimpleNamespace(constant=0x10C0), src=SimpleNamespace(src=out))
+    func.mlil = SimpleNamespace(instructions=[call, store])
+    resolved = P.apply_ntdll_prototypes(view).resolved
+    assert (resolved.calls, resolved.typed, resolved.globals) == (1, 1, 1)
+    assert "NtQueryInformationProcess" in func.user_vars["rax_1"][0].target.text
+    assert view.data_vars[0x10C0].name == "pNtQueryInformationProcess"
+
+
+def test_ldrgetprocedureaddress_with_an_ansi_string_name():
+    view = _view()
+    resolver = view.add_fake_function(0x1080, [(0x1080, b"\xc3")], name="LdrGetProcedureAddress", user_name=True)
+    view._write(0x1060, b"NtClose\x00")
+    view._write(0x1040, struct.pack("<HHIQ", 7, 8, 0, 0x1060))  # ANSI_STRING
+    func = view.add_fake_function(0x1000, [(0x1000, b"\x90" * 4)], name="caller", user_name=True)
+    call = SimpleNamespace(operation=SimpleNamespace(name="MLIL_CALL"), address=0x1000,
+                           dest=SimpleNamespace(operation=SimpleNamespace(name="MLIL_CONST_PTR"),
+                                                constant=resolver.start),
+                           params=[SimpleNamespace(constant=0), SimpleNamespace(constant=0x1040)], output=[])
+    func.mlil = SimpleNamespace(instructions=[call, SimpleNamespace(operation=SimpleNamespace(name="MLIL_RET"))])
+    resolved = A.type_resolved_pointers(view, view.functions, 64)
+    assert resolved.calls == 1 and resolved.typed == 0  # the result goes through a pointer argument
+
+
+def test_direct_syscall_stubs_are_commented_and_tagged():
+    P._register_settings()
+    view = _view()
+    stub = view.add_fake_function(0x1000, [(0x1000, bytes.fromhex("4c8bd1b80f000000")), (0x1008, b"\x0f\x05"),
+                                           (0x100a, b"\xc3")])
+    resolved = P.apply_ntdll_prototypes(view).resolved
+    assert resolved.stubs == 1 and "direct system call 0xf via syscall" in stub.comments[0x1000]
+    assert "set nt_types.syscallTable" in stub.comments[0x1000]
+    assert stub.tag_map[0x1000][0].type.name == A.SYSCALL_TAG
+    bn.Settings().set_string("nt_types.syscallTable", "24h2")
+    P.apply_ntdll_prototypes(view)
+    assert "NtClose in Windows 11 24H2 numbering" in stub.comments[0x1000]
+    assert stub.comments[0x1000].count("[nt-types]") == 1 and len(stub.tag_map[0x1000]) == 1
+
+
+def test_apply_prototype_at_address_renames_only_default_names():
+    view = _view()
+    func = view.add_fake_function(0x1000, [(0x1000, b"\xc3")])
+    bn.queue_response("get_text_line_input", "NtClose")
+    text = _command("Apply Prototype at Address...")(view, 0x1000)
+    assert "NtClose" in text and func.name == "NtClose" and func.has_user_type and "renamed from sub_1000" in text
+    exported = view.add_fake_function(0x1010, [(0x1010, b"\xc3")], name="MyCreateFile")  # auto (export) symbol
+    bn.queue_response("get_text_line_input", "NtCreateFile")
+    text = P.apply_prototype_at_address(view, 0x1010)
+    assert exported.name == "MyCreateFile" and "kept the name MyCreateFile" in text
+    bn.queue_response("get_text_line_input", "ZwClose")
+    text = P.apply_prototype_at_address(view, 0x1040)
+    assert "data variable ZwClose" in text and view.data_vars[0x1040].name == "ZwClose"
+    assert A.is_default_name("sub_401000") and A.is_default_name("j_sub_1a") and A.is_default_name("")
+    assert not A.is_default_name("sub_main") and not A.is_default_name("NtClose")
+
+
+def test_apply_prototype_at_a_call_types_the_callee_or_the_slot():
+    view = _view()
+    callee = view.add_fake_function(0x1080, [(0x1080, b"\xc3")])
+    caller = view.add_fake_function(0x1000, [(0x1000, b"\x90"), (0x1001, b"\xe8\x00\x00\x00\x00"),
+                                             (0x1006, b"\xff\x15\x00\x00\x00\x00"), (0x100c, b"\xc3")])
+    caller.llil[0x1001] = SimpleNamespace(operation=SimpleNamespace(name="LLIL_CALL"),
+                                          dest=SimpleNamespace(operation=SimpleNamespace(name="LLIL_CONST_PTR"),
+                                                               constant=0x1080))
+    caller.llil[0x1006] = SimpleNamespace(
+        operation=SimpleNamespace(name="LLIL_CALL"),
+        dest=SimpleNamespace(operation=SimpleNamespace(name="LLIL_LOAD"), src=SimpleNamespace(constant=0x10C8)))
+    bn.queue_response("get_text_line_input", "NtClose")
+    text = P.apply_prototype_at_address(view, 0x1001)
+    assert callee.has_user_type and callee.name == "NtClose" and "callee of the instruction at 0x1001" in text
+    bn.queue_response("get_text_line_input", "NtOpenProcess")
+    text = P.apply_prototype_at_address(view, 0x1006)
+    assert view.data_vars[0x10C8].name == "NtOpenProcess" and "calls through" in text  # no name yet: named
+    bn.STATE["ui"] = True
+    bn.queue_response("get_text_line_input", "NtClose")
+    assert _command("Apply Prototype at Address...")(view, 0x100c) is None  # a plain instruction: refused
+    assert "the cursor is inside sub_1000" in bn.MESSAGES[-1][1] and 0x100c not in view.data_vars
+
+
+def test_apply_prototype_name_entry():
+    view = _view()
+    func = view.add_fake_function(0x1000, [(0x1000, b"\xc3")], name="NtClose", user_name=True)
+    bn.queue_response("get_text_line_input", "")  # empty OK: the current name's prototype
+    assert "NtClose" in P.apply_prototype_at_address(view, 0x1000) and func.has_user_type
+    bn.queue_response("get_text_line_input", "NtOpenProces")  # a typo: offer close matches
+    bn.queue_response("get_choice_input", 0)
+    view.add_fake_function(0x1010, [(0x1010, b"\xc3")])
+    assert "NtOpenProcess" in P.apply_prototype_at_address(view, 0x1010)
+    prompt = [args for name, args in bn.PROMPTS if name == "get_choice_input"][-1]
+    assert "Did you mean" in prompt[0] and prompt[2][0] == "NtOpenProcess"
+    bn.queue_response("get_text_line_input", "  ")  # empty and no current name: pick from the list
+    bn.queue_response("get_choice_input", None)
+    assert P.apply_prototype_at_address(view, 0x1020) is None
+    listed = [args for name, args in bn.PROMPTS if name == "get_choice_input"][-1][2]
+    assert listed == [n for n in prototypes.canonical_names() if prototypes.exported_in(n, 64)]
+    assert "RtlVirtualUnwind" in listed  # x64: the x64-only exports are offered
+
+
+def test_apply_prototype_unknown_name_is_reported():
+    bn.STATE["ui"] = True
+    bn.queue_response("get_text_line_input", "QQQQQQQQ")
+    assert _command("Apply Prototype at Address...")(_view(), 0x1000) is None
+    assert any("QQQQQQQQ" in t for t in _logged("error"))
+    assert bn.MESSAGES and bn.MESSAGES[-1][3] == bn.MessageBoxIcon.ErrorIcon
+    assert "'QQQQQQQQ'" not in bn.MESSAGES[-1][1] and "List Bundled Prototypes" in bn.MESSAGES[-1][1]
+
+
+def test_list_bundled_prototypes():
+    markdown = _command("List Bundled Prototypes")(_view("x86"))
+    assert "| NtClose | `NTSTATUS __stdcall NtClose(HANDLE Handle)` |" in markdown
+    assert "RtlVirtualUnwind" not in markdown  # x64 only
+    assert f"{len(prototypes.PROTOTYPES)} exports" in markdown
+
+
+# --------------------------------------------------------------------------- FS/GS accesses
+
+
+@pytest.mark.parametrize("arch, code, type_name", [("x86_64", PEB64_LOAD, "PEB64"), ("x86", PEB32_LOAD, "PEB32")])
+def test_annotate_accesses(arch, code, type_name):
+    view = _view(arch)
+    func = view.add_fake_function(0x1000, [(0x1000, code), (0x1000 + len(code), b"\xc3")])
+    func.written[0x1000] = [bn.Variable("var_peb")]
+    func.comments[0x1000] = "mine"
+    task = _command("Annotate PEB/TEB Accesses")(view)
+    summary = task.summary
+    assert (summary.functions, summary.found, summary.pointers, summary.typed) == (1, 1, 1, 1)
+    assert func.comments[0x1000].startswith("mine") and "read TEB" in func.comments[0x1000]
+    assert f"-> {type_name}*" in func.comments[0x1000]
+    assert f"struct {type_name}*" in func.user_vars["var_peb"][0].text
+    assert func.tag_map[0x1000][0].type.name == A.ACCESS_TAG and summary.tagged == 1
+    again = P.annotate_function(view, func)
+    assert (again.summary.typed, again.summary.kept, again.summary.up_to_date) == (0, 0, 1)
+    assert func.comments[0x1000].count("ProcessEnvironmentBlock") == 1 and len(func.tag_map[0x1000]) == 1
+    assert any("FS/GS accesses:\n" in t for t in _logged("info"))  # the full list is logged
+
+
+def test_user_typed_variables_are_kept_unless_the_setting_says_otherwise():
+    P._register_settings()
+    view = _view()
+    func = view.add_fake_function(0x1000, [(0x1000, PEB64_LOAD)])
+    var = bn.Variable("mine")
+    func.written[0x1000] = [var]
+    func.user_vars["mine"] = (bn.Type("int"), "mine")
+    task = P.annotate_view(view)
+    assert task.summary.kept == 1 and func.user_vars["mine"][0].text == "int"
+    assert "set nt_types.overwriteVariables" in _report_text("NT Types: FS/GS accesses")
+    bn.Settings().set_bool("nt_types.overwritePrototypes", True)  # the prototype setting does not retype variables
+    assert P.annotate_view(view).summary.kept == 1
+    bn.Settings().set_bool("nt_types.overwriteVariables", True)
+    assert P.annotate_view(view).summary.typed == 1 and "PEB64" in func.user_vars["mine"][0].text
+
+
+def test_annotate_teb_field_without_variable_typing():
+    view = _view()
+    func = view.add_fake_function(0x1000, [(0x1000, LAST_ERROR64)])
+    summary = A.annotate_accesses(view, [func], type_variables=False)
+    assert (summary.found, summary.pointers, summary.typed) == (1, 0, 0)
+    assert "read TEB64.LastErrorValue (mov gs:[0x68])" in func.comments[0x1000] and func.tag_map == {}
+
+
+def test_annotate_cancel():
+    view = _view()
+    funcs = [view.add_fake_function(0x1000 + 0x10 * i, [(0x1000 + 0x10 * i, LAST_ERROR64)]) for i in range(3)]
+    summary = A.annotate_accesses(view, funcs, cancelled=lambda: True)
+    assert summary.functions == 0 and summary.cancelled and summary.total == 3
+    task = P.AccessTask(view, funcs, "test")
+    task.cancelled = True
+    task.start()
+    report = _report_text("NT Types: FS/GS accesses")
+    assert report.startswith("# NT Types: test (cancelled)") and "Cancelled after 0 of 3 functions" in report
+
+
+def test_non_x86_functions_are_counted_and_explained():
+    view = _view()
+    view.add_fake_function(0x1000, [(0x1000, LAST_ERROR64)])
+    view.add_fake_function(0x1010, [(0x1010, b"\x00" * 4)], arch=bn.Architecture("aarch64"))
+    summary = P.annotate_view(view).summary
+    assert summary.skipped_other_arch == 1 and summary.functions == 1
+    assert "1 functions are not x86/x64 code" in _report_text("NT Types: FS/GS accesses")
+
+
+def test_blocks_without_segment_prefixes_are_not_decoded(monkeypatch):
+    view = _view()
+    plain = view.add_fake_function(0x1000, [(0x1000, b"\x90"), (0x1001, b"\xc3")])
+    decoded = []
+    monkeypatch.setattr(A, "decode_segment_access", lambda code, arch: decoded.append(code))
+    assert A.find_accesses(view, plain, 64) == [] and decoded == []
+    mixed = view.add_fake_function(0x1010, [(0x1010, b"\x90"), (0x1011, LAST_ERROR64)])
+    A.find_accesses(view, mixed, 64)
+    assert decoded == [LAST_ERROR64]  # only the instruction with the prefix
+
+
+def test_access_scan_without_basic_blocks_and_with_data_flow():
+    view = _view("x86")
+    func = view.add_fake_function(0x1000, [(0x1000, bytes.fromhex("648b048d100e0000"))])  # fs:[ecx*4+0E10h]
+    func.use_basic_blocks = False
+    found = A.find_accesses(view, func, 32, A.SegmentFields(("TEB32", "TEB64")))
+    assert found[0][1].field == "TlsSlots[ecx]"
+    func.register_values[(0x1000, "ecx")] = 2
+    found = A.find_accesses(view, func, 32, A.SegmentFields(("TEB32", "TEB64")))
+    assert found[0][1].field == "TlsSlots[2]"
+    view.instruction_lengths[0x1000] = 0
+    assert A.find_accesses(view, func, 32) == []
+
+
+def test_kernel_image_annotates_the_kpcr():
+    built = synth.build_pe(64, subsystem=1, imports=[("ntoskrnl.exe", ["IoCreateDevice"])])
+    view = bn.BinaryView(built.file, start=0, view_type="PE")
+    func = view.add_fake_function(0x100000, [(0x100000, THREAD64_LOAD)])
+    func.written[0x100000] = [bn.Variable("thread")]
+    task = P.annotate_view(view)
+    assert task.summary.mode == "kernel" and task.summary.found == 1
+    assert "read KPCR64.Prcb.CurrentThread -> _KTHREAD*" in func.comments[0x100000]
+    assert "struct _KTHREAD*" in func.user_vars["thread"][0].text
+    assert "KPCR64" in view.types and "FS/GS point at the KPCR" in _report_text("NT Types: FS/GS accesses")
+
+
+def test_efi_and_none_mode_explain_why_nothing_is_annotated():
+    built = synth.build_pe(64, subsystem=10)
+    view = bn.BinaryView(built.file, start=0, view_type="PE")
+    func = view.add_fake_function(0x100000, [(0x100000, PEB64_LOAD)])
+    bn.STATE["ui"] = True
+    task = P.annotate_view(view)
+    assert task.summary is None and func.comments == {}
+    assert "EFI or boot application" in bn.MESSAGES[-1][1] and "Image mode" in bn.MESSAGES[-1][1] and bn.MAIN_THREAD
+    assert len(bn.MESSAGES) == 1 and bn.REPORTS == []  # one dialog for a one-line result, not two
+    assert any("EFI or boot application" in t for t in _logged("warn"))
+    P._register_settings()
+    bn.Settings().set_string("nt_types.imageMode", "none")
+    bn.MESSAGES.clear()
+    assert P.annotate_view(_view()).summary is None and len(bn.MESSAGES) == 1 and bn.REPORTS == []
+    bn.STATE["ui"] = False  # headless: the log has it, nothing pops up
+    bn.MESSAGES.clear()
+    P.annotate_view(_view())
+    assert bn.MESSAGES == [] and bn.REPORTS == []
+
+
+def test_image_kind_of_raw_and_mapped_dumps():
+    driver = synth.build_pe(64, subsystem=1, imports=[("ntoskrnl.exe", ["IoCreateDevice"])])
+    assert A.image_kind(bn.BinaryView(driver.image, start=0x140000000, view_type="Mapped")) == "kernel"
+    assert A.image_kind(bn.BinaryView(driver.file, start=0, view_type="Raw")) == "kernel"
+    user = synth.build_pe(64, imports=[("ntdll.dll", ["NtClose"])])
+    assert A.image_kind(bn.BinaryView(user.file, start=0, view_type="Raw")) == "user"
+    assert A.image_kind(_view()) == "user"  # no MZ
+    assert A.image_kind(bn.BinaryView(b"MZ" + bytes(0x40), start=0, view_type="Raw")) == "user"  # broken headers
+    assert A.image_is_kernel(bn.BinaryView(driver.file, start=0, view_type="PE"))
+
+
+def test_remove_annotations():
+    view = _view()
+    func = view.add_fake_function(0x1000, [(0x1000, LAST_ERROR64), (0x1008, PEB64_LOAD)])
+    func.comments[0x1000] = "keep me"
+    A.annotate_accesses(view, [func], tags=True)
+    assert len(func.tag_map) == 2
+    summary = _command("Remove PEB/TEB Annotations")(view)
+    assert (summary.functions, summary.comments, summary.tags) == (1, 2, 2)
+    assert func.comments[0x1000] == "keep me" and func.comments[0x1008] == "" and func.tag_map == {}
+    assert P.remove_function_annotations(view, func).comments == 0
+
+
+# --------------------------------------------------------------------------- KUSER_SHARED_DATA / PE headers / layout
+
+
+@pytest.mark.parametrize("mode, address", [("user", headers.SHARED_DATA_USER_ADDRESS),
+                                           ("kernel", headers.SHARED_DATA_KERNEL_ADDRESS[64])])
+def test_define_shared_data(mode, address):
+    _registered()
+    bn.Settings().set_string("nt_types.imageMode", mode)
+    bn.STATE["ui"] = True
+    view = _view()
+    assert _command("Define KUSER_SHARED_DATA")(view) == address
+    assert view.get_segment_at(address) is not None
+    assert view.data_vars[address].name == A.SHARED_DATA_NAME
+    assert "KUSER_SHARED_DATA" in view.data_vars[address].type.text
+    assert "zero-filled placeholder" in bn.MESSAGES[-1][1] and "zero-filled" in view.comments[address]
+    assert view.file.navigations[-1][1] == address
+    P.define_shared_data_command(view)
+    assert "existing segment there was reused" in bn.MESSAGES[-1][1] and "redefined" in bn.MESSAGES[-1][1]
+
+
+@pytest.mark.parametrize("bits", [32, 64])
+def test_apply_pe_headers_on_mapped_image(bits):
+    built = synth.build_pe(bits, exports={"dll": "x.dll", "base": 1, "functions": [("f", 0)]},
+                           imports=[("ntdll.dll", ["NtClose"])])
+    view = bn.BinaryView(built.image, start=0x400000, view_type="PE", arch="x86" if bits == 32 else "x86_64")
+    summary = _command("Apply PE Header Types at Address...")(view, 0x400000)
+    labels = [entry.split(" ", 1)[1] for entry in summary.defined]
+    assert labels[:2] == ["IMAGE_DOS_HEADER", f"IMAGE_NT_HEADERS{bits}"]
+    assert "IMAGE_EXPORT_DIRECTORY" in labels and "IMAGE_IMPORT_DESCRIPTOR[2]" in labels
+    assert "export name f" in labels and any(l.startswith("import address table of ntdll.dll") for l in labels)
+    assert 0x400000 in view.data_vars and 0x400000 + built.nt_offset in view.data_vars
+    iat = next(s for s in view.user_symbols.values() if s.type == bn.SymbolType.ImportAddressSymbol)
+    assert iat.name == "NtClose" and iat.full_name == "ntdll!NtClose"
+    assert any(s.name == "f" and s.type == bn.SymbolType.FunctionSymbol for s in view.user_symbols.values())
+    report = _report_text("NT Types: PE headers")
+    assert "Symbols defined" in report and "Apply ntdll Prototypes" in report
+    # the new import symbols make the prototype pass work on the dump
+    view.symbols.extend(view.user_symbols.values())
+    assert P.apply_ntdll_prototypes(view).summary.imports == 1
+
+
+def test_apply_pe_headers_types_every_directory():
+    code_rva = synth.build_pe(64, sections=[synth.SectionSpec(".text", b"\xc3" * 0x20)]).rvas[".text"]
+
+    def directories(put, base):
+        tls = struct.pack("<QQQQII", base + code_rva, base + code_rva, base + code_rva, 0, 0, 0)
+        config = bytearray(0x94)
+        struct.pack_into("<I", config, 0, 0x94)
+        rsds = struct.pack("<I", 0x53445352) + bytes(16) + struct.pack("<I", 1) + b"x.pdb\x00"
+        rsds_rva = put(rsds)
+        debug = struct.pack("<IIHHIIII", 0, 0, 0, 0, 2, len(rsds), rsds_rva, 0)
+        relocs = struct.pack("<IIHH", code_rva, 12, 0xA000, 0)
+        return {9: (put(tls, 8), len(tls)), 10: (put(bytes(config), 8), 0x94), 6: (put(debug), len(debug)),
+                5: (put(relocs), len(relocs)), 3: (put(struct.pack("<III", code_rva, code_rva + 1, 0)), 12)}
+    built = synth.build_pe(64, sections=[synth.SectionSpec(".text", b"\xc3" * 0x20)], directories=directories,
+                           certificate=struct.pack("<IHH", 8, 0x200, 2))
+    view = bn.BinaryView(built.file, start=0, view_type="Raw")
+    bn.queue_response("get_choice_input", 1)  # a file
+    summary = P.apply_pe_headers_command(view, 0)
+    labels = " ".join(summary.defined)
+    for part in ("IMAGE_TLS_DIRECTORY64", "IMAGE_LOAD_CONFIG_DIRECTORY64_94 (Size 0x94)", "IMAGE_DEBUG_DIRECTORY[1]",
+                 "CodeView RSDS record", "PDB path x.pdb", "IMAGE_BASE_RELOCATION page",
+                 "IMAGE_RUNTIME_FUNCTION_ENTRY[1]", "WIN_CERTIFICATE"):
+        assert part in labels, part
+    assert "IMAGE_LOAD_CONFIG_DIRECTORY64_94" in view.types and summary.pdb.startswith("x.pdb")
+
+
+def test_apply_pe_headers_reads_far_headers_and_survives_gaps():
+    far = synth.build_pe(64, nt_offset=0x20000, imports=[("ntdll.dll", ["NtClose"])])
+    view = bn.BinaryView(far.image, start=0x10000000, view_type="Mapped")
+    bn.queue_response("get_choice_input", 0)
+    summary = P.apply_pe_headers_command(view, 0x10000000)
+    assert summary is not None and f"{0x10000000 + 0x20000:#x} IMAGE_NT_HEADERS64" in summary.defined
+
+    class Gapped(bn.BinaryView):
+        def read(self, addr, length):
+            data = super().read(addr, length)
+            gap = self.start + 0x20000 + 0x1000
+            if addr <= gap < addr + length:
+                data = data[:gap - addr]
+            return data if not (gap <= addr < gap + 0x1000) else b""
+
+    built = synth.build_pe(64, sections=[synth.SectionSpec(".text", b"\xc3" * 0x10),
+                                         synth.SectionSpec(".gap", b"G" * 0x2000)],
+                           imports=[("ntdll.dll", ["NtClose"])])
+    gapped = Gapped(built.image, start=0x20000000, view_type="Mapped")
+    summary = A.apply_pe_headers(gapped, 0x20000000, mapped=True)
+    assert any("IMAGE_IMPORT_DESCRIPTOR" in d for d in summary.defined)  # .rdata after the gap is still typed
+
+
+def test_apply_pe_headers_asks_for_layout_and_rejects_garbage():
+    built = synth.build_pe(64)
+    view = bn.BinaryView(b"\x00" * 0x40 + built.file, start=0, view_type="Raw")
+    bn.queue_response("get_choice_input", 1)
+    summary = P.apply_pe_headers_command(view, 0x40)
+    assert summary is not None and summary.mapped is False
+    bn.queue_response("get_choice_input", None)
+    assert P.apply_pe_headers_command(view, 0x40) is None
+    bn.queue_response("get_choice_input", 0)
+    assert P.apply_pe_headers_command(view, 0x0) is None
+    assert any("no valid PE headers" in t for t in _logged("error"))
+
+
+def test_apply_pe_headers_reports_unreadable_directories():
+    built = synth.build_pe(64, directories=lambda put, base: {6: (0x7FFFFFF0, 28)})
+    view = bn.BinaryView(built.file, start=0, view_type="Raw")
+    summary = A.apply_pe_headers(view, 0, mapped=False, symbols=False)
+    assert any(w.startswith("debug directory not typed") for w in summary.warnings)
+    assert summary.symbols == []
+
+
+def test_show_type_layout():
+    labels = [P._layout_label(n) for n in headers.layout_names()]
+    assert "PEB64 (64-bit)" in labels and "KUSER_SHARED_DATA" in labels
+    assert "KUSER_SHARED_DATA (32-bit)" not in labels  # bitness-independent structures appear once
+    assert {"NT_TIB64 (64-bit)", "UNICODE_STRING64 (64-bit)", "CLIENT_ID32 (32-bit)", "KPCR64 (64-bit)"} <= set(labels)
+    bn.queue_response("get_choice_input", labels.index("PEB64 (64-bit)"))
+    markdown = _command("Show Type Layout...")(_view())
+    assert "| 0x0020 | 0x8 | ProcessParameters |" in markdown
+    assert bn.REPORTS[-1][1] == "NT Types: PEB64"
+    bn.queue_response("get_choice_input", labels.index("GUID"))
+    assert P.show_type_layout(_view()).startswith("# GUID\n")
+    bn.queue_response("get_choice_input", None)
+    assert P.show_type_layout(_view()) is None
+
+
+def test_close_matches_and_navigation_helpers():
+    assert A.close_matches("NtOpenProces", prototypes.canonical_names())[0] == "NtOpenProcess"
+    assert "RtlInitUnicodeString" in A.close_matches("rtlinitunicode", prototypes.canonical_names())
+    assert A.close_matches("qqqqqqqqqq", prototypes.canonical_names()) == []
+    view = _view()
+    assert A.navigate(view, 0x1000) is False  # headless: no navigation
+    bn.STATE["ui"] = True
+    assert A.navigate(view, 0x1000) is True and view.file.navigations == [("Linear:PE", 0x1000)]
+
+
+def test_getprocaddress_call_sites_come_from_code_references():
+    class Refs(bn.BinaryView):
+        def get_code_refs(self, addr, length=None, max_items=None):
+            return self.refs.get(addr, [])
+
+    view = Refs(b"\x00" * 0x100, start=0x1000)
+    view.symbols.append(bn.Symbol(bn.SymbolType.ImportAddressSymbol, 0x1090, "__imp_GetProcAddress"))
+    view._write(0x1050, b"RtlAdjustPrivilege\x00")
+    func = view.add_fake_function(0x1000, [(0x1000, b"\x90" * 4)], name="resolve", user_name=True)
+    out = bn.Variable("rax_1")
+    store = SimpleNamespace(operation=SimpleNamespace(name="MLIL_STORE"), address=0x1004,
+                            dest=SimpleNamespace(constant=0x10D0), src=SimpleNamespace(src=out))
+    body = []
+    call = SimpleNamespace(operation=SimpleNamespace(name="MLIL_CALL"), address=0x1000, function=body, instr_index=0,
+                           dest=SimpleNamespace(operation=SimpleNamespace(name="MLIL_IMPORT"), constant=0x1090),
+                           params=[SimpleNamespace(constant=0), SimpleNamespace(constant=0x1050)], output=[out])
+    body.extend([call, store])
+    func.llil[0x1000] = SimpleNamespace(mlil=call)
+    func.mlil = SimpleNamespace(instructions=[])  # never scanned: the code references lead to the call
+    other = view.add_fake_function(0x1020, [(0x1020, b"\xc3")], name="unrelated", user_name=True)
+    view.refs = {0x1090: [SimpleNamespace(function=func, address=0x1000),
+                          SimpleNamespace(function=other, address=0x1020), SimpleNamespace(function=None, address=0)]}
+    resolved = A.type_resolved_pointers(view, view.functions, 64)
+    assert (resolved.calls, resolved.typed, resolved.globals) == (1, 1, 1)
+    assert view.data_vars[0x10D0].name == "pRtlAdjustPrivilege"
+
+
+def test_every_command_is_one_undo_step():
+    view = _view()
+    P.import_native_types(view)
+    assert view.undo_groups == 1
+    shared = _view()
+    P.define_shared_data_command(shared)
+    assert shared.undo_groups == 1
+    built = synth.build_pe(64, imports=[("ntdll.dll", ["NtClose"])])
+    pe_view = bn.BinaryView(built.image, start=0x400000, view_type="PE")
+    P.apply_pe_headers_command(pe_view, 0x400000)
+    assert pe_view.undo_groups == 1
+    func = view.add_fake_function(0x1000, [(0x1000, PEB64_LOAD)])
+    func.written[0x1000] = [bn.Variable("v")]
+    before = view.undo_groups
+    P.annotate_view(view)
+    assert view.undo_groups == before + 1
+    A._UNDO_DEPTH.clear()
+
+
+def test_nested_undo_groups_survive_exceptions():
+    view = _view()
+    with pytest.raises(RuntimeError):
+        with A.undo_group(view):
+            with A.undo_group(view):
+                raise RuntimeError("boom")
+    assert A._UNDO_DEPTH == {} and view.undo_groups == 1
+    with A.undo_group(view):
+        pass
+    assert view.undo_groups == 2
+
+
+def test_support_types_fall_back_to_one_at_a_time():
+    view = _view()
+    bn.STATE["reject"] = {"view": ["typedef LONG NTSTATUS"]}  # stands for one definition the view rejects
+    defined = A.ensure_support_types(view, ["NtClose"], 64)
+    assert "HANDLE" in defined and "NTSTATUS" not in defined and "HANDLE" in view.types
+    assert any("one at a time" in t for t in _logged("warn")) and any("NTSTATUS not defined" in t
+                                                                      for t in _logged("warn"))
+
+
+STUB64 = bytes.fromhex("4c8bd1b80f0000000f05c3")  # mov r10, rcx; mov eax, 0Fh; syscall; ret
+
+
+def test_ntdlls_own_stubs_are_not_direct_system_calls():
+    view = bn.BinaryView(b"\x00" * 0x100, start=0x1000, filename="C:\\Windows\\System32\\NTDLL.DLL")
+    own = view.add_fake_function(0x1000, [(0x1000, STUB64)], name="NtClose", user_name=True)
+    unnamed = view.add_fake_function(0x1010, [(0x1010, STUB64)])
+    resolved = A.type_resolved_pointers(view, view.functions, 64)
+    assert resolved.stubs == 0 and resolved.ntdll and own.comments == {} and unnamed.comments == {}
+    assert A.view_is_ntdll(view)
+    P.apply_ntdll_prototypes(view)
+    assert "This is ntdll.dll" in _report_text("NT Types: prototypes")
+
+
+def test_a_renamed_ntdll_is_recognised_by_its_export_directory():
+    built = synth.build_pe(64, exports={"dll": "ntdll.dll", "base": 1, "functions": [("NtClose", 0)]})
+    view = bn.BinaryView(built.file, start=0, view_type="Raw", filename="dump_0001.bin")
+    assert A.view_is_ntdll(view)
+    other = synth.build_pe(64, exports={"dll": "evil.dll", "base": 1, "functions": [("NtClose", 0)]})
+    assert not A.view_is_ntdll(bn.BinaryView(other.file, start=0, view_type="Raw", filename="evil.dll"))
+    assert not A.view_is_ntdll(bn.BinaryView(b"MZ" + bytes(0x40), start=0, view_type="Raw"))  # broken headers
+    assert not A.view_is_ntdll(_view())  # no PE at all
+
+
+def test_named_direct_syscall_stubs_outside_ntdll_are_flagged():
+    """SysWhispers/Hell's Gate builds with symbols name their stubs after the Nt* service."""
+    view = _view()
+    stub = view.add_fake_function(0x1000, [(0x1000, STUB64)], name="NtAllocateVirtualMemory", user_name=True)
+    resolved = A.type_resolved_pointers(view, view.functions, 64, syscall_table="24h2")
+    assert resolved.stubs == 1 and not resolved.ntdll
+    assert "direct system call 0xf via syscall (NtClose in Windows 11 24H2 numbering)" in stub.comments[0x1000]

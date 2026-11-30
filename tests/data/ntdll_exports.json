@@ -1,0 +1,15148 @@
+{
+"_comment": "Export names of Windows 11 24H2 (10.0.26100.9818) System32\\ntdll.dll (x64) and SysWOW64\\ntdll.dll (x86, forwarders omitted). Each x86 entry is [convention, N, ret]: the convention and argument bytes N of the decorated public symbol at the export's address in wntdll.pdb (_Name@N = stdcall, @Name@N = fastcall, _Name = cdecl; null when the public symbol there has another name), and the immediate of the 'ret' instructions reachable from the export (Capstone, following jumps; null when they differ or none is reachable).",
+"sources": {
+"x64": "System32\\ntdll.dll 10.0.26100.9818, ntdll.pdb DC3DD41745DCA8311D7377D95BFAB28B1",
+"x86": "SysWOW64\\ntdll.dll 10.0.26100.9818, wntdll.pdb BBF11C25924C85EF02F22412E37C864D1"
+},
+"x64": [
+"A_SHAFinal",
+"A_SHAInit",
+"A_SHAUpdate",
+"AlpcAdjustCompletionListConcurrencyCount",
+"AlpcFreeCompletionListMessage",
+"AlpcGetCompletionListLastMessageInformation",
+"AlpcGetCompletionListMessageAttributes",
+"AlpcGetHeaderSize",
+"AlpcGetMessageAttribute",
+"AlpcGetMessageFromCompletionList",
+"AlpcGetOutstandingCompletionListMessageCount",
+"AlpcInitializeMessageAttribute",
+"AlpcMaxAllowedMessageLength",
+"AlpcRegisterCompletionList",
+"AlpcRegisterCompletionListWorkerThread",
+"AlpcRundownCompletionList",
+"AlpcUnregisterCompletionList",
+"AlpcUnregisterCompletionListWorkerThread",
+"ApiSetGetImplementationHost",
+"ApiSetQueryApiSetPresence",
+"ApiSetQueryApiSetPresenceEx",
+"ApiSetQuerySchema",
+"CsrAllocateCaptureBuffer",
+"CsrAllocateMessagePointer",
+"CsrCaptureMessageBuffer",
+"CsrCaptureMessageMultiUnicodeStringsInPlace",
+"CsrCaptureMessageString",
+"CsrCaptureTimeout",
+"CsrClientCallServer",
+"CsrClientConnectToServer",
+"CsrFreeCaptureBuffer",
+"CsrGetProcessId",
+"CsrIdentifyAlertableThread",
+"CsrSetPriorityClass",
+"CsrVerifyRegion",
+"DbgBreakPoint",
+"DbgPrint",
+"DbgPrintEx",
+"DbgPrintReturnControlC",
+"DbgPrompt",
+"DbgQueryDebugFilterState",
+"DbgSetDebugFilterState",
+"DbgUiConnectToDbg",
+"DbgUiContinue",
+"DbgUiConvertStateChangeStructure",
+"DbgUiConvertStateChangeStructureEx",
+"DbgUiDebugActiveProcess",
+"DbgUiGetThreadDebugObject",
+"DbgUiIssueRemoteBreakin",
+"DbgUiRemoteBreakin",
+"DbgUiSetThreadDebugObject",
+"DbgUiStopDebugging",
+"DbgUiWaitStateChange",
+"DbgUserBreakPoint",
+"EtwCheckCoverage",
+"EtwCreateTraceInstanceId",
+"EtwDeliverDataBlock",
+"EtwEnumerateProcessRegGuids",
+"EtwEventActivityIdControl",
+"EtwEventEnabled",
+"EtwEventProviderEnabled",
+"EtwEventRegister",
+"EtwEventSetInformation",
+"EtwEventUnregister",
+"EtwEventWrite",
+"EtwEventWriteEndScenario",
+"EtwEventWriteEx",
+"EtwEventWriteFull",
+"EtwEventWriteNoRegistration",
+"EtwEventWriteStartScenario",
+"EtwEventWriteString",
+"EtwEventWriteTransfer",
+"EtwGetTraceEnableFlags",
+"EtwGetTraceEnableLevel",
+"EtwGetTraceLoggerHandle",
+"EtwLogTraceEvent",
+"EtwNotificationRegister",
+"EtwNotificationUnregister",
+"EtwProcessPrivateLoggerRequest",
+"EtwRegisterSecurityProvider",
+"EtwRegisterTraceGuidsA",
+"EtwRegisterTraceGuidsW",
+"EtwReplyNotification",
+"EtwSendNotification",
+"EtwSetMark",
+"EtwTraceEventInstance",
+"EtwTraceMessage",
+"EtwTraceMessageVa",
+"EtwUnregisterTraceGuids",
+"EtwWriteUMSecurityEvent",
+"EtwpCreateEtwThread",
+"EtwpGetCpuSpeed",
+"EvtIntReportAuthzEventAndSourceAsync",
+"EvtIntReportEventAndSourceAsync",
+"ExpInterlockedPopEntrySListEnd",
+"ExpInterlockedPopEntrySListFault",
+"ExpInterlockedPopEntrySListResume",
+"KiRaiseUserExceptionDispatcher",
+"KiUserApcDispatcher",
+"KiUserCallbackDispatcher",
+"KiUserExceptionDispatcher",
+"KiUserInvertedFunctionTable",
+"LdrAccessResource",
+"LdrAddDllDirectory",
+"LdrAddLoadAsDataTable",
+"LdrAddRefDll",
+"LdrAppxHandleIntegrityFailure",
+"LdrCallEnclave",
+"LdrControlFlowGuardEnforced",
+"LdrCreateEnclave",
+"LdrDeleteEnclave",
+"LdrDisableThreadCalloutsForDll",
+"LdrEnumResources",
+"LdrEnumerateLoadedModules",
+"LdrFastFailInLoaderCallout",
+"LdrFindEntryForAddress",
+"LdrFindResourceDirectory_U",
+"LdrFindResourceEx_U",
+"LdrFindResource_U",
+"LdrFlushAlternateResourceModules",
+"LdrGetDllDirectory",
+"LdrGetDllFullName",
+"LdrGetDllHandle",
+"LdrGetDllHandleByMapping",
+"LdrGetDllHandleByName",
+"LdrGetDllHandleEx",
+"LdrGetDllPath",
+"LdrGetFailureData",
+"LdrGetFileNameFromLoadAsDataTable",
+"LdrGetKnownDllSectionHandle",
+"LdrGetProcedureAddress",
+"LdrGetProcedureAddressEx",
+"LdrGetProcedureAddressForCaller",
+"LdrHotPatchNotify",
+"LdrInitShimEngineDynamic",
+"LdrInitializeEnclave",
+"LdrInitializeThunk",
+"LdrIsModuleSxsRedirected",
+"LdrLoadAlternateResourceModule",
+"LdrLoadAlternateResourceModuleEx",
+"LdrLoadDll",
+"LdrLoadEnclaveModule",
+"LdrLockLoaderLock",
+"LdrOpenImageFileOptionsKey",
+"LdrProcessInitializationComplete",
+"LdrProcessRelocationBlock",
+"LdrProcessRelocationBlockEx",
+"LdrQueryImageFileExecutionOptions",
+"LdrQueryImageFileExecutionOptionsEx",
+"LdrQueryImageFileKeyOption",
+"LdrQueryModuleServiceTags",
+"LdrQueryOptionalDelayLoadedAPI",
+"LdrQueryProcessModuleInformation",
+"LdrRegisterDllNotification",
+"LdrRemoveDllDirectory",
+"LdrRemoveLoadAsDataTable",
+"LdrResFindResource",
+"LdrResFindResourceDirectory",
+"LdrResGetRCConfig",
+"LdrResRelease",
+"LdrResSearchResource",
+"LdrResolveDelayLoadedAPI",
+"LdrResolveDelayLoadsFromDll",
+"LdrRscIsTypeExist",
+"LdrSetAppCompatDllRedirectionCallback",
+"LdrSetDefaultDllDirectories",
+"LdrSetDllDirectory",
+"LdrSetDllManifestProber",
+"LdrSetImplicitPathOptions",
+"LdrSetMUICacheType",
+"LdrShutdownProcess",
+"LdrShutdownThread",
+"LdrStandardizeSystemPath",
+"LdrSystemDllInitBlock",
+"LdrUnloadAlternateResourceModule",
+"LdrUnloadAlternateResourceModuleEx",
+"LdrUnloadDll",
+"LdrUnlockLoaderLock",
+"LdrUnregisterDllNotification",
+"LdrUpdatePackageSearchPath",
+"LdrVerifyImageMatchesChecksum",
+"LdrVerifyImageMatchesChecksumEx",
+"LdrpResGetMappingSize",
+"LdrpResGetResourceDirectory",
+"MD4Final",
+"MD4Init",
+"MD4Update",
+"MD5Final",
+"MD5Init",
+"MD5Update",
+"MicrosoftTelemetryAssertTriggeredUM",
+"NlsAnsiCodePage",
+"NlsMbCodePageTag",
+"NlsMbOemCodePageTag",
+"NtAcceptConnectPort",
+"NtAccessCheck",
+"NtAccessCheckAndAuditAlarm",
+"NtAccessCheckByType",
+"NtAccessCheckByTypeAndAuditAlarm",
+"NtAccessCheckByTypeResultList",
+"NtAccessCheckByTypeResultListAndAuditAlarm",
+"NtAccessCheckByTypeResultListAndAuditAlarmByHandle",
+"NtAcquireCrossVmMutant",
+"NtAcquireProcessActivityReference",
+"NtAddAtom",
+"NtAddAtomEx",
+"NtAddBootEntry",
+"NtAddDriverEntry",
+"NtAdjustGroupsToken",
+"NtAdjustPrivilegesToken",
+"NtAdjustTokenClaimsAndDeviceGroups",
+"NtAlertMultipleThreadByThreadId",
+"NtAlertResumeThread",
+"NtAlertThread",
+"NtAlertThreadByThreadId",
+"NtAlertThreadByThreadIdEx",
+"NtAllocateLocallyUniqueId",
+"NtAllocateReserveObject",
+"NtAllocateUserPhysicalPages",
+"NtAllocateUserPhysicalPagesEx",
+"NtAllocateUuids",
+"NtAllocateVirtualMemory",
+"NtAllocateVirtualMemoryEx",
+"NtAlpcAcceptConnectPort",
+"NtAlpcCancelMessage",
+"NtAlpcConnectPort",
+"NtAlpcConnectPortEx",
+"NtAlpcCreatePort",
+"NtAlpcCreatePortSection",
+"NtAlpcCreateResourceReserve",
+"NtAlpcCreateSectionView",
+"NtAlpcCreateSecurityContext",
+"NtAlpcDeletePortSection",
+"NtAlpcDeleteResourceReserve",
+"NtAlpcDeleteSectionView",
+"NtAlpcDeleteSecurityContext",
+"NtAlpcDisconnectPort",
+"NtAlpcImpersonateClientContainerOfPort",
+"NtAlpcImpersonateClientOfPort",
+"NtAlpcOpenSenderProcess",
+"NtAlpcOpenSenderThread",
+"NtAlpcQueryInformation",
+"NtAlpcQueryInformationMessage",
+"NtAlpcRevokeSecurityContext",
+"NtAlpcSendWaitReceivePort",
+"NtAlpcSetInformation",
+"NtApphelpCacheControl",
+"NtAreMappedFilesTheSame",
+"NtAssignProcessToJobObject",
+"NtAssociateWaitCompletionPacket",
+"NtCallEnclave",
+"NtCallbackReturn",
+"NtCancelIoFile",
+"NtCancelIoFileEx",
+"NtCancelSynchronousIoFile",
+"NtCancelTimer",
+"NtCancelTimer2",
+"NtCancelWaitCompletionPacket",
+"NtChangeProcessState",
+"NtChangeThreadState",
+"NtClearEvent",
+"NtClose",
+"NtCloseObjectAuditAlarm",
+"NtCommitComplete",
+"NtCommitEnlistment",
+"NtCommitRegistryTransaction",
+"NtCommitTransaction",
+"NtCompactKeys",
+"NtCompareObjects",
+"NtCompareSigningLevels",
+"NtCompareTokens",
+"NtCompleteConnectPort",
+"NtCompressKey",
+"NtConnectPort",
+"NtContinue",
+"NtContinueEx",
+"NtConvertBetweenAuxiliaryCounterAndPerformanceCounter",
+"NtCopyFileChunk",
+"NtCreateCpuPartition",
+"NtCreateCrossVmEvent",
+"NtCreateCrossVmMutant",
+"NtCreateDebugObject",
+"NtCreateDirectoryObject",
+"NtCreateDirectoryObjectEx",
+"NtCreateEnclave",
+"NtCreateEnlistment",
+"NtCreateEvent",
+"NtCreateEventPair",
+"NtCreateFile",
+"NtCreateIRTimer",
+"NtCreateIoCompletion",
+"NtCreateIoRing",
+"NtCreateJobObject",
+"NtCreateJobSet",
+"NtCreateKey",
+"NtCreateKeyTransacted",
+"NtCreateKeyedEvent",
+"NtCreateLowBoxToken",
+"NtCreateMailslotFile",
+"NtCreateMutant",
+"NtCreateNamedPipeFile",
+"NtCreatePagingFile",
+"NtCreatePartition",
+"NtCreatePort",
+"NtCreatePrivateNamespace",
+"NtCreateProcess",
+"NtCreateProcessEx",
+"NtCreateProcessStateChange",
+"NtCreateProfile",
+"NtCreateProfileEx",
+"NtCreateRegistryTransaction",
+"NtCreateResourceManager",
+"NtCreateSection",
+"NtCreateSectionEx",
+"NtCreateSemaphore",
+"NtCreateSymbolicLinkObject",
+"NtCreateThread",
+"NtCreateThreadEx",
+"NtCreateThreadStateChange",
+"NtCreateTimer",
+"NtCreateTimer2",
+"NtCreateToken",
+"NtCreateTokenEx",
+"NtCreateTransaction",
+"NtCreateTransactionManager",
+"NtCreateUserProcess",
+"NtCreateWaitCompletionPacket",
+"NtCreateWaitablePort",
+"NtCreateWnfStateName",
+"NtCreateWorkerFactory",
+"NtDebugActiveProcess",
+"NtDebugContinue",
+"NtDelayExecution",
+"NtDeleteAtom",
+"NtDeleteBootEntry",
+"NtDeleteDriverEntry",
+"NtDeleteFile",
+"NtDeleteKey",
+"NtDeleteObjectAuditAlarm",
+"NtDeletePrivateNamespace",
+"NtDeleteValueKey",
+"NtDeleteWnfStateData",
+"NtDeleteWnfStateName",
+"NtDeviceIoControlFile",
+"NtDirectGraphicsCall",
+"NtDisableLastKnownGood",
+"NtDisplayString",
+"NtDrawText",
+"NtDuplicateObject",
+"NtDuplicateToken",
+"NtEnableLastKnownGood",
+"NtEnumerateBootEntries",
+"NtEnumerateDriverEntries",
+"NtEnumerateKey",
+"NtEnumerateSystemEnvironmentValuesEx",
+"NtEnumerateTransactionObject",
+"NtEnumerateValueKey",
+"NtExtendSection",
+"NtFilterBootOption",
+"NtFilterToken",
+"NtFilterTokenEx",
+"NtFindAtom",
+"NtFlushBuffersFile",
+"NtFlushBuffersFileEx",
+"NtFlushInstallUILanguage",
+"NtFlushInstructionCache",
+"NtFlushKey",
+"NtFlushProcessWriteBuffers",
+"NtFlushVirtualMemory",
+"NtFlushWriteBuffer",
+"NtFreeUserPhysicalPages",
+"NtFreeVirtualMemory",
+"NtFreezeRegistry",
+"NtFreezeTransactions",
+"NtFsControlFile",
+"NtGetCachedSigningLevel",
+"NtGetCompleteWnfStateSubscription",
+"NtGetContextThread",
+"NtGetCurrentProcessorNumber",
+"NtGetCurrentProcessorNumberEx",
+"NtGetDevicePowerState",
+"NtGetMUIRegistryInfo",
+"NtGetNextProcess",
+"NtGetNextThread",
+"NtGetNlsSectionPtr",
+"NtGetNotificationResourceManager",
+"NtGetTickCount",
+"NtGetWriteWatch",
+"NtImpersonateAnonymousToken",
+"NtImpersonateClientOfPort",
+"NtImpersonateThread",
+"NtInitializeEnclave",
+"NtInitializeNlsFiles",
+"NtInitializeRegistry",
+"NtInitiatePowerAction",
+"NtIsProcessInJob",
+"NtIsSystemResumeAutomatic",
+"NtIsUILanguageComitted",
+"NtListenPort",
+"NtLoadDriver",
+"NtLoadEnclaveData",
+"NtLoadKey",
+"NtLoadKey2",
+"NtLoadKey3",
+"NtLoadKeyEx",
+"NtLockFile",
+"NtLockProductActivationKeys",
+"NtLockRegistryKey",
+"NtLockVirtualMemory",
+"NtMakePermanentObject",
+"NtMakeTemporaryObject",
+"NtManageHotPatch",
+"NtManagePartition",
+"NtManageWobTicket",
+"NtMapCMFModule",
+"NtMapUserPhysicalPages",
+"NtMapUserPhysicalPagesScatter",
+"NtMapViewOfSection",
+"NtMapViewOfSectionEx",
+"NtModifyBootEntry",
+"NtModifyDriverEntry",
+"NtNotifyChangeDirectoryFile",
+"NtNotifyChangeDirectoryFileEx",
+"NtNotifyChangeKey",
+"NtNotifyChangeMultipleKeys",
+"NtNotifyChangeSession",
+"NtOpenCpuPartition",
+"NtOpenDirectoryObject",
+"NtOpenEnlistment",
+"NtOpenEvent",
+"NtOpenEventPair",
+"NtOpenFile",
+"NtOpenIoCompletion",
+"NtOpenJobObject",
+"NtOpenKey",
+"NtOpenKeyEx",
+"NtOpenKeyTransacted",
+"NtOpenKeyTransactedEx",
+"NtOpenKeyedEvent",
+"NtOpenMutant",
+"NtOpenObjectAuditAlarm",
+"NtOpenPartition",
+"NtOpenPrivateNamespace",
+"NtOpenProcess",
+"NtOpenProcessToken",
+"NtOpenProcessTokenEx",
+"NtOpenRegistryTransaction",
+"NtOpenResourceManager",
+"NtOpenSection",
+"NtOpenSemaphore",
+"NtOpenSession",
+"NtOpenSymbolicLinkObject",
+"NtOpenThread",
+"NtOpenThreadToken",
+"NtOpenThreadTokenEx",
+"NtOpenTimer",
+"NtOpenTransaction",
+"NtOpenTransactionManager",
+"NtPlugPlayControl",
+"NtPowerInformation",
+"NtPrePrepareComplete",
+"NtPrePrepareEnlistment",
+"NtPrepareComplete",
+"NtPrepareEnlistment",
+"NtPrivilegeCheck",
+"NtPrivilegeObjectAuditAlarm",
+"NtPrivilegedServiceAuditAlarm",
+"NtPropagationComplete",
+"NtPropagationFailed",
+"NtProtectVirtualMemory",
+"NtPssCaptureVaSpaceBulk",
+"NtPulseEvent",
+"NtQueryAttributesFile",
+"NtQueryAuxiliaryCounterFrequency",
+"NtQueryBootEntryOrder",
+"NtQueryBootOptions",
+"NtQueryDebugFilterState",
+"NtQueryDefaultLocale",
+"NtQueryDefaultUILanguage",
+"NtQueryDirectoryFile",
+"NtQueryDirectoryFileEx",
+"NtQueryDirectoryObject",
+"NtQueryDriverEntryOrder",
+"NtQueryEaFile",
+"NtQueryEvent",
+"NtQueryFullAttributesFile",
+"NtQueryInformationAtom",
+"NtQueryInformationByName",
+"NtQueryInformationCpuPartition",
+"NtQueryInformationEnlistment",
+"NtQueryInformationFile",
+"NtQueryInformationJobObject",
+"NtQueryInformationPort",
+"NtQueryInformationProcess",
+"NtQueryInformationResourceManager",
+"NtQueryInformationThread",
+"NtQueryInformationToken",
+"NtQueryInformationTransaction",
+"NtQueryInformationTransactionManager",
+"NtQueryInformationWorkerFactory",
+"NtQueryInstallUILanguage",
+"NtQueryIntervalProfile",
+"NtQueryIoCompletion",
+"NtQueryIoRingCapabilities",
+"NtQueryKey",
+"NtQueryLicenseValue",
+"NtQueryMultipleValueKey",
+"NtQueryMutant",
+"NtQueryObject",
+"NtQueryOpenSubKeys",
+"NtQueryOpenSubKeysEx",
+"NtQueryPerformanceCounter",
+"NtQueryPortInformationProcess",
+"NtQueryQuotaInformationFile",
+"NtQuerySection",
+"NtQuerySecurityAttributesToken",
+"NtQuerySecurityObject",
+"NtQuerySecurityPolicy",
+"NtQuerySemaphore",
+"NtQuerySymbolicLinkObject",
+"NtQuerySystemEnvironmentValue",
+"NtQuerySystemEnvironmentValueEx",
+"NtQuerySystemInformation",
+"NtQuerySystemInformationEx",
+"NtQuerySystemTime",
+"NtQueryTimer",
+"NtQueryTimerResolution",
+"NtQueryValueKey",
+"NtQueryVirtualMemory",
+"NtQueryVolumeInformationFile",
+"NtQueryWnfStateData",
+"NtQueryWnfStateNameInformation",
+"NtQueueApcThread",
+"NtQueueApcThreadEx",
+"NtQueueApcThreadEx2",
+"NtRaiseException",
+"NtRaiseHardError",
+"NtReadFile",
+"NtReadFileScatter",
+"NtReadOnlyEnlistment",
+"NtReadRequestData",
+"NtReadVirtualMemory",
+"NtReadVirtualMemoryEx",
+"NtRecoverEnlistment",
+"NtRecoverResourceManager",
+"NtRecoverTransactionManager",
+"NtRegisterProtocolAddressInformation",
+"NtRegisterThreadTerminatePort",
+"NtReleaseKeyedEvent",
+"NtReleaseMutant",
+"NtReleaseSemaphore",
+"NtReleaseWorkerFactoryWorker",
+"NtRemoveIoCompletion",
+"NtRemoveIoCompletionEx",
+"NtRemoveProcessDebug",
+"NtRenameKey",
+"NtRenameTransactionManager",
+"NtReplaceKey",
+"NtReplacePartitionUnit",
+"NtReplyPort",
+"NtReplyWaitReceivePort",
+"NtReplyWaitReceivePortEx",
+"NtReplyWaitReplyPort",
+"NtRequestPort",
+"NtRequestWaitReplyPort",
+"NtResetEvent",
+"NtResetWriteWatch",
+"NtRestoreKey",
+"NtResumeProcess",
+"NtResumeThread",
+"NtRevertContainerImpersonation",
+"NtRollbackComplete",
+"NtRollbackEnlistment",
+"NtRollbackRegistryTransaction",
+"NtRollbackTransaction",
+"NtRollforwardTransactionManager",
+"NtSaveKey",
+"NtSaveKeyEx",
+"NtSaveMergedKeys",
+"NtSecureConnectPort",
+"NtSerializeBoot",
+"NtSetBootEntryOrder",
+"NtSetBootOptions",
+"NtSetCachedSigningLevel",
+"NtSetCachedSigningLevel2",
+"NtSetContextThread",
+"NtSetDebugFilterState",
+"NtSetDefaultHardErrorPort",
+"NtSetDefaultLocale",
+"NtSetDefaultUILanguage",
+"NtSetDriverEntryOrder",
+"NtSetEaFile",
+"NtSetEvent",
+"NtSetEventBoostPriority",
+"NtSetEventEx",
+"NtSetHighEventPair",
+"NtSetHighWaitLowEventPair",
+"NtSetIRTimer",
+"NtSetInformationCpuPartition",
+"NtSetInformationDebugObject",
+"NtSetInformationEnlistment",
+"NtSetInformationFile",
+"NtSetInformationIoRing",
+"NtSetInformationJobObject",
+"NtSetInformationKey",
+"NtSetInformationObject",
+"NtSetInformationProcess",
+"NtSetInformationResourceManager",
+"NtSetInformationSymbolicLink",
+"NtSetInformationThread",
+"NtSetInformationToken",
+"NtSetInformationTransaction",
+"NtSetInformationTransactionManager",
+"NtSetInformationVirtualMemory",
+"NtSetInformationWorkerFactory",
+"NtSetIntervalProfile",
+"NtSetIoCompletion",
+"NtSetIoCompletionEx",
+"NtSetLdtEntries",
+"NtSetLowEventPair",
+"NtSetLowWaitHighEventPair",
+"NtSetQuotaInformationFile",
+"NtSetSecurityObject",
+"NtSetSystemEnvironmentValue",
+"NtSetSystemEnvironmentValueEx",
+"NtSetSystemInformation",
+"NtSetSystemPowerState",
+"NtSetSystemTime",
+"NtSetThreadExecutionState",
+"NtSetTimer",
+"NtSetTimer2",
+"NtSetTimerEx",
+"NtSetTimerResolution",
+"NtSetUuidSeed",
+"NtSetValueKey",
+"NtSetVolumeInformationFile",
+"NtSetWnfProcessNotificationEvent",
+"NtShutdownSystem",
+"NtShutdownWorkerFactory",
+"NtSignalAndWaitForSingleObject",
+"NtSinglePhaseReject",
+"NtStartProfile",
+"NtStopProfile",
+"NtSubmitIoRing",
+"NtSubscribeWnfStateChange",
+"NtSuspendProcess",
+"NtSuspendThread",
+"NtSystemDebugControl",
+"NtTerminateEnclave",
+"NtTerminateJobObject",
+"NtTerminateProcess",
+"NtTerminateThread",
+"NtTestAlert",
+"NtThawRegistry",
+"NtThawTransactions",
+"NtTraceControl",
+"NtTraceEvent",
+"NtTranslateFilePath",
+"NtUmsThreadYield",
+"NtUnloadDriver",
+"NtUnloadKey",
+"NtUnloadKey2",
+"NtUnloadKeyEx",
+"NtUnlockFile",
+"NtUnlockVirtualMemory",
+"NtUnmapViewOfSection",
+"NtUnmapViewOfSectionEx",
+"NtUnsubscribeWnfStateChange",
+"NtUpdateWnfStateData",
+"NtVdmControl",
+"NtWaitForAlertByThreadId",
+"NtWaitForDebugEvent",
+"NtWaitForKeyedEvent",
+"NtWaitForMultipleObjects",
+"NtWaitForMultipleObjects32",
+"NtWaitForSingleObject",
+"NtWaitForWorkViaWorkerFactory",
+"NtWaitHighEventPair",
+"NtWaitLowEventPair",
+"NtWorkerFactoryWorkerReady",
+"NtWriteFile",
+"NtWriteFileGather",
+"NtWriteRequestData",
+"NtWriteVirtualMemory",
+"NtYieldExecution",
+"NtdllDefWindowProc_A",
+"NtdllDefWindowProc_W",
+"NtdllDialogWndProc_A",
+"NtdllDialogWndProc_W",
+"PfxFindPrefix",
+"PfxInitialize",
+"PfxInsertPrefix",
+"PfxRemovePrefix",
+"PssNtCaptureSnapshot",
+"PssNtDuplicateSnapshot",
+"PssNtFreeRemoteSnapshot",
+"PssNtFreeSnapshot",
+"PssNtFreeWalkMarker",
+"PssNtQuerySnapshot",
+"PssNtValidateDescriptor",
+"PssNtWalkSnapshot",
+"RtlAbortRXact",
+"RtlAbsoluteToSelfRelativeSD",
+"RtlAcquirePebLock",
+"RtlAcquirePrivilege",
+"RtlAcquireReleaseSRWLockExclusive",
+"RtlAcquireResourceExclusive",
+"RtlAcquireResourceShared",
+"RtlAcquireSRWLockExclusive",
+"RtlAcquireSRWLockShared",
+"RtlActivateActivationContext",
+"RtlActivateActivationContextEx",
+"RtlActivateActivationContextUnsafeFast",
+"RtlAddAccessAllowedAce",
+"RtlAddAccessAllowedAceEx",
+"RtlAddAccessAllowedObjectAce",
+"RtlAddAccessDeniedAce",
+"RtlAddAccessDeniedAceEx",
+"RtlAddAccessDeniedObjectAce",
+"RtlAddAccessFilterAce",
+"RtlAddAce",
+"RtlAddActionToRXact",
+"RtlAddAtomToAtomTable",
+"RtlAddAttributeActionToRXact",
+"RtlAddAuditAccessAce",
+"RtlAddAuditAccessAceEx",
+"RtlAddAuditAccessObjectAce",
+"RtlAddCompoundAce",
+"RtlAddFunctionTable",
+"RtlAddGrowableFunctionTable",
+"RtlAddIntegrityLabelToBoundaryDescriptor",
+"RtlAddMandatoryAccessAllowedAce",
+"RtlAddMandatoryAce",
+"RtlAddMandatoryAppAccessAllowedAce",
+"RtlAddProcessTrustLabelAce",
+"RtlAddRefActivationContext",
+"RtlAddRefMemoryStream",
+"RtlAddResourceAttributeAce",
+"RtlAddSIDToBoundaryDescriptor",
+"RtlAddScopedPolicyIDAce",
+"RtlAddVectoredContinueHandler",
+"RtlAddVectoredExceptionHandler",
+"RtlAddressInSectionTable",
+"RtlAdjustPrivilege",
+"RtlAllocateActivationContextStack",
+"RtlAllocateAndInitializeSid",
+"RtlAllocateAndInitializeSidEx",
+"RtlAllocateHandle",
+"RtlAllocateHeap",
+"RtlAllocateMemoryBlockLookaside",
+"RtlAllocateMemoryZone",
+"RtlAllocateWnfSerializationGroup",
+"RtlAnsiCharToUnicodeChar",
+"RtlAnsiStringToUnicodeSize",
+"RtlAnsiStringToUnicodeString",
+"RtlAppendAsciizToString",
+"RtlAppendPathElement",
+"RtlAppendStringToString",
+"RtlAppendUnicodeStringToString",
+"RtlAppendUnicodeToString",
+"RtlApplicationVerifierStop",
+"RtlApplyRXact",
+"RtlApplyRXactNoFlush",
+"RtlAppxIsFileOwnedByTrustedInstaller",
+"RtlAreAllAccessesGranted",
+"RtlAreAnyAccessesGranted",
+"RtlAreBitsClear",
+"RtlAreBitsClearEx",
+"RtlAreBitsSet",
+"RtlAreLongPathsEnabled",
+"RtlAssert",
+"RtlAvlInsertNodeEx",
+"RtlAvlRemoveNode",
+"RtlBarrier",
+"RtlBarrierForDelete",
+"RtlCallEnclave",
+"RtlCallEnclaveReturn",
+"RtlCancelTimer",
+"RtlCanonicalizeDomainName",
+"RtlCapabilityCheck",
+"RtlCapabilityCheckForSingleSessionSku",
+"RtlCaptureContext",
+"RtlCaptureContext2",
+"RtlCaptureStackBackTrace",
+"RtlCharToInteger",
+"RtlCheckBootStatusIntegrity",
+"RtlCheckForOrphanedCriticalSections",
+"RtlCheckPortableOperatingSystem",
+"RtlCheckRegistryKey",
+"RtlCheckSandboxedToken",
+"RtlCheckSystemBootStatusIntegrity",
+"RtlCheckTokenCapability",
+"RtlCheckTokenMembership",
+"RtlCheckTokenMembershipEx",
+"RtlCleanUpTEBLangLists",
+"RtlClearAllBits",
+"RtlClearAllBitsEx",
+"RtlClearBit",
+"RtlClearBitEx",
+"RtlClearBits",
+"RtlClearBitsEx",
+"RtlClearThreadWorkOnBehalfTicket",
+"RtlCloneMemoryStream",
+"RtlCloneUserProcess",
+"RtlCmDecodeMemIoResource",
+"RtlCmEncodeMemIoResource",
+"RtlCommitDebugInfo",
+"RtlCommitMemoryStream",
+"RtlCompactHeap",
+"RtlCompareAltitudes",
+"RtlCompareExchangePointerMapping",
+"RtlCompareExchangePropertyStore",
+"RtlCompareMemory",
+"RtlCompareMemoryUlong",
+"RtlCompareString",
+"RtlCompareUnicodeString",
+"RtlCompareUnicodeStrings",
+"RtlCompleteProcessCloning",
+"RtlCompressBuffer",
+"RtlComputeCrc32",
+"RtlComputeImportTableHash",
+"RtlComputePrivatizedDllName_U",
+"RtlConnectToSm",
+"RtlConsoleMultiByteToUnicodeN",
+"RtlConstructCrossVmEventPath",
+"RtlConstructCrossVmMutexPath",
+"RtlContractHashTable",
+"RtlConvertDeviceFamilyInfoToString",
+"RtlConvertExclusiveToShared",
+"RtlConvertHostPerfCounterToPerfCounter",
+"RtlConvertLCIDToString",
+"RtlConvertSRWLockExclusiveToShared",
+"RtlConvertSharedToExclusive",
+"RtlConvertSidToUnicodeString",
+"RtlConvertToAutoInheritSecurityObject",
+"RtlCopyBitMap",
+"RtlCopyContext",
+"RtlCopyExtendedContext",
+"RtlCopyLuid",
+"RtlCopyLuidAndAttributesArray",
+"RtlCopyMappedMemory",
+"RtlCopyMemory",
+"RtlCopyMemoryNonTemporal",
+"RtlCopyMemoryStreamTo",
+"RtlCopyOutOfProcessMemoryStreamTo",
+"RtlCopySecurityDescriptor",
+"RtlCopySid",
+"RtlCopySidAndAttributesArray",
+"RtlCopyString",
+"RtlCopyUnicodeString",
+"RtlCrc32",
+"RtlCrc64",
+"RtlCreateAcl",
+"RtlCreateActivationContext",
+"RtlCreateAndSetSD",
+"RtlCreateAtomTable",
+"RtlCreateBootStatusDataFile",
+"RtlCreateBoundaryDescriptor",
+"RtlCreateEnvironment",
+"RtlCreateEnvironmentEx",
+"RtlCreateHashTable",
+"RtlCreateHashTableEx",
+"RtlCreateHeap",
+"RtlCreateMemoryBlockLookaside",
+"RtlCreateMemoryZone",
+"RtlCreateProcessParameters",
+"RtlCreateProcessParametersEx",
+"RtlCreateProcessParametersWithTemplate",
+"RtlCreateProcessReflection",
+"RtlCreateQueryDebugBuffer",
+"RtlCreateRegistryKey",
+"RtlCreateSecurityDescriptor",
+"RtlCreateServiceSid",
+"RtlCreateSystemVolumeInformationFolder",
+"RtlCreateTagHeap",
+"RtlCreateTimer",
+"RtlCreateTimerQueue",
+"RtlCreateUmsCompletionList",
+"RtlCreateUmsThreadContext",
+"RtlCreateUnicodeString",
+"RtlCreateUnicodeStringFromAsciiz",
+"RtlCreateUserFiberShadowStack",
+"RtlCreateUserProcess",
+"RtlCreateUserProcessEx",
+"RtlCreateUserSecurityObject",
+"RtlCreateUserStack",
+"RtlCreateUserThread",
+"RtlCreateVirtualAccountSid",
+"RtlCultureNameToLCID",
+"RtlCustomCPToUnicodeN",
+"RtlCutoverTimeToSystemTime",
+"RtlDeCommitDebugInfo",
+"RtlDeNormalizeProcessParams",
+"RtlDeactivateActivationContext",
+"RtlDeactivateActivationContextUnsafeFast",
+"RtlDebugPrintTimes",
+"RtlDecodePointer",
+"RtlDecodeRemotePointer",
+"RtlDecodeSystemPointer",
+"RtlDecompressBuffer",
+"RtlDecompressBufferEx",
+"RtlDecompressFragment",
+"RtlDefaultNpAcl",
+"RtlDelayExecution",
+"RtlDelete",
+"RtlDeleteAce",
+"RtlDeleteAtomFromAtomTable",
+"RtlDeleteBarrier",
+"RtlDeleteBoundaryDescriptor",
+"RtlDeleteCriticalSection",
+"RtlDeleteElementGenericTable",
+"RtlDeleteElementGenericTableAvl",
+"RtlDeleteElementGenericTableAvlEx",
+"RtlDeleteFunctionTable",
+"RtlDeleteGrowableFunctionTable",
+"RtlDeleteHashTable",
+"RtlDeleteNoSplay",
+"RtlDeleteRegistryValue",
+"RtlDeleteResource",
+"RtlDeleteSecurityObject",
+"RtlDeleteTimer",
+"RtlDeleteTimerQueue",
+"RtlDeleteTimerQueueEx",
+"RtlDeleteUmsCompletionList",
+"RtlDeleteUmsThreadContext",
+"RtlDequeueUmsCompletionListItems",
+"RtlDeregisterSecureMemoryCacheCallback",
+"RtlDeregisterWait",
+"RtlDeregisterWaitEx",
+"RtlDeriveCapabilitySidsFromName",
+"RtlDestroyAtomTable",
+"RtlDestroyEnvironment",
+"RtlDestroyHandleTable",
+"RtlDestroyHeap",
+"RtlDestroyMemoryBlockLookaside",
+"RtlDestroyMemoryZone",
+"RtlDestroyProcessParameters",
+"RtlDestroyQueryDebugBuffer",
+"RtlDetectHeapLeaks",
+"RtlDetermineDosPathNameType_U",
+"RtlDisableThreadProfiling",
+"RtlDisownModuleHeapAllocation",
+"RtlDllShutdownInProgress",
+"RtlDnsHostNameToComputerName",
+"RtlDoesFileExists_U",
+"RtlDoesNameContainWildCards",
+"RtlDosApplyFileIsolationRedirection_Ustr",
+"RtlDosLongPathNameToNtPathName_U_WithStatus",
+"RtlDosLongPathNameToRelativeNtPathName_U_WithStatus",
+"RtlDosPathNameToNtPathName_U",
+"RtlDosPathNameToNtPathName_U_WithStatus",
+"RtlDosPathNameToRelativeNtPathName_U",
+"RtlDosPathNameToRelativeNtPathName_U_WithStatus",
+"RtlDosSearchPath_U",
+"RtlDosSearchPath_Ustr",
+"RtlDowncaseUnicodeChar",
+"RtlDowncaseUnicodeString",
+"RtlDrainNonVolatileFlush",
+"RtlDumpResource",
+"RtlDuplicateUnicodeString",
+"RtlEmptyAtomTable",
+"RtlEnableEarlyCriticalSectionEventCreation",
+"RtlEnableThreadProfiling",
+"RtlEnclaveCallDispatch",
+"RtlEnclaveCallDispatchReturn",
+"RtlEncodePointer",
+"RtlEncodeRemotePointer",
+"RtlEncodeSystemPointer",
+"RtlEndEnumerationHashTable",
+"RtlEndStrongEnumerationHashTable",
+"RtlEndWeakEnumerationHashTable",
+"RtlEnterCriticalSection",
+"RtlEnterUmsSchedulingMode",
+"RtlEnumProcessHeaps",
+"RtlEnumerateEntryHashTable",
+"RtlEnumerateGenericTable",
+"RtlEnumerateGenericTableAvl",
+"RtlEnumerateGenericTableLikeADirectory",
+"RtlEnumerateGenericTableWithoutSplaying",
+"RtlEnumerateGenericTableWithoutSplayingAvl",
+"RtlEqualComputerName",
+"RtlEqualDomainName",
+"RtlEqualLuid",
+"RtlEqualPrefixSid",
+"RtlEqualSid",
+"RtlEqualString",
+"RtlEqualUnicodeString",
+"RtlEqualWnfChangeStamps",
+"RtlEraseUnicodeString",
+"RtlEthernetAddressToStringA",
+"RtlEthernetAddressToStringW",
+"RtlEthernetStringToAddressA",
+"RtlEthernetStringToAddressW",
+"RtlExecuteUmsThread",
+"RtlExitUserProcess",
+"RtlExitUserThread",
+"RtlExpandEnvironmentStrings",
+"RtlExpandEnvironmentStrings_U",
+"RtlExpandHashTable",
+"RtlExtendCorrelationVector",
+"RtlExtendMemoryBlockLookaside",
+"RtlExtendMemoryZone",
+"RtlExtractBitMap",
+"RtlFillMemory",
+"RtlFillMemoryNonTemporal",
+"RtlFillNonVolatileMemory",
+"RtlFinalReleaseOutOfProcessMemoryStream",
+"RtlFindAceByType",
+"RtlFindActivationContextSectionGuid",
+"RtlFindActivationContextSectionString",
+"RtlFindCharInUnicodeString",
+"RtlFindClearBits",
+"RtlFindClearBitsAndSet",
+"RtlFindClearBitsAndSetEx",
+"RtlFindClearBitsEx",
+"RtlFindClearRuns",
+"RtlFindClosestEncodableLength",
+"RtlFindExportedRoutineByName",
+"RtlFindLastBackwardRunClear",
+"RtlFindLeastSignificantBit",
+"RtlFindLongestRunClear",
+"RtlFindMessage",
+"RtlFindMostSignificantBit",
+"RtlFindNextForwardRunClear",
+"RtlFindSetBits",
+"RtlFindSetBitsAndClear",
+"RtlFindSetBitsAndClearEx",
+"RtlFindSetBitsEx",
+"RtlFindUnicodeSubstring",
+"RtlFirstEntrySList",
+"RtlFirstFreeAce",
+"RtlFlsAlloc",
+"RtlFlsAllocEx",
+"RtlFlsFree",
+"RtlFlsGetValue",
+"RtlFlsGetValue2",
+"RtlFlsSetValue",
+"RtlFlushHeaps",
+"RtlFlushNonVolatileMemory",
+"RtlFlushNonVolatileMemoryRanges",
+"RtlFlushSecureMemoryCache",
+"RtlFormatCurrentUserKeyPath",
+"RtlFormatMessage",
+"RtlFormatMessageEx",
+"RtlFreeActivationContextStack",
+"RtlFreeAnsiString",
+"RtlFreeHandle",
+"RtlFreeHeap",
+"RtlFreeMemoryBlockLookaside",
+"RtlFreeNonVolatileToken",
+"RtlFreeOemString",
+"RtlFreeSid",
+"RtlFreeThreadActivationContextStack",
+"RtlFreeUTF8String",
+"RtlFreeUnicodeString",
+"RtlFreeUserFiberShadowStack",
+"RtlFreeUserStack",
+"RtlGUIDFromString",
+"RtlGenerate8dot3Name",
+"RtlGetAce",
+"RtlGetAcesBufferSize",
+"RtlGetActiveActivationContext",
+"RtlGetActiveConsoleId",
+"RtlGetAppContainerNamedObjectPath",
+"RtlGetAppContainerParent",
+"RtlGetAppContainerSidType",
+"RtlGetCallersAddress",
+"RtlGetCompressionWorkSpaceSize",
+"RtlGetConsoleSessionForegroundProcessId",
+"RtlGetControlSecurityDescriptor",
+"RtlGetCriticalSectionRecursionCount",
+"RtlGetCurrentDirectory_U",
+"RtlGetCurrentPeb",
+"RtlGetCurrentProcessorNumber",
+"RtlGetCurrentProcessorNumberEx",
+"RtlGetCurrentServiceSessionId",
+"RtlGetCurrentThreadPrimaryGroup",
+"RtlGetCurrentTransaction",
+"RtlGetCurrentUmsThread",
+"RtlGetDaclSecurityDescriptor",
+"RtlGetDeviceFamilyInfoEnum",
+"RtlGetElementGenericTable",
+"RtlGetElementGenericTableAvl",
+"RtlGetEnabledExtendedFeatures",
+"RtlGetExePath",
+"RtlGetExtendedContextLength",
+"RtlGetExtendedContextLength2",
+"RtlGetExtendedFeaturesMask",
+"RtlGetFeatureToggleConfiguration",
+"RtlGetFeatureTogglesChangeToken",
+"RtlGetFileMUIPath",
+"RtlGetFrame",
+"RtlGetFullPathName_U",
+"RtlGetFullPathName_UEx",
+"RtlGetFullPathName_UstrEx",
+"RtlGetFunctionTableListHead",
+"RtlGetGroupSecurityDescriptor",
+"RtlGetImageFileMachines",
+"RtlGetIntegerAtom",
+"RtlGetInterruptTimePrecise",
+"RtlGetLastNtStatus",
+"RtlGetLastWin32Error",
+"RtlGetLengthWithoutLastFullDosOrNtPathElement",
+"RtlGetLengthWithoutTrailingPathSeperators",
+"RtlGetLocaleFileMappingAddress",
+"RtlGetLongestNtPathLength",
+"RtlGetMultiTimePrecise",
+"RtlGetNativeSystemInformation",
+"RtlGetNextEntryHashTable",
+"RtlGetNextUmsListItem",
+"RtlGetNonVolatileToken",
+"RtlGetNtGlobalFlags",
+"RtlGetNtProductType",
+"RtlGetNtSystemRoot",
+"RtlGetNtVersionNumbers",
+"RtlGetOwnerSecurityDescriptor",
+"RtlGetParentLocaleName",
+"RtlGetPersistedStateLocation",
+"RtlGetProcessHeaps",
+"RtlGetProcessPreferredUILanguages",
+"RtlGetProductInfo",
+"RtlGetReturnAddressHijackTarget",
+"RtlGetSaclSecurityDescriptor",
+"RtlGetSearchPath",
+"RtlGetSecurityDescriptorRMControl",
+"RtlGetSessionProperties",
+"RtlGetSetBootStatusData",
+"RtlGetSuiteMask",
+"RtlGetSystemBootStatus",
+"RtlGetSystemBootStatusEx",
+"RtlGetSystemGlobalData",
+"RtlGetSystemPreferredUILanguages",
+"RtlGetSystemTimeAndBias",
+"RtlGetSystemTimePrecise",
+"RtlGetThreadErrorMode",
+"RtlGetThreadLangIdByIndex",
+"RtlGetThreadPreferredUILanguages",
+"RtlGetThreadWorkOnBehalfTicket",
+"RtlGetTokenNamedObjectPath",
+"RtlGetUILanguageInfo",
+"RtlGetUmsCompletionListEvent",
+"RtlGetUnloadEventTrace",
+"RtlGetUnloadEventTraceEx",
+"RtlGetUserInfoHeap",
+"RtlGetUserPreferredUILanguages",
+"RtlGetVersion",
+"RtlGrowFunctionTable",
+"RtlGuardCheckLongJumpTarget",
+"RtlHashUnicodeString",
+"RtlHeapTrkInitialize",
+"RtlIdentifierAuthoritySid",
+"RtlIdnToAscii",
+"RtlIdnToNameprepUnicode",
+"RtlIdnToUnicode",
+"RtlImageDirectoryEntryToData",
+"RtlImageNtHeader",
+"RtlImageNtHeaderEx",
+"RtlImageRvaToSection",
+"RtlImageRvaToVa",
+"RtlImpersonateSelf",
+"RtlImpersonateSelfEx",
+"RtlIncrementCorrelationVector",
+"RtlInitAnsiString",
+"RtlInitAnsiStringEx",
+"RtlInitBarrier",
+"RtlInitCodePageTable",
+"RtlInitEnumerationHashTable",
+"RtlInitMemoryStream",
+"RtlInitNlsTables",
+"RtlInitOutOfProcessMemoryStream",
+"RtlInitString",
+"RtlInitStringEx",
+"RtlInitStrongEnumerationHashTable",
+"RtlInitUTF8String",
+"RtlInitUTF8StringEx",
+"RtlInitUnicodeString",
+"RtlInitUnicodeStringEx",
+"RtlInitWeakEnumerationHashTable",
+"RtlInitializeAtomPackage",
+"RtlInitializeBitMap",
+"RtlInitializeBitMapEx",
+"RtlInitializeConditionVariable",
+"RtlInitializeContext",
+"RtlInitializeCorrelationVector",
+"RtlInitializeCriticalSection",
+"RtlInitializeCriticalSectionAndSpinCount",
+"RtlInitializeCriticalSectionEx",
+"RtlInitializeExtendedContext",
+"RtlInitializeExtendedContext2",
+"RtlInitializeGenericTable",
+"RtlInitializeGenericTableAvl",
+"RtlInitializeHandleTable",
+"RtlInitializeNtUserPfn",
+"RtlInitializeRXact",
+"RtlInitializeResource",
+"RtlInitializeSListHead",
+"RtlInitializeSRWLock",
+"RtlInitializeSid",
+"RtlInitializeSidEx",
+"RtlInsertElementGenericTable",
+"RtlInsertElementGenericTableAvl",
+"RtlInsertElementGenericTableFull",
+"RtlInsertElementGenericTableFullAvl",
+"RtlInsertEntryHashTable",
+"RtlInstallFunctionTableCallback",
+"RtlInt64ToUnicodeString",
+"RtlIntegerToChar",
+"RtlIntegerToUnicodeString",
+"RtlInterlockedClearBitRun",
+"RtlInterlockedClearBitRunEx",
+"RtlInterlockedFlushSList",
+"RtlInterlockedPopEntrySList",
+"RtlInterlockedPushEntrySList",
+"RtlInterlockedPushListSList",
+"RtlInterlockedPushListSListEx",
+"RtlInterlockedSetBitRun",
+"RtlIoDecodeMemIoResource",
+"RtlIoEncodeMemIoResource",
+"RtlIpv4AddressToStringA",
+"RtlIpv4AddressToStringExA",
+"RtlIpv4AddressToStringExW",
+"RtlIpv4AddressToStringW",
+"RtlIpv4StringToAddressA",
+"RtlIpv4StringToAddressExA",
+"RtlIpv4StringToAddressExW",
+"RtlIpv4StringToAddressW",
+"RtlIpv6AddressToStringA",
+"RtlIpv6AddressToStringExA",
+"RtlIpv6AddressToStringExW",
+"RtlIpv6AddressToStringW",
+"RtlIpv6StringToAddressA",
+"RtlIpv6StringToAddressExA",
+"RtlIpv6StringToAddressExW",
+"RtlIpv6StringToAddressW",
+"RtlIsActivationContextActive",
+"RtlIsApiSetImplemented",
+"RtlIsCapabilitySid",
+"RtlIsCloudFilesPlaceholder",
+"RtlIsCriticalSectionLocked",
+"RtlIsCriticalSectionLockedByThread",
+"RtlIsCurrentProcess",
+"RtlIsCurrentThread",
+"RtlIsCurrentThreadAttachExempt",
+"RtlIsDosDeviceName_U",
+"RtlIsEcCode",
+"RtlIsElevatedRid",
+"RtlIsEnclaveFeaturePresent",
+"RtlIsFeatureEnabledForEnterprise",
+"RtlIsGenericTableEmpty",
+"RtlIsGenericTableEmptyAvl",
+"RtlIsMultiSessionSku",
+"RtlIsMultiUsersInSessionSku",
+"RtlIsNameInExpression",
+"RtlIsNameInUnUpcasedExpression",
+"RtlIsNameLegalDOS8Dot3",
+"RtlIsNonEmptyDirectoryReparsePointAllowed",
+"RtlIsNormalizedString",
+"RtlIsPackageSid",
+"RtlIsParentOfChildAppContainer",
+"RtlIsPartialPlaceholder",
+"RtlIsPartialPlaceholderFileHandle",
+"RtlIsPartialPlaceholderFileInfo",
+"RtlIsProcessorFeaturePresent",
+"RtlIsStateSeparationEnabled",
+"RtlIsTextUnicode",
+"RtlIsThreadWithinLoaderCallout",
+"RtlIsUntrustedObject",
+"RtlIsValidHandle",
+"RtlIsValidIndexHandle",
+"RtlIsValidLocaleName",
+"RtlIsValidProcessTrustLabelSid",
+"RtlIsZeroMemory",
+"RtlKnownExceptionFilter",
+"RtlLCIDToCultureName",
+"RtlLargeIntegerToChar",
+"RtlLcidToLocaleName",
+"RtlLeaveCriticalSection",
+"RtlLengthCurrentClearRunBackwardEx",
+"RtlLengthCurrentClearRunForwardEx",
+"RtlLengthRequiredSid",
+"RtlLengthSecurityDescriptor",
+"RtlLengthSid",
+"RtlLengthSidAsUnicodeString",
+"RtlLoadString",
+"RtlLocalTimeToSystemTime",
+"RtlLocaleNameToLcid",
+"RtlLocateExtendedFeature",
+"RtlLocateExtendedFeature2",
+"RtlLocateLegacyContext",
+"RtlLockBootStatusData",
+"RtlLockCurrentThread",
+"RtlLockHeap",
+"RtlLockMemoryBlockLookaside",
+"RtlLockMemoryStreamRegion",
+"RtlLockMemoryZone",
+"RtlLockModuleSection",
+"RtlLogStackBackTrace",
+"RtlLogUnexpectedCodepath",
+"RtlLookupAtomInAtomTable",
+"RtlLookupElementGenericTable",
+"RtlLookupElementGenericTableAvl",
+"RtlLookupElementGenericTableFull",
+"RtlLookupElementGenericTableFullAvl",
+"RtlLookupEntryHashTable",
+"RtlLookupFirstMatchingElementGenericTableAvl",
+"RtlLookupFunctionEntry",
+"RtlLookupFunctionTable",
+"RtlMakeSelfRelativeSD",
+"RtlMapGenericMask",
+"RtlMapSecurityErrorToNtStatus",
+"RtlMoveMemory",
+"RtlMultiAppendUnicodeStringBuffer",
+"RtlMultiByteToUnicodeN",
+"RtlMultiByteToUnicodeSize",
+"RtlMultipleAllocateHeap",
+"RtlMultipleFreeHeap",
+"RtlNewInstanceSecurityObject",
+"RtlNewSecurityGrantedAccess",
+"RtlNewSecurityObject",
+"RtlNewSecurityObjectEx",
+"RtlNewSecurityObjectWithMultipleInheritance",
+"RtlNormalizeProcessParams",
+"RtlNormalizeSecurityDescriptor",
+"RtlNormalizeString",
+"RtlNotifyFeatureToggleUsage",
+"RtlNotifyFeatureUsage",
+"RtlNtPathNameToDosPathName",
+"RtlNtStatusToDosError",
+"RtlNtStatusToDosErrorNoTeb",
+"RtlNtdllName",
+"RtlNumberGenericTableElements",
+"RtlNumberGenericTableElementsAvl",
+"RtlNumberOfClearBits",
+"RtlNumberOfClearBitsEx",
+"RtlNumberOfClearBitsInRange",
+"RtlNumberOfSetBits",
+"RtlNumberOfSetBitsEx",
+"RtlNumberOfSetBitsInRange",
+"RtlNumberOfSetBitsUlongPtr",
+"RtlOemStringToUnicodeSize",
+"RtlOemStringToUnicodeString",
+"RtlOemToUnicodeN",
+"RtlOpenCrossProcessEmulatorWorkConnection",
+"RtlOpenCurrentUser",
+"RtlOsDeploymentState",
+"RtlOverwriteFeatureConfigurationBuffer",
+"RtlOwnerAcesPresent",
+"RtlPcToFileHeader",
+"RtlPinAtomInAtomTable",
+"RtlPopFrame",
+"RtlPrefixString",
+"RtlPrefixUnicodeString",
+"RtlPrepareForProcessCloning",
+"RtlProcessFlsData",
+"RtlProtectHeap",
+"RtlPublishWnfStateData",
+"RtlPushFrame",
+"RtlQueryActivationContextApplicationSettings",
+"RtlQueryAllFeatureConfigurations",
+"RtlQueryAllInternalFeatureConfigurations",
+"RtlQueryAllInternalRuntimeFeatureConfigurations",
+"RtlQueryAtomInAtomTable",
+"RtlQueryCriticalSectionOwner",
+"RtlQueryDepthSList",
+"RtlQueryDynamicTimeZoneInformation",
+"RtlQueryElevationFlags",
+"RtlQueryEnvironmentVariable",
+"RtlQueryEnvironmentVariable_U",
+"RtlQueryFeatureConfiguration",
+"RtlQueryFeatureConfigurationChangeStamp",
+"RtlQueryFeatureUsageNotificationSubscriptions",
+"RtlQueryHeapInformation",
+"RtlQueryImageMitigationPolicy",
+"RtlQueryInformationAcl",
+"RtlQueryInformationActivationContext",
+"RtlQueryInformationActiveActivationContext",
+"RtlQueryInterfaceMemoryStream",
+"RtlQueryInternalFeatureConfiguration",
+"RtlQueryModuleInformation",
+"RtlQueryPackageClaims",
+"RtlQueryPackageIdentity",
+"RtlQueryPackageIdentityEx",
+"RtlQueryPerformanceCounter",
+"RtlQueryPerformanceFrequency",
+"RtlQueryPointerMapping",
+"RtlQueryPriorityForWobTicket",
+"RtlQueryProcessBackTraceInformation",
+"RtlQueryProcessDebugInformation",
+"RtlQueryProcessHeapInformation",
+"RtlQueryProcessLockInformation",
+"RtlQueryProcessPlaceholderCompatibilityMode",
+"RtlQueryPropertyStore",
+"RtlQueryProtectedPolicy",
+"RtlQueryQosForWobTicket",
+"RtlQueryRegistryValueWithFallback",
+"RtlQueryRegistryValues",
+"RtlQueryRegistryValuesEx",
+"RtlQueryResourcePolicy",
+"RtlQuerySecurityObject",
+"RtlQueryTagHeap",
+"RtlQueryThreadPlaceholderCompatibilityMode",
+"RtlQueryThreadProfiling",
+"RtlQueryTimeZoneInformation",
+"RtlQueryTokenHostIdAsUlong64",
+"RtlQueryUmsThreadInformation",
+"RtlQueryUnbiasedInterruptTime",
+"RtlQueryValidationRunlevel",
+"RtlQueryWnfMetaNotification",
+"RtlQueryWnfStateData",
+"RtlQueryWnfStateDataWithExplicitScope",
+"RtlQueueApcWow64Thread",
+"RtlQueueWorkItem",
+"RtlRaiseCustomSystemEventTrigger",
+"RtlRaiseException",
+"RtlRaiseExceptionForReturnAddressHijack",
+"RtlRaiseNoncontinuableException",
+"RtlRaiseStatus",
+"RtlRandom",
+"RtlRandomEx",
+"RtlRbInsertNodeEx",
+"RtlRbRemoveNode",
+"RtlRcuAllocate",
+"RtlRcuFree",
+"RtlRcuReadLock",
+"RtlRcuReadUnlock",
+"RtlRcuSynchronize",
+"RtlReAllocateHeap",
+"RtlReadMemoryStream",
+"RtlReadOutOfProcessMemoryStream",
+"RtlReadThreadProfilingData",
+"RtlRealPredecessor",
+"RtlRealSuccessor",
+"RtlRegisterFeatureConfigurationChangeNotification",
+"RtlRegisterForWnfMetaNotification",
+"RtlRegisterSecureMemoryCacheCallback",
+"RtlRegisterThreadWithCsrss",
+"RtlRegisterWait",
+"RtlReleaseActivationContext",
+"RtlReleaseMemoryStream",
+"RtlReleasePath",
+"RtlReleasePebLock",
+"RtlReleasePrivilege",
+"RtlReleaseRelativeName",
+"RtlReleaseResource",
+"RtlReleaseSRWLockExclusive",
+"RtlReleaseSRWLockShared",
+"RtlRemoteCall",
+"RtlRemoveEntryHashTable",
+"RtlRemovePointerMapping",
+"RtlRemovePrivileges",
+"RtlRemovePropertyStore",
+"RtlRemoveVectoredContinueHandler",
+"RtlRemoveVectoredExceptionHandler",
+"RtlReplaceSidInSd",
+"RtlReplaceSystemDirectoryInPath",
+"RtlReportException",
+"RtlReportExceptionEx",
+"RtlReportSilentProcessExit",
+"RtlReportSqmEscalation",
+"RtlResetMemoryBlockLookaside",
+"RtlResetMemoryZone",
+"RtlResetNtUserPfn",
+"RtlResetRtlTranslations",
+"RtlRestoreBootStatusDefaults",
+"RtlRestoreContext",
+"RtlRestoreLastWin32Error",
+"RtlRestoreSystemBootStatusDefaults",
+"RtlRestoreThreadPreferredUILanguages",
+"RtlRetrieveNtUserPfn",
+"RtlRevertMemoryStream",
+"RtlRunDecodeUnicodeString",
+"RtlRunEncodeUnicodeString",
+"RtlRunOnceBeginInitialize",
+"RtlRunOnceComplete",
+"RtlRunOnceExecuteOnce",
+"RtlRunOnceInitialize",
+"RtlSecondsSince1970ToTime",
+"RtlSecondsSince1980ToTime",
+"RtlSeekMemoryStream",
+"RtlSelfRelativeToAbsoluteSD",
+"RtlSelfRelativeToAbsoluteSD2",
+"RtlSendMsgToSm",
+"RtlSetAllBits",
+"RtlSetAllBitsEx",
+"RtlSetAttributesSecurityDescriptor",
+"RtlSetBit",
+"RtlSetBitEx",
+"RtlSetBits",
+"RtlSetBitsEx",
+"RtlSetControlSecurityDescriptor",
+"RtlSetCriticalSectionSpinCount",
+"RtlSetCurrentDirectory_U",
+"RtlSetCurrentEnvironment",
+"RtlSetCurrentTransaction",
+"RtlSetDaclSecurityDescriptor",
+"RtlSetDynamicTimeZoneInformation",
+"RtlSetEnvironmentStrings",
+"RtlSetEnvironmentVar",
+"RtlSetEnvironmentVariable",
+"RtlSetExtendedFeaturesMask",
+"RtlSetFeatureConfigurations",
+"RtlSetGroupSecurityDescriptor",
+"RtlSetHeapInformation",
+"RtlSetImageMitigationPolicy",
+"RtlSetInformationAcl",
+"RtlSetIoCompletionCallback",
+"RtlSetLastWin32Error",
+"RtlSetLastWin32ErrorAndNtStatusFromNtStatus",
+"RtlSetMemoryStreamSize",
+"RtlSetOwnerSecurityDescriptor",
+"RtlSetPortableOperatingSystem",
+"RtlSetProcessDebugInformation",
+"RtlSetProcessIsCritical",
+"RtlSetProcessPlaceholderCompatibilityMode",
+"RtlSetProcessPreferredUILanguages",
+"RtlSetProtectedPolicy",
+"RtlSetProxiedProcessId",
+"RtlSetSaclSecurityDescriptor",
+"RtlSetSearchPathMode",
+"RtlSetSecurityDescriptorRMControl",
+"RtlSetSecurityObject",
+"RtlSetSecurityObjectEx",
+"RtlSetSystemBootStatus",
+"RtlSetSystemBootStatusEx",
+"RtlSetThreadErrorMode",
+"RtlSetThreadIsCritical",
+"RtlSetThreadPlaceholderCompatibilityMode",
+"RtlSetThreadPoolStartFunc",
+"RtlSetThreadPreferredUILanguages",
+"RtlSetThreadPreferredUILanguages2",
+"RtlSetThreadSubProcessTag",
+"RtlSetThreadWorkOnBehalfTicket",
+"RtlSetTimeZoneInformation",
+"RtlSetTimer",
+"RtlSetUmsThreadInformation",
+"RtlSetUnhandledExceptionFilter",
+"RtlSetUserFlagsHeap",
+"RtlSetUserValueHeap",
+"RtlSidDominates",
+"RtlSidDominatesForTrust",
+"RtlSidEqualLevel",
+"RtlSidHashInitialize",
+"RtlSidHashLookup",
+"RtlSidIsHigherLevel",
+"RtlSizeHeap",
+"RtlSleepConditionVariableCS",
+"RtlSleepConditionVariableSRW",
+"RtlSplay",
+"RtlStartRXact",
+"RtlStatMemoryStream",
+"RtlStringFromGUID",
+"RtlStringFromGUIDEx",
+"RtlStronglyEnumerateEntryHashTable",
+"RtlSubAuthorityCountSid",
+"RtlSubAuthoritySid",
+"RtlSubscribeForFeatureUsageNotification",
+"RtlSubscribeWnfStateChangeNotification",
+"RtlSubtreePredecessor",
+"RtlSubtreeSuccessor",
+"RtlSwitchedVVI",
+"RtlSystemTimeToLocalTime",
+"RtlTestAndPublishWnfStateData",
+"RtlTestBit",
+"RtlTestBitEx",
+"RtlTestProtectedAccess",
+"RtlTimeFieldsToTime",
+"RtlTimeToElapsedTimeFields",
+"RtlTimeToSecondsSince1970",
+"RtlTimeToSecondsSince1980",
+"RtlTimeToTimeFields",
+"RtlTlsAlloc",
+"RtlTlsFree",
+"RtlTlsSetValue",
+"RtlTraceDatabaseAdd",
+"RtlTraceDatabaseCreate",
+"RtlTraceDatabaseDestroy",
+"RtlTraceDatabaseEnumerate",
+"RtlTraceDatabaseFind",
+"RtlTraceDatabaseLock",
+"RtlTraceDatabaseUnlock",
+"RtlTraceDatabaseValidate",
+"RtlTryAcquirePebLock",
+"RtlTryAcquireSRWLockExclusive",
+"RtlTryAcquireSRWLockShared",
+"RtlTryConvertSRWLockSharedToExclusiveOrRelease",
+"RtlTryEnterCriticalSection",
+"RtlUTF8StringToUnicodeString",
+"RtlUTF8ToUnicodeN",
+"RtlUdiv128",
+"RtlUmsThreadYield",
+"RtlUnhandledExceptionFilter",
+"RtlUnhandledExceptionFilter2",
+"RtlUnicodeStringToAnsiSize",
+"RtlUnicodeStringToAnsiString",
+"RtlUnicodeStringToCountedOemString",
+"RtlUnicodeStringToInteger",
+"RtlUnicodeStringToOemSize",
+"RtlUnicodeStringToOemString",
+"RtlUnicodeStringToUTF8String",
+"RtlUnicodeToCustomCPN",
+"RtlUnicodeToMultiByteN",
+"RtlUnicodeToMultiByteSize",
+"RtlUnicodeToOemN",
+"RtlUnicodeToUTF8N",
+"RtlUniform",
+"RtlUnlockBootStatusData",
+"RtlUnlockCurrentThread",
+"RtlUnlockHeap",
+"RtlUnlockMemoryBlockLookaside",
+"RtlUnlockMemoryStreamRegion",
+"RtlUnlockMemoryZone",
+"RtlUnlockModuleSection",
+"RtlUnregisterFeatureConfigurationChangeNotification",
+"RtlUnsubscribeFromFeatureUsageNotifications",
+"RtlUnsubscribeWnfNotificationWaitForCompletion",
+"RtlUnsubscribeWnfNotificationWithCompletionCallback",
+"RtlUnsubscribeWnfStateChangeNotification",
+"RtlUnwind",
+"RtlUnwindEx",
+"RtlUpcaseUnicodeChar",
+"RtlUpcaseUnicodeString",
+"RtlUpcaseUnicodeStringToAnsiString",
+"RtlUpcaseUnicodeStringToCountedOemString",
+"RtlUpcaseUnicodeStringToOemString",
+"RtlUpcaseUnicodeToCustomCPN",
+"RtlUpcaseUnicodeToMultiByteN",
+"RtlUpcaseUnicodeToOemN",
+"RtlUpdateClonedCriticalSection",
+"RtlUpdateClonedSRWLock",
+"RtlUpdateTimer",
+"RtlUpperChar",
+"RtlUpperString",
+"RtlUserFiberStart",
+"RtlUserThreadStart",
+"RtlValidAcl",
+"RtlValidProcessProtection",
+"RtlValidRelativeSecurityDescriptor",
+"RtlValidSecurityDescriptor",
+"RtlValidSid",
+"RtlValidateCorrelationVector",
+"RtlValidateHeap",
+"RtlValidateProcessHeaps",
+"RtlValidateUnicodeString",
+"RtlValidateUserCallTarget",
+"RtlVerifyVersionInfo",
+"RtlVirtualUnwind",
+"RtlVirtualUnwind2",
+"RtlWaitForWnfMetaNotification",
+"RtlWaitOnAddress",
+"RtlWakeAddressAll",
+"RtlWakeAddressAllNoFence",
+"RtlWakeAddressSingle",
+"RtlWakeAddressSingleNoFence",
+"RtlWakeAllConditionVariable",
+"RtlWakeConditionVariable",
+"RtlWalkFrameChain",
+"RtlWalkHeap",
+"RtlWeaklyEnumerateEntryHashTable",
+"RtlWerpReportException",
+"RtlWnfDllUnloadCallback",
+"RtlWow64CallFunction64",
+"RtlWow64ChangeProcessState",
+"RtlWow64ChangeThreadState",
+"RtlWow64EnableFsRedirection",
+"RtlWow64EnableFsRedirectionEx",
+"RtlWow64GetCpuAreaEnabledFeatures",
+"RtlWow64GetCpuAreaInfo",
+"RtlWow64GetCurrentCpuArea",
+"RtlWow64GetCurrentMachine",
+"RtlWow64GetEquivalentMachineCHPE",
+"RtlWow64GetProcessMachines",
+"RtlWow64GetSharedInfoProcess",
+"RtlWow64GetThreadContext",
+"RtlWow64GetThreadSelectorEntry",
+"RtlWow64IsWowGuestMachineSupported",
+"RtlWow64LogMessageInEventLogger",
+"RtlWow64PopAllCrossProcessWorkFromWorkList",
+"RtlWow64PopCrossProcessWorkFromFreeList",
+"RtlWow64PushCrossProcessWorkOntoFreeList",
+"RtlWow64PushCrossProcessWorkOntoWorkList",
+"RtlWow64RequestCrossProcessHeavyFlush",
+"RtlWow64SetThreadContext",
+"RtlWow64SuspendProcess",
+"RtlWow64SuspendThread",
+"RtlWriteMemoryStream",
+"RtlWriteNonVolatileMemory",
+"RtlWriteRegistryValue",
+"RtlXRestore",
+"RtlXSave",
+"RtlZeroHeap",
+"RtlZeroMemory",
+"RtlZombifyActivationContext",
+"RtlpApplyLengthFunction",
+"RtlpCheckDynamicTimeZoneInformation",
+"RtlpCleanupRegistryKeys",
+"RtlpConvertAbsoluteToRelativeSecurityAttribute",
+"RtlpConvertCultureNamesToLCIDs",
+"RtlpConvertLCIDsToCultureNames",
+"RtlpConvertRelativeToAbsoluteSecurityAttribute",
+"RtlpCreateProcessRegistryInfo",
+"RtlpEnsureBufferSize",
+"RtlpFreezeTimeBias",
+"RtlpGetDeviceFamilyInfoEnum",
+"RtlpGetLCIDFromLangInfoNode",
+"RtlpGetNameFromLangInfoNode",
+"RtlpGetSystemDefaultUILanguage",
+"RtlpGetUserOrMachineUILanguage4NLS",
+"RtlpInitializeLangRegistryInfo",
+"RtlpIsQualifiedLanguage",
+"RtlpLoadMachineUIByPolicy",
+"RtlpLoadUserUIByPolicy",
+"RtlpMergeSecurityAttributeInformation",
+"RtlpMuiFreeLangRegistryInfo",
+"RtlpMuiRegCreateRegistryInfo",
+"RtlpMuiRegFreeRegistryInfo",
+"RtlpMuiRegLoadRegistryInfo",
+"RtlpNotOwnerCriticalSection",
+"RtlpNtCreateKey",
+"RtlpNtEnumerateSubKey",
+"RtlpNtMakeTemporaryKey",
+"RtlpNtOpenKey",
+"RtlpNtQueryValueKey",
+"RtlpNtSetValueKey",
+"RtlpQueryDefaultUILanguage",
+"RtlpQueryProcessDebugInformationFromWow64",
+"RtlpQueryProcessDebugInformationRemote",
+"RtlpRefreshCachedUILanguage",
+"RtlpScpCfgNtdllExports",
+"RtlpSetInstallLanguage",
+"RtlpSetPreferredUILanguages",
+"RtlpSetUserPreferredUILanguages",
+"RtlpTimeFieldsToTime",
+"RtlpTimeToTimeFields",
+"RtlpUnWaitCriticalSection",
+"RtlpVerifyAndCommitUILanguageSettings",
+"RtlpWaitForCriticalSection",
+"RtlpWow64CtxFromAmd64",
+"RtlpWow64GetContextOnAmd64",
+"RtlpWow64SetContextOnAmd64",
+"RtlxAnsiStringToUnicodeSize",
+"RtlxOemStringToUnicodeSize",
+"RtlxUnicodeStringToAnsiSize",
+"RtlxUnicodeStringToOemSize",
+"SbExecuteProcedure",
+"SbSelectProcedure",
+"ShipAssert",
+"ShipAssertGetBufferInfo",
+"ShipAssertMsgA",
+"ShipAssertMsgW",
+"TpAllocAlpcCompletion",
+"TpAllocAlpcCompletionEx",
+"TpAllocCleanupGroup",
+"TpAllocIoCompletion",
+"TpAllocJobNotification",
+"TpAllocPool",
+"TpAllocTimer",
+"TpAllocWait",
+"TpAllocWork",
+"TpAlpcRegisterCompletionList",
+"TpAlpcUnregisterCompletionList",
+"TpCallbackDetectedUnrecoverableError",
+"TpCallbackIndependent",
+"TpCallbackLeaveCriticalSectionOnCompletion",
+"TpCallbackMayRunLong",
+"TpCallbackReleaseMutexOnCompletion",
+"TpCallbackReleaseSemaphoreOnCompletion",
+"TpCallbackSendAlpcMessageOnCompletion",
+"TpCallbackSendPendingAlpcMessage",
+"TpCallbackSetEventOnCompletion",
+"TpCallbackUnloadDllOnCompletion",
+"TpCancelAsyncIoOperation",
+"TpCaptureCaller",
+"TpCheckTerminateWorker",
+"TpDbgDumpHeapUsage",
+"TpDbgSetLogRoutine",
+"TpDisablePoolCallbackChecks",
+"TpDisassociateCallback",
+"TpIsTimerSet",
+"TpPostWork",
+"TpQueryPoolStackInformation",
+"TpReleaseAlpcCompletion",
+"TpReleaseCleanupGroup",
+"TpReleaseCleanupGroupMembers",
+"TpReleaseIoCompletion",
+"TpReleaseJobNotification",
+"TpReleasePool",
+"TpReleaseTimer",
+"TpReleaseWait",
+"TpReleaseWork",
+"TpSetDefaultPoolMaxThreads",
+"TpSetDefaultPoolStackInformation",
+"TpSetPoolMaxThreads",
+"TpSetPoolMaxThreadsSoftLimit",
+"TpSetPoolMinThreads",
+"TpSetPoolStackInformation",
+"TpSetPoolThreadBasePriority",
+"TpSetPoolThreadCpuSets",
+"TpSetPoolWorkerThreadIdleTimeout",
+"TpSetTimer",
+"TpSetTimerEx",
+"TpSetWait",
+"TpSetWaitEx",
+"TpSimpleTryPost",
+"TpStartAsyncIoOperation",
+"TpTimerOutstandingCallbackCount",
+"TpTrimPools",
+"TpWaitForAlpcCompletion",
+"TpWaitForIoCompletion",
+"TpWaitForJobNotification",
+"TpWaitForTimer",
+"TpWaitForWait",
+"TpWaitForWork",
+"TpWorkOnBehalfClearTicket",
+"TpWorkOnBehalfSetTicket",
+"VerSetConditionMask",
+"WerReportExceptionWorker",
+"WerReportSQMEvent",
+"WinSqmAddToAverageDWORD",
+"WinSqmAddToStream",
+"WinSqmAddToStreamEx",
+"WinSqmCheckEscalationAddToStreamEx",
+"WinSqmCheckEscalationSetDWORD",
+"WinSqmCheckEscalationSetDWORD64",
+"WinSqmCheckEscalationSetString",
+"WinSqmCommonDatapointDelete",
+"WinSqmCommonDatapointSetDWORD",
+"WinSqmCommonDatapointSetDWORD64",
+"WinSqmCommonDatapointSetStreamEx",
+"WinSqmCommonDatapointSetString",
+"WinSqmEndSession",
+"WinSqmEventEnabled",
+"WinSqmEventWrite",
+"WinSqmGetEscalationRuleStatus",
+"WinSqmGetInstrumentationProperty",
+"WinSqmIncrementDWORD",
+"WinSqmIsOptedIn",
+"WinSqmIsOptedInEx",
+"WinSqmIsSessionDisabled",
+"WinSqmSetDWORD",
+"WinSqmSetDWORD64",
+"WinSqmSetEscalationInfo",
+"WinSqmSetIfMaxDWORD",
+"WinSqmSetIfMinDWORD",
+"WinSqmSetString",
+"WinSqmStartSession",
+"WinSqmStartSessionForPartner",
+"WinSqmStartSqmOptinListener",
+"ZwAcceptConnectPort",
+"ZwAccessCheck",
+"ZwAccessCheckAndAuditAlarm",
+"ZwAccessCheckByType",
+"ZwAccessCheckByTypeAndAuditAlarm",
+"ZwAccessCheckByTypeResultList",
+"ZwAccessCheckByTypeResultListAndAuditAlarm",
+"ZwAccessCheckByTypeResultListAndAuditAlarmByHandle",
+"ZwAcquireCrossVmMutant",
+"ZwAcquireProcessActivityReference",
+"ZwAddAtom",
+"ZwAddAtomEx",
+"ZwAddBootEntry",
+"ZwAddDriverEntry",
+"ZwAdjustGroupsToken",
+"ZwAdjustPrivilegesToken",
+"ZwAdjustTokenClaimsAndDeviceGroups",
+"ZwAlertMultipleThreadByThreadId",
+"ZwAlertResumeThread",
+"ZwAlertThread",
+"ZwAlertThreadByThreadId",
+"ZwAlertThreadByThreadIdEx",
+"ZwAllocateLocallyUniqueId",
+"ZwAllocateReserveObject",
+"ZwAllocateUserPhysicalPages",
+"ZwAllocateUserPhysicalPagesEx",
+"ZwAllocateUuids",
+"ZwAllocateVirtualMemory",
+"ZwAllocateVirtualMemoryEx",
+"ZwAlpcAcceptConnectPort",
+"ZwAlpcCancelMessage",
+"ZwAlpcConnectPort",
+"ZwAlpcConnectPortEx",
+"ZwAlpcCreatePort",
+"ZwAlpcCreatePortSection",
+"ZwAlpcCreateResourceReserve",
+"ZwAlpcCreateSectionView",
+"ZwAlpcCreateSecurityContext",
+"ZwAlpcDeletePortSection",
+"ZwAlpcDeleteResourceReserve",
+"ZwAlpcDeleteSectionView",
+"ZwAlpcDeleteSecurityContext",
+"ZwAlpcDisconnectPort",
+"ZwAlpcImpersonateClientContainerOfPort",
+"ZwAlpcImpersonateClientOfPort",
+"ZwAlpcOpenSenderProcess",
+"ZwAlpcOpenSenderThread",
+"ZwAlpcQueryInformation",
+"ZwAlpcQueryInformationMessage",
+"ZwAlpcRevokeSecurityContext",
+"ZwAlpcSendWaitReceivePort",
+"ZwAlpcSetInformation",
+"ZwApphelpCacheControl",
+"ZwAreMappedFilesTheSame",
+"ZwAssignProcessToJobObject",
+"ZwAssociateWaitCompletionPacket",
+"ZwCallEnclave",
+"ZwCallbackReturn",
+"ZwCancelIoFile",
+"ZwCancelIoFileEx",
+"ZwCancelSynchronousIoFile",
+"ZwCancelTimer",
+"ZwCancelTimer2",
+"ZwCancelWaitCompletionPacket",
+"ZwChangeProcessState",
+"ZwChangeThreadState",
+"ZwClearEvent",
+"ZwClose",
+"ZwCloseObjectAuditAlarm",
+"ZwCommitComplete",
+"ZwCommitEnlistment",
+"ZwCommitRegistryTransaction",
+"ZwCommitTransaction",
+"ZwCompactKeys",
+"ZwCompareObjects",
+"ZwCompareSigningLevels",
+"ZwCompareTokens",
+"ZwCompleteConnectPort",
+"ZwCompressKey",
+"ZwConnectPort",
+"ZwContinue",
+"ZwContinueEx",
+"ZwConvertBetweenAuxiliaryCounterAndPerformanceCounter",
+"ZwCopyFileChunk",
+"ZwCreateCpuPartition",
+"ZwCreateCrossVmEvent",
+"ZwCreateCrossVmMutant",
+"ZwCreateDebugObject",
+"ZwCreateDirectoryObject",
+"ZwCreateDirectoryObjectEx",
+"ZwCreateEnclave",
+"ZwCreateEnlistment",
+"ZwCreateEvent",
+"ZwCreateEventPair",
+"ZwCreateFile",
+"ZwCreateIRTimer",
+"ZwCreateIoCompletion",
+"ZwCreateIoRing",
+"ZwCreateJobObject",
+"ZwCreateJobSet",
+"ZwCreateKey",
+"ZwCreateKeyTransacted",
+"ZwCreateKeyedEvent",
+"ZwCreateLowBoxToken",
+"ZwCreateMailslotFile",
+"ZwCreateMutant",
+"ZwCreateNamedPipeFile",
+"ZwCreatePagingFile",
+"ZwCreatePartition",
+"ZwCreatePort",
+"ZwCreatePrivateNamespace",
+"ZwCreateProcess",
+"ZwCreateProcessEx",
+"ZwCreateProcessStateChange",
+"ZwCreateProfile",
+"ZwCreateProfileEx",
+"ZwCreateRegistryTransaction",
+"ZwCreateResourceManager",
+"ZwCreateSection",
+"ZwCreateSectionEx",
+"ZwCreateSemaphore",
+"ZwCreateSymbolicLinkObject",
+"ZwCreateThread",
+"ZwCreateThreadEx",
+"ZwCreateThreadStateChange",
+"ZwCreateTimer",
+"ZwCreateTimer2",
+"ZwCreateToken",
+"ZwCreateTokenEx",
+"ZwCreateTransaction",
+"ZwCreateTransactionManager",
+"ZwCreateUserProcess",
+"ZwCreateWaitCompletionPacket",
+"ZwCreateWaitablePort",
+"ZwCreateWnfStateName",
+"ZwCreateWorkerFactory",
+"ZwDebugActiveProcess",
+"ZwDebugContinue",
+"ZwDelayExecution",
+"ZwDeleteAtom",
+"ZwDeleteBootEntry",
+"ZwDeleteDriverEntry",
+"ZwDeleteFile",
+"ZwDeleteKey",
+"ZwDeleteObjectAuditAlarm",
+"ZwDeletePrivateNamespace",
+"ZwDeleteValueKey",
+"ZwDeleteWnfStateData",
+"ZwDeleteWnfStateName",
+"ZwDeviceIoControlFile",
+"ZwDirectGraphicsCall",
+"ZwDisableLastKnownGood",
+"ZwDisplayString",
+"ZwDrawText",
+"ZwDuplicateObject",
+"ZwDuplicateToken",
+"ZwEnableLastKnownGood",
+"ZwEnumerateBootEntries",
+"ZwEnumerateDriverEntries",
+"ZwEnumerateKey",
+"ZwEnumerateSystemEnvironmentValuesEx",
+"ZwEnumerateTransactionObject",
+"ZwEnumerateValueKey",
+"ZwExtendSection",
+"ZwFilterBootOption",
+"ZwFilterToken",
+"ZwFilterTokenEx",
+"ZwFindAtom",
+"ZwFlushBuffersFile",
+"ZwFlushBuffersFileEx",
+"ZwFlushInstallUILanguage",
+"ZwFlushInstructionCache",
+"ZwFlushKey",
+"ZwFlushProcessWriteBuffers",
+"ZwFlushVirtualMemory",
+"ZwFlushWriteBuffer",
+"ZwFreeUserPhysicalPages",
+"ZwFreeVirtualMemory",
+"ZwFreezeRegistry",
+"ZwFreezeTransactions",
+"ZwFsControlFile",
+"ZwGetCachedSigningLevel",
+"ZwGetCompleteWnfStateSubscription",
+"ZwGetContextThread",
+"ZwGetCurrentProcessorNumber",
+"ZwGetCurrentProcessorNumberEx",
+"ZwGetDevicePowerState",
+"ZwGetMUIRegistryInfo",
+"ZwGetNextProcess",
+"ZwGetNextThread",
+"ZwGetNlsSectionPtr",
+"ZwGetNotificationResourceManager",
+"ZwGetWriteWatch",
+"ZwImpersonateAnonymousToken",
+"ZwImpersonateClientOfPort",
+"ZwImpersonateThread",
+"ZwInitializeEnclave",
+"ZwInitializeNlsFiles",
+"ZwInitializeRegistry",
+"ZwInitiatePowerAction",
+"ZwIsProcessInJob",
+"ZwIsSystemResumeAutomatic",
+"ZwIsUILanguageComitted",
+"ZwListenPort",
+"ZwLoadDriver",
+"ZwLoadEnclaveData",
+"ZwLoadKey",
+"ZwLoadKey2",
+"ZwLoadKey3",
+"ZwLoadKeyEx",
+"ZwLockFile",
+"ZwLockProductActivationKeys",
+"ZwLockRegistryKey",
+"ZwLockVirtualMemory",
+"ZwMakePermanentObject",
+"ZwMakeTemporaryObject",
+"ZwManageHotPatch",
+"ZwManagePartition",
+"ZwManageWobTicket",
+"ZwMapCMFModule",
+"ZwMapUserPhysicalPages",
+"ZwMapUserPhysicalPagesScatter",
+"ZwMapViewOfSection",
+"ZwMapViewOfSectionEx",
+"ZwModifyBootEntry",
+"ZwModifyDriverEntry",
+"ZwNotifyChangeDirectoryFile",
+"ZwNotifyChangeDirectoryFileEx",
+"ZwNotifyChangeKey",
+"ZwNotifyChangeMultipleKeys",
+"ZwNotifyChangeSession",
+"ZwOpenCpuPartition",
+"ZwOpenDirectoryObject",
+"ZwOpenEnlistment",
+"ZwOpenEvent",
+"ZwOpenEventPair",
+"ZwOpenFile",
+"ZwOpenIoCompletion",
+"ZwOpenJobObject",
+"ZwOpenKey",
+"ZwOpenKeyEx",
+"ZwOpenKeyTransacted",
+"ZwOpenKeyTransactedEx",
+"ZwOpenKeyedEvent",
+"ZwOpenMutant",
+"ZwOpenObjectAuditAlarm",
+"ZwOpenPartition",
+"ZwOpenPrivateNamespace",
+"ZwOpenProcess",
+"ZwOpenProcessToken",
+"ZwOpenProcessTokenEx",
+"ZwOpenRegistryTransaction",
+"ZwOpenResourceManager",
+"ZwOpenSection",
+"ZwOpenSemaphore",
+"ZwOpenSession",
+"ZwOpenSymbolicLinkObject",
+"ZwOpenThread",
+"ZwOpenThreadToken",
+"ZwOpenThreadTokenEx",
+"ZwOpenTimer",
+"ZwOpenTransaction",
+"ZwOpenTransactionManager",
+"ZwPlugPlayControl",
+"ZwPowerInformation",
+"ZwPrePrepareComplete",
+"ZwPrePrepareEnlistment",
+"ZwPrepareComplete",
+"ZwPrepareEnlistment",
+"ZwPrivilegeCheck",
+"ZwPrivilegeObjectAuditAlarm",
+"ZwPrivilegedServiceAuditAlarm",
+"ZwPropagationComplete",
+"ZwPropagationFailed",
+"ZwProtectVirtualMemory",
+"ZwPssCaptureVaSpaceBulk",
+"ZwPulseEvent",
+"ZwQueryAttributesFile",
+"ZwQueryAuxiliaryCounterFrequency",
+"ZwQueryBootEntryOrder",
+"ZwQueryBootOptions",
+"ZwQueryDebugFilterState",
+"ZwQueryDefaultLocale",
+"ZwQueryDefaultUILanguage",
+"ZwQueryDirectoryFile",
+"ZwQueryDirectoryFileEx",
+"ZwQueryDirectoryObject",
+"ZwQueryDriverEntryOrder",
+"ZwQueryEaFile",
+"ZwQueryEvent",
+"ZwQueryFullAttributesFile",
+"ZwQueryInformationAtom",
+"ZwQueryInformationByName",
+"ZwQueryInformationCpuPartition",
+"ZwQueryInformationEnlistment",
+"ZwQueryInformationFile",
+"ZwQueryInformationJobObject",
+"ZwQueryInformationPort",
+"ZwQueryInformationProcess",
+"ZwQueryInformationResourceManager",
+"ZwQueryInformationThread",
+"ZwQueryInformationToken",
+"ZwQueryInformationTransaction",
+"ZwQueryInformationTransactionManager",
+"ZwQueryInformationWorkerFactory",
+"ZwQueryInstallUILanguage",
+"ZwQueryIntervalProfile",
+"ZwQueryIoCompletion",
+"ZwQueryIoRingCapabilities",
+"ZwQueryKey",
+"ZwQueryLicenseValue",
+"ZwQueryMultipleValueKey",
+"ZwQueryMutant",
+"ZwQueryObject",
+"ZwQueryOpenSubKeys",
+"ZwQueryOpenSubKeysEx",
+"ZwQueryPerformanceCounter",
+"ZwQueryPortInformationProcess",
+"ZwQueryQuotaInformationFile",
+"ZwQuerySection",
+"ZwQuerySecurityAttributesToken",
+"ZwQuerySecurityObject",
+"ZwQuerySecurityPolicy",
+"ZwQuerySemaphore",
+"ZwQuerySymbolicLinkObject",
+"ZwQuerySystemEnvironmentValue",
+"ZwQuerySystemEnvironmentValueEx",
+"ZwQuerySystemInformation",
+"ZwQuerySystemInformationEx",
+"ZwQuerySystemTime",
+"ZwQueryTimer",
+"ZwQueryTimerResolution",
+"ZwQueryValueKey",
+"ZwQueryVirtualMemory",
+"ZwQueryVolumeInformationFile",
+"ZwQueryWnfStateData",
+"ZwQueryWnfStateNameInformation",
+"ZwQueueApcThread",
+"ZwQueueApcThreadEx",
+"ZwQueueApcThreadEx2",
+"ZwRaiseException",
+"ZwRaiseHardError",
+"ZwReadFile",
+"ZwReadFileScatter",
+"ZwReadOnlyEnlistment",
+"ZwReadRequestData",
+"ZwReadVirtualMemory",
+"ZwReadVirtualMemoryEx",
+"ZwRecoverEnlistment",
+"ZwRecoverResourceManager",
+"ZwRecoverTransactionManager",
+"ZwRegisterProtocolAddressInformation",
+"ZwRegisterThreadTerminatePort",
+"ZwReleaseKeyedEvent",
+"ZwReleaseMutant",
+"ZwReleaseSemaphore",
+"ZwReleaseWorkerFactoryWorker",
+"ZwRemoveIoCompletion",
+"ZwRemoveIoCompletionEx",
+"ZwRemoveProcessDebug",
+"ZwRenameKey",
+"ZwRenameTransactionManager",
+"ZwReplaceKey",
+"ZwReplacePartitionUnit",
+"ZwReplyPort",
+"ZwReplyWaitReceivePort",
+"ZwReplyWaitReceivePortEx",
+"ZwReplyWaitReplyPort",
+"ZwRequestPort",
+"ZwRequestWaitReplyPort",
+"ZwResetEvent",
+"ZwResetWriteWatch",
+"ZwRestoreKey",
+"ZwResumeProcess",
+"ZwResumeThread",
+"ZwRevertContainerImpersonation",
+"ZwRollbackComplete",
+"ZwRollbackEnlistment",
+"ZwRollbackRegistryTransaction",
+"ZwRollbackTransaction",
+"ZwRollforwardTransactionManager",
+"ZwSaveKey",
+"ZwSaveKeyEx",
+"ZwSaveMergedKeys",
+"ZwSecureConnectPort",
+"ZwSerializeBoot",
+"ZwSetBootEntryOrder",
+"ZwSetBootOptions",
+"ZwSetCachedSigningLevel",
+"ZwSetCachedSigningLevel2",
+"ZwSetContextThread",
+"ZwSetDebugFilterState",
+"ZwSetDefaultHardErrorPort",
+"ZwSetDefaultLocale",
+"ZwSetDefaultUILanguage",
+"ZwSetDriverEntryOrder",
+"ZwSetEaFile",
+"ZwSetEvent",
+"ZwSetEventBoostPriority",
+"ZwSetEventEx",
+"ZwSetHighEventPair",
+"ZwSetHighWaitLowEventPair",
+"ZwSetIRTimer",
+"ZwSetInformationCpuPartition",
+"ZwSetInformationDebugObject",
+"ZwSetInformationEnlistment",
+"ZwSetInformationFile",
+"ZwSetInformationIoRing",
+"ZwSetInformationJobObject",
+"ZwSetInformationKey",
+"ZwSetInformationObject",
+"ZwSetInformationProcess",
+"ZwSetInformationResourceManager",
+"ZwSetInformationSymbolicLink",
+"ZwSetInformationThread",
+"ZwSetInformationToken",
+"ZwSetInformationTransaction",
+"ZwSetInformationTransactionManager",
+"ZwSetInformationVirtualMemory",
+"ZwSetInformationWorkerFactory",
+"ZwSetIntervalProfile",
+"ZwSetIoCompletion",
+"ZwSetIoCompletionEx",
+"ZwSetLdtEntries",
+"ZwSetLowEventPair",
+"ZwSetLowWaitHighEventPair",
+"ZwSetQuotaInformationFile",
+"ZwSetSecurityObject",
+"ZwSetSystemEnvironmentValue",
+"ZwSetSystemEnvironmentValueEx",
+"ZwSetSystemInformation",
+"ZwSetSystemPowerState",
+"ZwSetSystemTime",
+"ZwSetThreadExecutionState",
+"ZwSetTimer",
+"ZwSetTimer2",
+"ZwSetTimerEx",
+"ZwSetTimerResolution",
+"ZwSetUuidSeed",
+"ZwSetValueKey",
+"ZwSetVolumeInformationFile",
+"ZwSetWnfProcessNotificationEvent",
+"ZwShutdownSystem",
+"ZwShutdownWorkerFactory",
+"ZwSignalAndWaitForSingleObject",
+"ZwSinglePhaseReject",
+"ZwStartProfile",
+"ZwStopProfile",
+"ZwSubmitIoRing",
+"ZwSubscribeWnfStateChange",
+"ZwSuspendProcess",
+"ZwSuspendThread",
+"ZwSystemDebugControl",
+"ZwTerminateEnclave",
+"ZwTerminateJobObject",
+"ZwTerminateProcess",
+"ZwTerminateThread",
+"ZwTestAlert",
+"ZwThawRegistry",
+"ZwThawTransactions",
+"ZwTraceControl",
+"ZwTraceEvent",
+"ZwTranslateFilePath",
+"ZwUmsThreadYield",
+"ZwUnloadDriver",
+"ZwUnloadKey",
+"ZwUnloadKey2",
+"ZwUnloadKeyEx",
+"ZwUnlockFile",
+"ZwUnlockVirtualMemory",
+"ZwUnmapViewOfSection",
+"ZwUnmapViewOfSectionEx",
+"ZwUnsubscribeWnfStateChange",
+"ZwUpdateWnfStateData",
+"ZwVdmControl",
+"ZwWaitForAlertByThreadId",
+"ZwWaitForDebugEvent",
+"ZwWaitForKeyedEvent",
+"ZwWaitForMultipleObjects",
+"ZwWaitForMultipleObjects32",
+"ZwWaitForSingleObject",
+"ZwWaitForWorkViaWorkerFactory",
+"ZwWaitHighEventPair",
+"ZwWaitLowEventPair",
+"ZwWorkerFactoryWorkerReady",
+"ZwWriteFile",
+"ZwWriteFileGather",
+"ZwWriteRequestData",
+"ZwWriteVirtualMemory",
+"ZwYieldExecution",
+"__C_specific_handler",
+"__chkstk",
+"__isascii",
+"__iscsym",
+"__iscsymf",
+"__misaligned_access",
+"__toascii",
+"_atoi64",
+"_errno",
+"_fltused",
+"_i64toa",
+"_i64toa_s",
+"_i64tow",
+"_i64tow_s",
+"_itoa",
+"_itoa_s",
+"_itow",
+"_itow_s",
+"_lfind",
+"_local_unwind",
+"_ltoa",
+"_ltoa_s",
+"_ltow",
+"_ltow_s",
+"_makepath_s",
+"_memccpy",
+"_memicmp",
+"_setjmp",
+"_setjmpex",
+"_snprintf",
+"_snprintf_s",
+"_snscanf_s",
+"_snwprintf",
+"_snwprintf_s",
+"_snwscanf_s",
+"_splitpath",
+"_splitpath_s",
+"_strcmpi",
+"_stricmp",
+"_strlwr",
+"_strlwr_s",
+"_strnicmp",
+"_strnset_s",
+"_strset_s",
+"_strupr",
+"_strupr_s",
+"_swprintf",
+"_ui64toa",
+"_ui64toa_s",
+"_ui64tow",
+"_ui64tow_s",
+"_ultoa",
+"_ultoa_s",
+"_ultow",
+"_ultow_s",
+"_vscprintf",
+"_vscwprintf",
+"_vsnprintf",
+"_vsnprintf_s",
+"_vsnwprintf",
+"_vsnwprintf_s",
+"_vswprintf",
+"_wcsicmp",
+"_wcslwr",
+"_wcslwr_s",
+"_wcsnicmp",
+"_wcsnset_s",
+"_wcsset_s",
+"_wcstoi64",
+"_wcstoui64",
+"_wcsupr",
+"_wcsupr_s",
+"_wmakepath_s",
+"_wsplitpath_s",
+"_wtoi",
+"_wtoi64",
+"_wtol",
+"abs",
+"atan",
+"atan2",
+"atoi",
+"atol",
+"bsearch",
+"bsearch_s",
+"ceil",
+"cos",
+"fabs",
+"floor",
+"isalnum",
+"isalpha",
+"iscntrl",
+"isdigit",
+"isgraph",
+"islower",
+"isprint",
+"ispunct",
+"isspace",
+"isupper",
+"iswalnum",
+"iswalpha",
+"iswascii",
+"iswctype",
+"iswdigit",
+"iswgraph",
+"iswlower",
+"iswprint",
+"iswspace",
+"iswxdigit",
+"isxdigit",
+"labs",
+"log",
+"longjmp",
+"mbstowcs",
+"memchr",
+"memcmp",
+"memcpy",
+"memcpy_s",
+"memmove",
+"memmove_s",
+"memset",
+"pow",
+"qsort",
+"qsort_s",
+"sin",
+"sprintf",
+"sprintf_s",
+"sqrt",
+"sscanf",
+"sscanf_s",
+"strcat",
+"strcat_s",
+"strchr",
+"strcmp",
+"strcpy",
+"strcpy_s",
+"strcspn",
+"strlen",
+"strncat",
+"strncat_s",
+"strncmp",
+"strncpy",
+"strncpy_s",
+"strnlen",
+"strpbrk",
+"strrchr",
+"strspn",
+"strstr",
+"strtok_s",
+"strtol",
+"strtoul",
+"swprintf",
+"swprintf_s",
+"swscanf_s",
+"tan",
+"tolower",
+"toupper",
+"towlower",
+"towupper",
+"vDbgPrintEx",
+"vDbgPrintExWithPrefix",
+"vsprintf",
+"vsprintf_s",
+"vswprintf_s",
+"wcscat",
+"wcscat_s",
+"wcschr",
+"wcscmp",
+"wcscpy",
+"wcscpy_s",
+"wcscspn",
+"wcslen",
+"wcsncat",
+"wcsncat_s",
+"wcsncmp",
+"wcsncpy",
+"wcsncpy_s",
+"wcsnlen",
+"wcspbrk",
+"wcsrchr",
+"wcsspn",
+"wcsstr",
+"wcstok_s",
+"wcstol",
+"wcstombs",
+"wcstoul"
+],
+"x86": {
+"A_SHAFinal": [
+"stdcall",
+8,
+8
+],
+"A_SHAInit": [
+"stdcall",
+4,
+4
+],
+"A_SHAUpdate": [
+"stdcall",
+12,
+12
+],
+"AlpcAdjustCompletionListConcurrencyCount": [
+"stdcall",
+8,
+8
+],
+"AlpcFreeCompletionListMessage": [
+"stdcall",
+8,
+8
+],
+"AlpcGetCompletionListLastMessageInformation": [
+"stdcall",
+12,
+12
+],
+"AlpcGetCompletionListMessageAttributes": [
+"stdcall",
+8,
+8
+],
+"AlpcGetHeaderSize": [
+"stdcall",
+4,
+4
+],
+"AlpcGetMessageAttribute": [
+"stdcall",
+8,
+8
+],
+"AlpcGetMessageFromCompletionList": [
+"stdcall",
+8,
+8
+],
+"AlpcGetOutstandingCompletionListMessageCount": [
+"stdcall",
+4,
+4
+],
+"AlpcInitializeMessageAttribute": [
+"stdcall",
+16,
+16
+],
+"AlpcMaxAllowedMessageLength": [
+"stdcall",
+0,
+0
+],
+"AlpcRegisterCompletionList": [
+"stdcall",
+20,
+20
+],
+"AlpcRegisterCompletionListWorkerThread": [
+"stdcall",
+4,
+4
+],
+"AlpcRundownCompletionList": [
+"stdcall",
+4,
+4
+],
+"AlpcUnregisterCompletionList": [
+"stdcall",
+4,
+4
+],
+"AlpcUnregisterCompletionListWorkerThread": [
+"stdcall",
+4,
+4
+],
+"ApiSetGetImplementationHost": [
+"stdcall",
+12,
+12
+],
+"ApiSetQueryApiSetPresence": [
+"stdcall",
+8,
+8
+],
+"ApiSetQueryApiSetPresenceEx": [
+"stdcall",
+12,
+12
+],
+"ApiSetQuerySchema": [
+"stdcall",
+8,
+8
+],
+"CsrAllocateCaptureBuffer": [
+"stdcall",
+8,
+8
+],
+"CsrAllocateMessagePointer": [
+"stdcall",
+12,
+12
+],
+"CsrCaptureMessageBuffer": [
+"stdcall",
+16,
+16
+],
+"CsrCaptureMessageMultiUnicodeStringsInPlace": [
+"stdcall",
+12,
+12
+],
+"CsrCaptureMessageString": [
+"stdcall",
+20,
+20
+],
+"CsrCaptureTimeout": [
+"stdcall",
+8,
+8
+],
+"CsrClientCallServer": [
+"stdcall",
+16,
+16
+],
+"CsrClientConnectToServer": [
+"stdcall",
+20,
+20
+],
+"CsrFreeCaptureBuffer": [
+"stdcall",
+4,
+4
+],
+"CsrGetProcessId": [
+"stdcall",
+0,
+0
+],
+"CsrIdentifyAlertableThread": [
+"stdcall",
+0,
+0
+],
+"CsrSetPriorityClass": [
+"stdcall",
+8,
+8
+],
+"CsrVerifyRegion": [
+"stdcall",
+8,
+8
+],
+"DbgBreakPoint": [
+"stdcall",
+0,
+null
+],
+"DbgPrint": [
+"cdecl",
+null,
+0
+],
+"DbgPrintEx": [
+"cdecl",
+null,
+0
+],
+"DbgPrintReturnControlC": [
+"cdecl",
+null,
+0
+],
+"DbgPrompt": [
+"stdcall",
+12,
+12
+],
+"DbgQueryDebugFilterState": [
+"stdcall",
+8,
+8
+],
+"DbgSetDebugFilterState": [
+"stdcall",
+12,
+12
+],
+"DbgUiConnectToDbg": [
+"stdcall",
+0,
+0
+],
+"DbgUiContinue": [
+"stdcall",
+8,
+8
+],
+"DbgUiConvertStateChangeStructure": [
+"stdcall",
+8,
+8
+],
+"DbgUiConvertStateChangeStructureEx": [
+"stdcall",
+8,
+8
+],
+"DbgUiDebugActiveProcess": [
+"stdcall",
+4,
+4
+],
+"DbgUiGetThreadDebugObject": [
+"stdcall",
+0,
+0
+],
+"DbgUiIssueRemoteBreakin": [
+"stdcall",
+4,
+4
+],
+"DbgUiRemoteBreakin": [
+"stdcall",
+4,
+null
+],
+"DbgUiSetThreadDebugObject": [
+"stdcall",
+4,
+4
+],
+"DbgUiStopDebugging": [
+"stdcall",
+4,
+4
+],
+"DbgUiWaitStateChange": [
+"stdcall",
+8,
+8
+],
+"DbgUserBreakPoint": [
+"stdcall",
+0,
+null
+],
+"EtwCheckCoverage": [
+"stdcall",
+4,
+4
+],
+"EtwCreateTraceInstanceId": [
+"stdcall",
+8,
+8
+],
+"EtwDeliverDataBlock": [
+"stdcall",
+4,
+4
+],
+"EtwEnumerateProcessRegGuids": [
+"stdcall",
+12,
+12
+],
+"EtwEventActivityIdControl": [
+null,
+null,
+8
+],
+"EtwEventEnabled": [
+"stdcall",
+12,
+12
+],
+"EtwEventProviderEnabled": [
+"stdcall",
+20,
+20
+],
+"EtwEventRegister": [
+"stdcall",
+16,
+16
+],
+"EtwEventSetInformation": [
+"stdcall",
+20,
+20
+],
+"EtwEventUnregister": [
+"stdcall",
+8,
+8
+],
+"EtwEventWrite": [
+"stdcall",
+20,
+20
+],
+"EtwEventWriteEndScenario": [
+"stdcall",
+20,
+20
+],
+"EtwEventWriteEx": [
+"stdcall",
+40,
+40
+],
+"EtwEventWriteFull": [
+"stdcall",
+32,
+32
+],
+"EtwEventWriteNoRegistration": [
+"stdcall",
+16,
+16
+],
+"EtwEventWriteStartScenario": [
+"stdcall",
+20,
+20
+],
+"EtwEventWriteString": [
+"stdcall",
+24,
+24
+],
+"EtwEventWriteTransfer": [
+"stdcall",
+28,
+28
+],
+"EtwGetTraceEnableFlags": [
+null,
+null,
+8
+],
+"EtwGetTraceEnableLevel": [
+null,
+null,
+8
+],
+"EtwGetTraceLoggerHandle": [
+null,
+null,
+4
+],
+"EtwLogTraceEvent": [
+"stdcall",
+12,
+12
+],
+"EtwNotificationRegister": [
+"stdcall",
+20,
+20
+],
+"EtwNotificationUnregister": [
+"stdcall",
+12,
+12
+],
+"EtwProcessPrivateLoggerRequest": [
+null,
+null,
+4
+],
+"EtwRegisterSecurityProvider": [
+"stdcall",
+0,
+0
+],
+"EtwRegisterTraceGuidsA": [
+"stdcall",
+32,
+32
+],
+"EtwRegisterTraceGuidsW": [
+null,
+null,
+32
+],
+"EtwReplyNotification": [
+"stdcall",
+4,
+4
+],
+"EtwSendNotification": [
+"stdcall",
+20,
+20
+],
+"EtwSetMark": [
+"stdcall",
+16,
+16
+],
+"EtwTraceEventInstance": [
+"stdcall",
+20,
+20
+],
+"EtwTraceMessage": [
+"cdecl",
+null,
+0
+],
+"EtwTraceMessageVa": [
+null,
+null,
+24
+],
+"EtwUnregisterTraceGuids": [
+"stdcall",
+8,
+8
+],
+"EtwWriteUMSecurityEvent": [
+"stdcall",
+16,
+16
+],
+"EtwpCreateEtwThread": [
+null,
+null,
+8
+],
+"EtwpGetCpuSpeed": [
+"stdcall",
+4,
+4
+],
+"EvtIntReportAuthzEventAndSourceAsync": [
+"stdcall",
+44,
+44
+],
+"EvtIntReportEventAndSourceAsync": [
+"stdcall",
+44,
+44
+],
+"KiFastSystemCall": [
+"stdcall",
+0,
+0
+],
+"KiFastSystemCallRet": [
+"stdcall",
+0,
+0
+],
+"KiIntSystemCall": [
+"stdcall",
+0,
+0
+],
+"KiRaiseUserExceptionDispatcher": [
+"stdcall",
+0,
+0
+],
+"KiUserApcDispatcher": [
+"stdcall",
+16,
+null
+],
+"KiUserCallbackDispatcher": [
+"stdcall",
+12,
+null
+],
+"KiUserExceptionDispatcher": [
+"stdcall",
+8,
+8
+],
+"LdrAccessResource": [
+"stdcall",
+16,
+16
+],
+"LdrAddDllDirectory": [
+"stdcall",
+8,
+8
+],
+"LdrAddLoadAsDataTable": [
+"stdcall",
+20,
+20
+],
+"LdrAddRefDll": [
+"stdcall",
+8,
+8
+],
+"LdrAppxHandleIntegrityFailure": [
+"stdcall",
+4,
+4
+],
+"LdrCallEnclave": [
+"stdcall",
+12,
+12
+],
+"LdrControlFlowGuardEnforced": [
+"stdcall",
+0,
+0
+],
+"LdrCreateEnclave": [
+"stdcall",
+36,
+36
+],
+"LdrDeleteEnclave": [
+"stdcall",
+4,
+4
+],
+"LdrDisableThreadCalloutsForDll": [
+"stdcall",
+4,
+4
+],
+"LdrEnumResources": [
+"stdcall",
+20,
+20
+],
+"LdrEnumerateLoadedModules": [
+null,
+null,
+12
+],
+"LdrFastFailInLoaderCallout": [
+"stdcall",
+0,
+0
+],
+"LdrFindEntryForAddress": [
+"stdcall",
+8,
+8
+],
+"LdrFindResourceDirectory_U": [
+"stdcall",
+16,
+16
+],
+"LdrFindResourceEx_U": [
+null,
+null,
+20
+],
+"LdrFindResource_U": [
+null,
+null,
+16
+],
+"LdrFlushAlternateResourceModules": [
+"stdcall",
+0,
+0
+],
+"LdrGetDllDirectory": [
+null,
+null,
+4
+],
+"LdrGetDllFullName": [
+"stdcall",
+8,
+8
+],
+"LdrGetDllHandle": [
+"stdcall",
+16,
+16
+],
+"LdrGetDllHandleByMapping": [
+null,
+null,
+8
+],
+"LdrGetDllHandleByName": [
+null,
+null,
+12
+],
+"LdrGetDllHandleEx": [
+"stdcall",
+20,
+20
+],
+"LdrGetDllPath": [
+"stdcall",
+16,
+16
+],
+"LdrGetFailureData": [
+"stdcall",
+0,
+0
+],
+"LdrGetFileNameFromLoadAsDataTable": [
+"stdcall",
+8,
+8
+],
+"LdrGetProcedureAddress": [
+"stdcall",
+16,
+16
+],
+"LdrGetProcedureAddressEx": [
+"stdcall",
+20,
+20
+],
+"LdrGetProcedureAddressForCaller": [
+"stdcall",
+24,
+24
+],
+"LdrHotPatchNotify": [
+"stdcall",
+4,
+4
+],
+"LdrInitShimEngineDynamic": [
+"stdcall",
+8,
+8
+],
+"LdrInitializeEnclave": [
+"stdcall",
+20,
+20
+],
+"LdrInitializeThunk": [
+null,
+null,
+8
+],
+"LdrIsModuleSxsRedirected": [
+"stdcall",
+4,
+4
+],
+"LdrLoadAlternateResourceModule": [
+null,
+null,
+16
+],
+"LdrLoadAlternateResourceModuleEx": [
+"stdcall",
+20,
+20
+],
+"LdrLoadDll": [
+"stdcall",
+16,
+16
+],
+"LdrLoadEnclaveModule": [
+"stdcall",
+12,
+12
+],
+"LdrLockLoaderLock": [
+null,
+null,
+12
+],
+"LdrOpenImageFileOptionsKey": [
+null,
+null,
+12
+],
+"LdrParentInterlockedPopEntrySList": [
+null,
+null,
+null
+],
+"LdrParentRtlInitializeNtUserPfn": [
+null,
+null,
+null
+],
+"LdrParentRtlResetNtUserPfn": [
+null,
+null,
+null
+],
+"LdrParentRtlRetrieveNtUserPfn": [
+null,
+null,
+null
+],
+"LdrProcessRelocationBlock": [
+"stdcall",
+16,
+16
+],
+"LdrProcessRelocationBlockEx": [
+"stdcall",
+20,
+20
+],
+"LdrQueryImageFileExecutionOptions": [
+"stdcall",
+24,
+24
+],
+"LdrQueryImageFileExecutionOptionsEx": [
+null,
+null,
+28
+],
+"LdrQueryImageFileKeyOption": [
+null,
+null,
+24
+],
+"LdrQueryModuleServiceTags": [
+"stdcall",
+12,
+12
+],
+"LdrQueryOptionalDelayLoadedAPI": [
+"stdcall",
+16,
+16
+],
+"LdrQueryProcessModuleInformation": [
+"stdcall",
+12,
+12
+],
+"LdrRegisterDllNotification": [
+"stdcall",
+16,
+16
+],
+"LdrRemoveDllDirectory": [
+"stdcall",
+4,
+4
+],
+"LdrRemoveLoadAsDataTable": [
+"stdcall",
+16,
+16
+],
+"LdrResFindResource": [
+"stdcall",
+36,
+36
+],
+"LdrResFindResourceDirectory": [
+"stdcall",
+28,
+28
+],
+"LdrResGetRCConfig": [
+null,
+null,
+20
+],
+"LdrResRelease": [
+"stdcall",
+12,
+12
+],
+"LdrResSearchResource": [
+"stdcall",
+32,
+32
+],
+"LdrResolveDelayLoadedAPI": [
+"stdcall",
+24,
+24
+],
+"LdrResolveDelayLoadsFromDll": [
+"stdcall",
+12,
+12
+],
+"LdrRscIsTypeExist": [
+null,
+null,
+16
+],
+"LdrSetAppCompatDllRedirectionCallback": [
+"stdcall",
+12,
+12
+],
+"LdrSetDefaultDllDirectories": [
+"stdcall",
+4,
+4
+],
+"LdrSetDllDirectory": [
+null,
+null,
+4
+],
+"LdrSetDllManifestProber": [
+"stdcall",
+12,
+12
+],
+"LdrSetImplicitPathOptions": [
+"stdcall",
+8,
+8
+],
+"LdrSetMUICacheType": [
+"stdcall",
+4,
+4
+],
+"LdrShutdownProcess": [
+"stdcall",
+0,
+0
+],
+"LdrShutdownThread": [
+"stdcall",
+0,
+0
+],
+"LdrStandardizeSystemPath": [
+"stdcall",
+4,
+4
+],
+"LdrSystemDllInitBlock": [
+null,
+null,
+null
+],
+"LdrUnloadAlternateResourceModule": [
+"stdcall",
+4,
+4
+],
+"LdrUnloadAlternateResourceModuleEx": [
+null,
+null,
+8
+],
+"LdrUnloadDll": [
+"stdcall",
+4,
+4
+],
+"LdrUnlockLoaderLock": [
+null,
+null,
+8
+],
+"LdrUnregisterDllNotification": [
+"stdcall",
+4,
+4
+],
+"LdrUpdatePackageSearchPath": [
+"stdcall",
+4,
+4
+],
+"LdrVerifyImageMatchesChecksum": [
+"stdcall",
+16,
+16
+],
+"LdrVerifyImageMatchesChecksumEx": [
+"stdcall",
+8,
+8
+],
+"LdrpChildNtdll": [
+null,
+null,
+null
+],
+"LdrpResGetMappingSize": [
+"stdcall",
+16,
+16
+],
+"LdrpResGetResourceDirectory": [
+null,
+null,
+20
+],
+"MD4Final": [
+"stdcall",
+4,
+4
+],
+"MD4Init": [
+"stdcall",
+4,
+4
+],
+"MD4Update": [
+"stdcall",
+12,
+12
+],
+"MD5Final": [
+"stdcall",
+4,
+4
+],
+"MD5Init": [
+"stdcall",
+4,
+4
+],
+"MD5Update": [
+"stdcall",
+12,
+12
+],
+"MicrosoftTelemetryAssertTriggeredUM": [
+"stdcall",
+4,
+4
+],
+"NlsAnsiCodePage": [
+null,
+null,
+null
+],
+"NlsMbCodePageTag": [
+null,
+null,
+null
+],
+"NlsMbOemCodePageTag": [
+null,
+null,
+null
+],
+"NtAcceptConnectPort": [
+"stdcall",
+24,
+24
+],
+"NtAccessCheck": [
+"stdcall",
+32,
+32
+],
+"NtAccessCheckAndAuditAlarm": [
+"stdcall",
+44,
+44
+],
+"NtAccessCheckByType": [
+"stdcall",
+44,
+44
+],
+"NtAccessCheckByTypeAndAuditAlarm": [
+"stdcall",
+64,
+64
+],
+"NtAccessCheckByTypeResultList": [
+"stdcall",
+44,
+44
+],
+"NtAccessCheckByTypeResultListAndAuditAlarm": [
+"stdcall",
+64,
+64
+],
+"NtAccessCheckByTypeResultListAndAuditAlarmByHandle": [
+"stdcall",
+68,
+68
+],
+"NtAcquireCrossVmMutant": [
+"stdcall",
+8,
+8
+],
+"NtAcquireProcessActivityReference": [
+"stdcall",
+12,
+12
+],
+"NtAddAtom": [
+"stdcall",
+12,
+12
+],
+"NtAddAtomEx": [
+"stdcall",
+16,
+16
+],
+"NtAddBootEntry": [
+"stdcall",
+8,
+8
+],
+"NtAddDriverEntry": [
+"stdcall",
+8,
+8
+],
+"NtAdjustGroupsToken": [
+"stdcall",
+24,
+24
+],
+"NtAdjustPrivilegesToken": [
+"stdcall",
+24,
+24
+],
+"NtAdjustTokenClaimsAndDeviceGroups": [
+"stdcall",
+64,
+64
+],
+"NtAlertMultipleThreadByThreadId": [
+"stdcall",
+16,
+16
+],
+"NtAlertResumeThread": [
+"stdcall",
+8,
+8
+],
+"NtAlertThread": [
+"stdcall",
+4,
+4
+],
+"NtAlertThreadByThreadId": [
+"stdcall",
+4,
+4
+],
+"NtAlertThreadByThreadIdEx": [
+"stdcall",
+8,
+8
+],
+"NtAllocateLocallyUniqueId": [
+"stdcall",
+4,
+4
+],
+"NtAllocateReserveObject": [
+"stdcall",
+12,
+12
+],
+"NtAllocateUserPhysicalPages": [
+"stdcall",
+12,
+12
+],
+"NtAllocateUserPhysicalPagesEx": [
+"stdcall",
+20,
+20
+],
+"NtAllocateUuids": [
+"stdcall",
+16,
+16
+],
+"NtAllocateVirtualMemory": [
+"stdcall",
+24,
+24
+],
+"NtAllocateVirtualMemoryEx": [
+"stdcall",
+28,
+28
+],
+"NtAlpcAcceptConnectPort": [
+"stdcall",
+36,
+36
+],
+"NtAlpcCancelMessage": [
+"stdcall",
+12,
+12
+],
+"NtAlpcConnectPort": [
+"stdcall",
+44,
+44
+],
+"NtAlpcConnectPortEx": [
+"stdcall",
+44,
+44
+],
+"NtAlpcCreatePort": [
+"stdcall",
+12,
+12
+],
+"NtAlpcCreatePortSection": [
+"stdcall",
+24,
+24
+],
+"NtAlpcCreateResourceReserve": [
+"stdcall",
+16,
+16
+],
+"NtAlpcCreateSectionView": [
+"stdcall",
+12,
+12
+],
+"NtAlpcCreateSecurityContext": [
+"stdcall",
+12,
+12
+],
+"NtAlpcDeletePortSection": [
+"stdcall",
+12,
+12
+],
+"NtAlpcDeleteResourceReserve": [
+"stdcall",
+12,
+12
+],
+"NtAlpcDeleteSectionView": [
+"stdcall",
+12,
+12
+],
+"NtAlpcDeleteSecurityContext": [
+"stdcall",
+12,
+12
+],
+"NtAlpcDisconnectPort": [
+"stdcall",
+8,
+8
+],
+"NtAlpcImpersonateClientContainerOfPort": [
+"stdcall",
+12,
+12
+],
+"NtAlpcImpersonateClientOfPort": [
+"stdcall",
+12,
+12
+],
+"NtAlpcOpenSenderProcess": [
+"stdcall",
+24,
+24
+],
+"NtAlpcOpenSenderThread": [
+"stdcall",
+24,
+24
+],
+"NtAlpcQueryInformation": [
+"stdcall",
+20,
+20
+],
+"NtAlpcQueryInformationMessage": [
+"stdcall",
+24,
+24
+],
+"NtAlpcRevokeSecurityContext": [
+"stdcall",
+12,
+12
+],
+"NtAlpcSendWaitReceivePort": [
+"stdcall",
+32,
+32
+],
+"NtAlpcSetInformation": [
+"stdcall",
+16,
+16
+],
+"NtApphelpCacheControl": [
+"stdcall",
+8,
+8
+],
+"NtAreMappedFilesTheSame": [
+"stdcall",
+8,
+8
+],
+"NtAssignProcessToJobObject": [
+"stdcall",
+8,
+8
+],
+"NtAssociateWaitCompletionPacket": [
+"stdcall",
+32,
+32
+],
+"NtCallEnclave": [
+"stdcall",
+16,
+16
+],
+"NtCallbackReturn": [
+"stdcall",
+12,
+12
+],
+"NtCancelIoFile": [
+"stdcall",
+8,
+8
+],
+"NtCancelIoFileEx": [
+"stdcall",
+12,
+12
+],
+"NtCancelSynchronousIoFile": [
+"stdcall",
+12,
+12
+],
+"NtCancelTimer": [
+"stdcall",
+8,
+8
+],
+"NtCancelTimer2": [
+"stdcall",
+8,
+8
+],
+"NtCancelWaitCompletionPacket": [
+"stdcall",
+8,
+8
+],
+"NtChangeProcessState": [
+"stdcall",
+24,
+24
+],
+"NtChangeThreadState": [
+"stdcall",
+24,
+24
+],
+"NtClearEvent": [
+"stdcall",
+4,
+4
+],
+"NtClose": [
+"stdcall",
+4,
+4
+],
+"NtCloseObjectAuditAlarm": [
+"stdcall",
+12,
+12
+],
+"NtCommitComplete": [
+"stdcall",
+8,
+8
+],
+"NtCommitEnlistment": [
+"stdcall",
+8,
+8
+],
+"NtCommitRegistryTransaction": [
+"stdcall",
+8,
+8
+],
+"NtCommitTransaction": [
+"stdcall",
+8,
+8
+],
+"NtCompactKeys": [
+"stdcall",
+8,
+8
+],
+"NtCompareObjects": [
+"stdcall",
+8,
+8
+],
+"NtCompareSigningLevels": [
+"stdcall",
+8,
+8
+],
+"NtCompareTokens": [
+"stdcall",
+12,
+12
+],
+"NtCompleteConnectPort": [
+"stdcall",
+4,
+4
+],
+"NtCompressKey": [
+"stdcall",
+4,
+4
+],
+"NtConnectPort": [
+"stdcall",
+32,
+32
+],
+"NtContinue": [
+"stdcall",
+8,
+8
+],
+"NtContinueEx": [
+"stdcall",
+8,
+8
+],
+"NtConvertBetweenAuxiliaryCounterAndPerformanceCounter": [
+"stdcall",
+16,
+16
+],
+"NtCopyFileChunk": [
+"stdcall",
+40,
+40
+],
+"NtCreateCpuPartition": [
+"stdcall",
+20,
+20
+],
+"NtCreateCrossVmEvent": [
+"stdcall",
+24,
+24
+],
+"NtCreateCrossVmMutant": [
+"stdcall",
+24,
+24
+],
+"NtCreateDebugObject": [
+"stdcall",
+16,
+16
+],
+"NtCreateDirectoryObject": [
+"stdcall",
+12,
+12
+],
+"NtCreateDirectoryObjectEx": [
+"stdcall",
+20,
+20
+],
+"NtCreateEnclave": [
+"stdcall",
+36,
+36
+],
+"NtCreateEnlistment": [
+"stdcall",
+32,
+32
+],
+"NtCreateEvent": [
+"stdcall",
+20,
+20
+],
+"NtCreateEventPair": [
+"stdcall",
+12,
+12
+],
+"NtCreateFile": [
+"stdcall",
+44,
+44
+],
+"NtCreateIRTimer": [
+"stdcall",
+12,
+12
+],
+"NtCreateIoCompletion": [
+"stdcall",
+16,
+16
+],
+"NtCreateIoRing": [
+"stdcall",
+20,
+20
+],
+"NtCreateJobObject": [
+"stdcall",
+12,
+12
+],
+"NtCreateJobSet": [
+"stdcall",
+12,
+12
+],
+"NtCreateKey": [
+"stdcall",
+28,
+28
+],
+"NtCreateKeyTransacted": [
+"stdcall",
+32,
+32
+],
+"NtCreateKeyedEvent": [
+"stdcall",
+16,
+16
+],
+"NtCreateLowBoxToken": [
+"stdcall",
+36,
+36
+],
+"NtCreateMailslotFile": [
+"stdcall",
+32,
+32
+],
+"NtCreateMutant": [
+"stdcall",
+16,
+16
+],
+"NtCreateNamedPipeFile": [
+"stdcall",
+56,
+56
+],
+"NtCreatePagingFile": [
+"stdcall",
+16,
+16
+],
+"NtCreatePartition": [
+"stdcall",
+16,
+16
+],
+"NtCreatePort": [
+"stdcall",
+20,
+20
+],
+"NtCreatePrivateNamespace": [
+"stdcall",
+16,
+16
+],
+"NtCreateProcess": [
+"stdcall",
+32,
+32
+],
+"NtCreateProcessEx": [
+"stdcall",
+36,
+36
+],
+"NtCreateProcessStateChange": [
+"stdcall",
+20,
+20
+],
+"NtCreateProfile": [
+"stdcall",
+36,
+36
+],
+"NtCreateProfileEx": [
+"stdcall",
+40,
+40
+],
+"NtCreateRegistryTransaction": [
+"stdcall",
+16,
+16
+],
+"NtCreateResourceManager": [
+"stdcall",
+28,
+28
+],
+"NtCreateSection": [
+"stdcall",
+28,
+28
+],
+"NtCreateSectionEx": [
+"stdcall",
+36,
+36
+],
+"NtCreateSemaphore": [
+"stdcall",
+20,
+20
+],
+"NtCreateSymbolicLinkObject": [
+"stdcall",
+16,
+16
+],
+"NtCreateThread": [
+"stdcall",
+32,
+32
+],
+"NtCreateThreadEx": [
+"stdcall",
+44,
+44
+],
+"NtCreateThreadStateChange": [
+"stdcall",
+20,
+20
+],
+"NtCreateTimer": [
+"stdcall",
+16,
+16
+],
+"NtCreateTimer2": [
+"stdcall",
+20,
+20
+],
+"NtCreateToken": [
+"stdcall",
+52,
+52
+],
+"NtCreateTokenEx": [
+"stdcall",
+68,
+68
+],
+"NtCreateTransaction": [
+"stdcall",
+40,
+40
+],
+"NtCreateTransactionManager": [
+"stdcall",
+24,
+24
+],
+"NtCreateUserProcess": [
+"stdcall",
+44,
+44
+],
+"NtCreateWaitCompletionPacket": [
+"stdcall",
+12,
+12
+],
+"NtCreateWaitablePort": [
+"stdcall",
+20,
+20
+],
+"NtCreateWnfStateName": [
+"stdcall",
+28,
+28
+],
+"NtCreateWorkerFactory": [
+"stdcall",
+40,
+40
+],
+"NtCurrentTeb": [
+null,
+null,
+0
+],
+"NtDebugActiveProcess": [
+"stdcall",
+8,
+8
+],
+"NtDebugContinue": [
+"stdcall",
+12,
+12
+],
+"NtDelayExecution": [
+"stdcall",
+8,
+8
+],
+"NtDeleteAtom": [
+"stdcall",
+4,
+4
+],
+"NtDeleteBootEntry": [
+"stdcall",
+4,
+4
+],
+"NtDeleteDriverEntry": [
+"stdcall",
+4,
+4
+],
+"NtDeleteFile": [
+"stdcall",
+4,
+4
+],
+"NtDeleteKey": [
+"stdcall",
+4,
+4
+],
+"NtDeleteObjectAuditAlarm": [
+"stdcall",
+12,
+12
+],
+"NtDeletePrivateNamespace": [
+"stdcall",
+4,
+4
+],
+"NtDeleteValueKey": [
+"stdcall",
+8,
+8
+],
+"NtDeleteWnfStateData": [
+"stdcall",
+8,
+8
+],
+"NtDeleteWnfStateName": [
+"stdcall",
+4,
+4
+],
+"NtDeviceIoControlFile": [
+"stdcall",
+40,
+40
+],
+"NtDirectGraphicsCall": [
+"stdcall",
+20,
+20
+],
+"NtDisableLastKnownGood": [
+"stdcall",
+0,
+0
+],
+"NtDisplayString": [
+"stdcall",
+4,
+4
+],
+"NtDrawText": [
+"stdcall",
+4,
+4
+],
+"NtDuplicateObject": [
+"stdcall",
+28,
+28
+],
+"NtDuplicateToken": [
+"stdcall",
+24,
+24
+],
+"NtEnableLastKnownGood": [
+"stdcall",
+0,
+0
+],
+"NtEnumerateBootEntries": [
+"stdcall",
+8,
+8
+],
+"NtEnumerateDriverEntries": [
+"stdcall",
+8,
+8
+],
+"NtEnumerateKey": [
+"stdcall",
+24,
+24
+],
+"NtEnumerateSystemEnvironmentValuesEx": [
+"stdcall",
+12,
+12
+],
+"NtEnumerateTransactionObject": [
+"stdcall",
+20,
+20
+],
+"NtEnumerateValueKey": [
+"stdcall",
+24,
+24
+],
+"NtExtendSection": [
+"stdcall",
+8,
+8
+],
+"NtFilterBootOption": [
+"stdcall",
+20,
+20
+],
+"NtFilterToken": [
+"stdcall",
+24,
+24
+],
+"NtFilterTokenEx": [
+"stdcall",
+56,
+56
+],
+"NtFindAtom": [
+"stdcall",
+12,
+12
+],
+"NtFlushBuffersFile": [
+"stdcall",
+8,
+8
+],
+"NtFlushBuffersFileEx": [
+"stdcall",
+20,
+20
+],
+"NtFlushInstallUILanguage": [
+"stdcall",
+8,
+8
+],
+"NtFlushInstructionCache": [
+"stdcall",
+12,
+12
+],
+"NtFlushKey": [
+"stdcall",
+4,
+4
+],
+"NtFlushProcessWriteBuffers": [
+"stdcall",
+0,
+0
+],
+"NtFlushVirtualMemory": [
+"stdcall",
+16,
+16
+],
+"NtFlushWriteBuffer": [
+"stdcall",
+0,
+0
+],
+"NtFreeUserPhysicalPages": [
+"stdcall",
+12,
+12
+],
+"NtFreeVirtualMemory": [
+"stdcall",
+16,
+16
+],
+"NtFreezeRegistry": [
+"stdcall",
+4,
+4
+],
+"NtFreezeTransactions": [
+"stdcall",
+8,
+8
+],
+"NtFsControlFile": [
+"stdcall",
+40,
+40
+],
+"NtGetCachedSigningLevel": [
+"stdcall",
+24,
+24
+],
+"NtGetCompleteWnfStateSubscription": [
+"stdcall",
+24,
+24
+],
+"NtGetContextThread": [
+"stdcall",
+8,
+8
+],
+"NtGetCurrentProcessorNumber": [
+"stdcall",
+0,
+0
+],
+"NtGetCurrentProcessorNumberEx": [
+"stdcall",
+4,
+4
+],
+"NtGetDevicePowerState": [
+"stdcall",
+8,
+8
+],
+"NtGetMUIRegistryInfo": [
+"stdcall",
+12,
+12
+],
+"NtGetNextProcess": [
+"stdcall",
+20,
+20
+],
+"NtGetNextThread": [
+"stdcall",
+24,
+24
+],
+"NtGetNlsSectionPtr": [
+"stdcall",
+20,
+20
+],
+"NtGetNotificationResourceManager": [
+"stdcall",
+28,
+28
+],
+"NtGetTickCount": [
+null,
+null,
+0
+],
+"NtGetWriteWatch": [
+"stdcall",
+28,
+28
+],
+"NtImpersonateAnonymousToken": [
+"stdcall",
+4,
+4
+],
+"NtImpersonateClientOfPort": [
+"stdcall",
+8,
+8
+],
+"NtImpersonateThread": [
+"stdcall",
+12,
+12
+],
+"NtInitializeEnclave": [
+"stdcall",
+20,
+20
+],
+"NtInitializeNlsFiles": [
+"stdcall",
+12,
+12
+],
+"NtInitializeRegistry": [
+"stdcall",
+4,
+4
+],
+"NtInitiatePowerAction": [
+"stdcall",
+16,
+16
+],
+"NtIsProcessInJob": [
+"stdcall",
+8,
+8
+],
+"NtIsSystemResumeAutomatic": [
+"stdcall",
+0,
+0
+],
+"NtIsUILanguageComitted": [
+"stdcall",
+0,
+0
+],
+"NtListenPort": [
+"stdcall",
+8,
+8
+],
+"NtLoadDriver": [
+"stdcall",
+4,
+4
+],
+"NtLoadEnclaveData": [
+"stdcall",
+36,
+36
+],
+"NtLoadKey": [
+"stdcall",
+8,
+8
+],
+"NtLoadKey2": [
+"stdcall",
+12,
+12
+],
+"NtLoadKey3": [
+"stdcall",
+32,
+32
+],
+"NtLoadKeyEx": [
+"stdcall",
+32,
+32
+],
+"NtLockFile": [
+"stdcall",
+40,
+40
+],
+"NtLockProductActivationKeys": [
+"stdcall",
+8,
+8
+],
+"NtLockRegistryKey": [
+"stdcall",
+4,
+4
+],
+"NtLockVirtualMemory": [
+"stdcall",
+16,
+16
+],
+"NtMakePermanentObject": [
+"stdcall",
+4,
+4
+],
+"NtMakeTemporaryObject": [
+"stdcall",
+4,
+4
+],
+"NtManageHotPatch": [
+"stdcall",
+16,
+16
+],
+"NtManagePartition": [
+"stdcall",
+20,
+20
+],
+"NtManageWobTicket": [
+"stdcall",
+16,
+16
+],
+"NtMapCMFModule": [
+"stdcall",
+24,
+24
+],
+"NtMapUserPhysicalPages": [
+"stdcall",
+12,
+12
+],
+"NtMapUserPhysicalPagesScatter": [
+"stdcall",
+12,
+12
+],
+"NtMapViewOfSection": [
+"stdcall",
+40,
+40
+],
+"NtMapViewOfSectionEx": [
+"stdcall",
+36,
+36
+],
+"NtModifyBootEntry": [
+"stdcall",
+4,
+4
+],
+"NtModifyDriverEntry": [
+"stdcall",
+4,
+4
+],
+"NtNotifyChangeDirectoryFile": [
+"stdcall",
+36,
+36
+],
+"NtNotifyChangeDirectoryFileEx": [
+"stdcall",
+40,
+40
+],
+"NtNotifyChangeKey": [
+"stdcall",
+40,
+40
+],
+"NtNotifyChangeMultipleKeys": [
+"stdcall",
+48,
+48
+],
+"NtNotifyChangeSession": [
+"stdcall",
+32,
+32
+],
+"NtOpenCpuPartition": [
+"stdcall",
+12,
+12
+],
+"NtOpenDirectoryObject": [
+"stdcall",
+12,
+12
+],
+"NtOpenEnlistment": [
+"stdcall",
+20,
+20
+],
+"NtOpenEvent": [
+"stdcall",
+12,
+12
+],
+"NtOpenEventPair": [
+"stdcall",
+12,
+12
+],
+"NtOpenFile": [
+"stdcall",
+24,
+24
+],
+"NtOpenIoCompletion": [
+"stdcall",
+12,
+12
+],
+"NtOpenJobObject": [
+"stdcall",
+12,
+12
+],
+"NtOpenKey": [
+"stdcall",
+12,
+12
+],
+"NtOpenKeyEx": [
+"stdcall",
+16,
+16
+],
+"NtOpenKeyTransacted": [
+"stdcall",
+16,
+16
+],
+"NtOpenKeyTransactedEx": [
+"stdcall",
+20,
+20
+],
+"NtOpenKeyedEvent": [
+"stdcall",
+12,
+12
+],
+"NtOpenMutant": [
+"stdcall",
+12,
+12
+],
+"NtOpenObjectAuditAlarm": [
+"stdcall",
+48,
+48
+],
+"NtOpenPartition": [
+"stdcall",
+12,
+12
+],
+"NtOpenPrivateNamespace": [
+"stdcall",
+16,
+16
+],
+"NtOpenProcess": [
+"stdcall",
+16,
+16
+],
+"NtOpenProcessToken": [
+"stdcall",
+12,
+12
+],
+"NtOpenProcessTokenEx": [
+"stdcall",
+16,
+16
+],
+"NtOpenRegistryTransaction": [
+"stdcall",
+12,
+12
+],
+"NtOpenResourceManager": [
+"stdcall",
+20,
+20
+],
+"NtOpenSection": [
+"stdcall",
+12,
+12
+],
+"NtOpenSemaphore": [
+"stdcall",
+12,
+12
+],
+"NtOpenSession": [
+"stdcall",
+12,
+12
+],
+"NtOpenSymbolicLinkObject": [
+"stdcall",
+12,
+12
+],
+"NtOpenThread": [
+"stdcall",
+16,
+16
+],
+"NtOpenThreadToken": [
+"stdcall",
+16,
+16
+],
+"NtOpenThreadTokenEx": [
+"stdcall",
+20,
+20
+],
+"NtOpenTimer": [
+"stdcall",
+12,
+12
+],
+"NtOpenTransaction": [
+"stdcall",
+20,
+20
+],
+"NtOpenTransactionManager": [
+"stdcall",
+24,
+24
+],
+"NtPlugPlayControl": [
+"stdcall",
+12,
+12
+],
+"NtPowerInformation": [
+"stdcall",
+20,
+20
+],
+"NtPrePrepareComplete": [
+"stdcall",
+8,
+8
+],
+"NtPrePrepareEnlistment": [
+"stdcall",
+8,
+8
+],
+"NtPrepareComplete": [
+"stdcall",
+8,
+8
+],
+"NtPrepareEnlistment": [
+"stdcall",
+8,
+8
+],
+"NtPrivilegeCheck": [
+"stdcall",
+12,
+12
+],
+"NtPrivilegeObjectAuditAlarm": [
+"stdcall",
+24,
+24
+],
+"NtPrivilegedServiceAuditAlarm": [
+"stdcall",
+20,
+20
+],
+"NtPropagationComplete": [
+"stdcall",
+16,
+16
+],
+"NtPropagationFailed": [
+"stdcall",
+12,
+12
+],
+"NtProtectVirtualMemory": [
+"stdcall",
+20,
+20
+],
+"NtPssCaptureVaSpaceBulk": [
+"stdcall",
+20,
+20
+],
+"NtPulseEvent": [
+"stdcall",
+8,
+8
+],
+"NtQueryAttributesFile": [
+"stdcall",
+8,
+8
+],
+"NtQueryAuxiliaryCounterFrequency": [
+"stdcall",
+4,
+4
+],
+"NtQueryBootEntryOrder": [
+"stdcall",
+8,
+8
+],
+"NtQueryBootOptions": [
+"stdcall",
+8,
+8
+],
+"NtQueryDebugFilterState": [
+"stdcall",
+8,
+8
+],
+"NtQueryDefaultLocale": [
+"stdcall",
+8,
+8
+],
+"NtQueryDefaultUILanguage": [
+"stdcall",
+4,
+4
+],
+"NtQueryDirectoryFile": [
+"stdcall",
+44,
+44
+],
+"NtQueryDirectoryFileEx": [
+"stdcall",
+40,
+40
+],
+"NtQueryDirectoryObject": [
+"stdcall",
+28,
+28
+],
+"NtQueryDriverEntryOrder": [
+"stdcall",
+8,
+8
+],
+"NtQueryEaFile": [
+"stdcall",
+36,
+36
+],
+"NtQueryEvent": [
+"stdcall",
+20,
+20
+],
+"NtQueryFullAttributesFile": [
+"stdcall",
+8,
+8
+],
+"NtQueryInformationAtom": [
+"stdcall",
+20,
+20
+],
+"NtQueryInformationByName": [
+"stdcall",
+20,
+20
+],
+"NtQueryInformationCpuPartition": [
+"stdcall",
+20,
+20
+],
+"NtQueryInformationEnlistment": [
+"stdcall",
+20,
+20
+],
+"NtQueryInformationFile": [
+"stdcall",
+20,
+20
+],
+"NtQueryInformationJobObject": [
+"stdcall",
+20,
+20
+],
+"NtQueryInformationPort": [
+"stdcall",
+20,
+20
+],
+"NtQueryInformationProcess": [
+"stdcall",
+20,
+20
+],
+"NtQueryInformationResourceManager": [
+"stdcall",
+20,
+20
+],
+"NtQueryInformationThread": [
+"stdcall",
+20,
+20
+],
+"NtQueryInformationToken": [
+"stdcall",
+20,
+20
+],
+"NtQueryInformationTransaction": [
+"stdcall",
+20,
+20
+],
+"NtQueryInformationTransactionManager": [
+"stdcall",
+20,
+20
+],
+"NtQueryInformationWorkerFactory": [
+"stdcall",
+20,
+20
+],
+"NtQueryInstallUILanguage": [
+"stdcall",
+4,
+4
+],
+"NtQueryIntervalProfile": [
+"stdcall",
+8,
+8
+],
+"NtQueryIoCompletion": [
+"stdcall",
+20,
+20
+],
+"NtQueryIoRingCapabilities": [
+"stdcall",
+8,
+8
+],
+"NtQueryKey": [
+"stdcall",
+20,
+20
+],
+"NtQueryLicenseValue": [
+"stdcall",
+20,
+20
+],
+"NtQueryMultipleValueKey": [
+"stdcall",
+24,
+24
+],
+"NtQueryMutant": [
+"stdcall",
+20,
+20
+],
+"NtQueryObject": [
+"stdcall",
+20,
+20
+],
+"NtQueryOpenSubKeys": [
+"stdcall",
+8,
+8
+],
+"NtQueryOpenSubKeysEx": [
+"stdcall",
+16,
+16
+],
+"NtQueryPerformanceCounter": [
+"stdcall",
+8,
+8
+],
+"NtQueryPortInformationProcess": [
+"stdcall",
+0,
+0
+],
+"NtQueryQuotaInformationFile": [
+"stdcall",
+36,
+36
+],
+"NtQuerySection": [
+"stdcall",
+20,
+20
+],
+"NtQuerySecurityAttributesToken": [
+"stdcall",
+24,
+24
+],
+"NtQuerySecurityObject": [
+"stdcall",
+20,
+20
+],
+"NtQuerySecurityPolicy": [
+"stdcall",
+24,
+24
+],
+"NtQuerySemaphore": [
+"stdcall",
+20,
+20
+],
+"NtQuerySymbolicLinkObject": [
+"stdcall",
+12,
+12
+],
+"NtQuerySystemEnvironmentValue": [
+"stdcall",
+16,
+16
+],
+"NtQuerySystemEnvironmentValueEx": [
+"stdcall",
+20,
+20
+],
+"NtQuerySystemInformation": [
+"stdcall",
+16,
+16
+],
+"NtQuerySystemInformationEx": [
+"stdcall",
+24,
+24
+],
+"NtQuerySystemTime": [
+"stdcall",
+4,
+4
+],
+"NtQueryTimer": [
+"stdcall",
+20,
+20
+],
+"NtQueryTimerResolution": [
+"stdcall",
+12,
+12
+],
+"NtQueryValueKey": [
+"stdcall",
+24,
+24
+],
+"NtQueryVirtualMemory": [
+"stdcall",
+24,
+24
+],
+"NtQueryVolumeInformationFile": [
+"stdcall",
+20,
+20
+],
+"NtQueryWnfStateData": [
+"stdcall",
+24,
+24
+],
+"NtQueryWnfStateNameInformation": [
+"stdcall",
+20,
+20
+],
+"NtQueueApcThread": [
+"stdcall",
+20,
+20
+],
+"NtQueueApcThreadEx": [
+"stdcall",
+24,
+24
+],
+"NtQueueApcThreadEx2": [
+"stdcall",
+28,
+28
+],
+"NtRaiseException": [
+"stdcall",
+12,
+12
+],
+"NtRaiseHardError": [
+"stdcall",
+24,
+24
+],
+"NtReadFile": [
+"stdcall",
+36,
+36
+],
+"NtReadFileScatter": [
+"stdcall",
+36,
+36
+],
+"NtReadOnlyEnlistment": [
+"stdcall",
+8,
+8
+],
+"NtReadRequestData": [
+"stdcall",
+24,
+24
+],
+"NtReadVirtualMemory": [
+"stdcall",
+20,
+20
+],
+"NtReadVirtualMemoryEx": [
+"stdcall",
+24,
+24
+],
+"NtRecoverEnlistment": [
+"stdcall",
+8,
+8
+],
+"NtRecoverResourceManager": [
+"stdcall",
+4,
+4
+],
+"NtRecoverTransactionManager": [
+"stdcall",
+4,
+4
+],
+"NtRegisterProtocolAddressInformation": [
+"stdcall",
+20,
+20
+],
+"NtRegisterThreadTerminatePort": [
+"stdcall",
+4,
+4
+],
+"NtReleaseKeyedEvent": [
+"stdcall",
+16,
+16
+],
+"NtReleaseMutant": [
+"stdcall",
+8,
+8
+],
+"NtReleaseSemaphore": [
+"stdcall",
+12,
+12
+],
+"NtReleaseWorkerFactoryWorker": [
+"stdcall",
+4,
+4
+],
+"NtRemoveIoCompletion": [
+"stdcall",
+20,
+20
+],
+"NtRemoveIoCompletionEx": [
+"stdcall",
+24,
+24
+],
+"NtRemoveProcessDebug": [
+"stdcall",
+8,
+8
+],
+"NtRenameKey": [
+"stdcall",
+8,
+8
+],
+"NtRenameTransactionManager": [
+"stdcall",
+8,
+8
+],
+"NtReplaceKey": [
+"stdcall",
+12,
+12
+],
+"NtReplacePartitionUnit": [
+"stdcall",
+12,
+12
+],
+"NtReplyPort": [
+"stdcall",
+8,
+8
+],
+"NtReplyWaitReceivePort": [
+"stdcall",
+16,
+16
+],
+"NtReplyWaitReceivePortEx": [
+"stdcall",
+20,
+20
+],
+"NtReplyWaitReplyPort": [
+"stdcall",
+8,
+8
+],
+"NtRequestPort": [
+"stdcall",
+8,
+8
+],
+"NtRequestWaitReplyPort": [
+"stdcall",
+12,
+12
+],
+"NtResetEvent": [
+"stdcall",
+8,
+8
+],
+"NtResetWriteWatch": [
+"stdcall",
+12,
+12
+],
+"NtRestoreKey": [
+"stdcall",
+12,
+12
+],
+"NtResumeProcess": [
+"stdcall",
+4,
+4
+],
+"NtResumeThread": [
+"stdcall",
+8,
+8
+],
+"NtRevertContainerImpersonation": [
+"stdcall",
+0,
+0
+],
+"NtRollbackComplete": [
+"stdcall",
+8,
+8
+],
+"NtRollbackEnlistment": [
+"stdcall",
+8,
+8
+],
+"NtRollbackRegistryTransaction": [
+"stdcall",
+8,
+8
+],
+"NtRollbackTransaction": [
+"stdcall",
+8,
+8
+],
+"NtRollforwardTransactionManager": [
+"stdcall",
+8,
+8
+],
+"NtSaveKey": [
+"stdcall",
+8,
+8
+],
+"NtSaveKeyEx": [
+"stdcall",
+12,
+12
+],
+"NtSaveMergedKeys": [
+"stdcall",
+12,
+12
+],
+"NtSecureConnectPort": [
+"stdcall",
+36,
+36
+],
+"NtSerializeBoot": [
+"stdcall",
+0,
+0
+],
+"NtSetBootEntryOrder": [
+"stdcall",
+8,
+8
+],
+"NtSetBootOptions": [
+"stdcall",
+8,
+8
+],
+"NtSetCachedSigningLevel": [
+"stdcall",
+20,
+20
+],
+"NtSetCachedSigningLevel2": [
+"stdcall",
+24,
+24
+],
+"NtSetContextThread": [
+"stdcall",
+8,
+8
+],
+"NtSetDebugFilterState": [
+"stdcall",
+12,
+12
+],
+"NtSetDefaultHardErrorPort": [
+"stdcall",
+4,
+4
+],
+"NtSetDefaultLocale": [
+"stdcall",
+8,
+8
+],
+"NtSetDefaultUILanguage": [
+"stdcall",
+4,
+4
+],
+"NtSetDriverEntryOrder": [
+"stdcall",
+8,
+8
+],
+"NtSetEaFile": [
+"stdcall",
+16,
+16
+],
+"NtSetEvent": [
+"stdcall",
+8,
+8
+],
+"NtSetEventBoostPriority": [
+"stdcall",
+4,
+4
+],
+"NtSetEventEx": [
+"stdcall",
+12,
+12
+],
+"NtSetHighEventPair": [
+"stdcall",
+4,
+4
+],
+"NtSetHighWaitLowEventPair": [
+"stdcall",
+4,
+4
+],
+"NtSetIRTimer": [
+"stdcall",
+8,
+8
+],
+"NtSetInformationCpuPartition": [
+"stdcall",
+28,
+28
+],
+"NtSetInformationDebugObject": [
+"stdcall",
+20,
+20
+],
+"NtSetInformationEnlistment": [
+"stdcall",
+16,
+16
+],
+"NtSetInformationFile": [
+"stdcall",
+20,
+20
+],
+"NtSetInformationIoRing": [
+"stdcall",
+16,
+16
+],
+"NtSetInformationJobObject": [
+"stdcall",
+16,
+16
+],
+"NtSetInformationKey": [
+"stdcall",
+16,
+16
+],
+"NtSetInformationObject": [
+"stdcall",
+16,
+16
+],
+"NtSetInformationProcess": [
+"stdcall",
+16,
+16
+],
+"NtSetInformationResourceManager": [
+"stdcall",
+16,
+16
+],
+"NtSetInformationSymbolicLink": [
+"stdcall",
+16,
+16
+],
+"NtSetInformationThread": [
+"stdcall",
+16,
+16
+],
+"NtSetInformationToken": [
+"stdcall",
+16,
+16
+],
+"NtSetInformationTransaction": [
+"stdcall",
+16,
+16
+],
+"NtSetInformationTransactionManager": [
+"stdcall",
+16,
+16
+],
+"NtSetInformationVirtualMemory": [
+"stdcall",
+24,
+24
+],
+"NtSetInformationWorkerFactory": [
+"stdcall",
+16,
+16
+],
+"NtSetIntervalProfile": [
+"stdcall",
+8,
+8
+],
+"NtSetIoCompletion": [
+"stdcall",
+20,
+20
+],
+"NtSetIoCompletionEx": [
+"stdcall",
+24,
+24
+],
+"NtSetLdtEntries": [
+"stdcall",
+24,
+24
+],
+"NtSetLowEventPair": [
+"stdcall",
+4,
+4
+],
+"NtSetLowWaitHighEventPair": [
+"stdcall",
+4,
+4
+],
+"NtSetQuotaInformationFile": [
+"stdcall",
+16,
+16
+],
+"NtSetSecurityObject": [
+"stdcall",
+12,
+12
+],
+"NtSetSystemEnvironmentValue": [
+"stdcall",
+8,
+8
+],
+"NtSetSystemEnvironmentValueEx": [
+"stdcall",
+20,
+20
+],
+"NtSetSystemInformation": [
+"stdcall",
+12,
+12
+],
+"NtSetSystemPowerState": [
+"stdcall",
+12,
+12
+],
+"NtSetSystemTime": [
+"stdcall",
+8,
+8
+],
+"NtSetThreadExecutionState": [
+"stdcall",
+8,
+8
+],
+"NtSetTimer": [
+"stdcall",
+28,
+28
+],
+"NtSetTimer2": [
+"stdcall",
+16,
+16
+],
+"NtSetTimerEx": [
+"stdcall",
+16,
+16
+],
+"NtSetTimerResolution": [
+"stdcall",
+12,
+12
+],
+"NtSetUuidSeed": [
+"stdcall",
+4,
+4
+],
+"NtSetValueKey": [
+"stdcall",
+24,
+24
+],
+"NtSetVolumeInformationFile": [
+"stdcall",
+20,
+20
+],
+"NtSetWnfProcessNotificationEvent": [
+"stdcall",
+4,
+4
+],
+"NtShutdownSystem": [
+"stdcall",
+4,
+4
+],
+"NtShutdownWorkerFactory": [
+"stdcall",
+8,
+8
+],
+"NtSignalAndWaitForSingleObject": [
+"stdcall",
+16,
+16
+],
+"NtSinglePhaseReject": [
+"stdcall",
+8,
+8
+],
+"NtStartProfile": [
+"stdcall",
+4,
+4
+],
+"NtStopProfile": [
+"stdcall",
+4,
+4
+],
+"NtSubmitIoRing": [
+"stdcall",
+16,
+16
+],
+"NtSubscribeWnfStateChange": [
+"stdcall",
+16,
+16
+],
+"NtSuspendProcess": [
+"stdcall",
+4,
+4
+],
+"NtSuspendThread": [
+"stdcall",
+8,
+8
+],
+"NtSystemDebugControl": [
+"stdcall",
+24,
+24
+],
+"NtTerminateEnclave": [
+"stdcall",
+8,
+8
+],
+"NtTerminateJobObject": [
+"stdcall",
+8,
+8
+],
+"NtTerminateProcess": [
+"stdcall",
+8,
+8
+],
+"NtTerminateThread": [
+"stdcall",
+8,
+8
+],
+"NtTestAlert": [
+"stdcall",
+0,
+0
+],
+"NtThawRegistry": [
+"stdcall",
+0,
+0
+],
+"NtThawTransactions": [
+"stdcall",
+0,
+0
+],
+"NtTraceControl": [
+"stdcall",
+24,
+24
+],
+"NtTraceEvent": [
+"stdcall",
+16,
+16
+],
+"NtTranslateFilePath": [
+"stdcall",
+16,
+16
+],
+"NtUmsThreadYield": [
+"stdcall",
+4,
+4
+],
+"NtUnloadDriver": [
+"stdcall",
+4,
+4
+],
+"NtUnloadKey": [
+"stdcall",
+4,
+4
+],
+"NtUnloadKey2": [
+"stdcall",
+8,
+8
+],
+"NtUnloadKeyEx": [
+"stdcall",
+8,
+8
+],
+"NtUnlockFile": [
+"stdcall",
+20,
+20
+],
+"NtUnlockVirtualMemory": [
+"stdcall",
+16,
+16
+],
+"NtUnmapViewOfSection": [
+"stdcall",
+8,
+8
+],
+"NtUnmapViewOfSectionEx": [
+"stdcall",
+12,
+12
+],
+"NtUnsubscribeWnfStateChange": [
+"stdcall",
+4,
+4
+],
+"NtUpdateWnfStateData": [
+"stdcall",
+28,
+28
+],
+"NtVdmControl": [
+"stdcall",
+8,
+8
+],
+"NtWaitForAlertByThreadId": [
+"stdcall",
+8,
+8
+],
+"NtWaitForDebugEvent": [
+"stdcall",
+16,
+16
+],
+"NtWaitForKeyedEvent": [
+"stdcall",
+16,
+16
+],
+"NtWaitForMultipleObjects": [
+"stdcall",
+20,
+20
+],
+"NtWaitForMultipleObjects32": [
+"stdcall",
+20,
+20
+],
+"NtWaitForSingleObject": [
+"stdcall",
+12,
+12
+],
+"NtWaitForWorkViaWorkerFactory": [
+"stdcall",
+20,
+20
+],
+"NtWaitHighEventPair": [
+"stdcall",
+4,
+4
+],
+"NtWaitLowEventPair": [
+"stdcall",
+4,
+4
+],
+"NtWorkerFactoryWorkerReady": [
+"stdcall",
+4,
+4
+],
+"NtWow64AllocateVirtualMemory64": [
+"stdcall",
+28,
+28
+],
+"NtWow64CallFunction64": [
+"stdcall",
+28,
+28
+],
+"NtWow64CsrAllocateCaptureBuffer": [
+"stdcall",
+8,
+8
+],
+"NtWow64CsrAllocateMessagePointer": [
+"stdcall",
+12,
+12
+],
+"NtWow64CsrCaptureMessageBuffer": [
+"stdcall",
+16,
+16
+],
+"NtWow64CsrCaptureMessageString": [
+"stdcall",
+20,
+20
+],
+"NtWow64CsrClientCallServer": [
+"stdcall",
+16,
+16
+],
+"NtWow64CsrClientConnectToServer": [
+"stdcall",
+20,
+20
+],
+"NtWow64CsrFreeCaptureBuffer": [
+"stdcall",
+4,
+4
+],
+"NtWow64CsrGetProcessId": [
+"stdcall",
+0,
+0
+],
+"NtWow64CsrIdentifyAlertableThread": [
+"stdcall",
+0,
+0
+],
+"NtWow64CsrVerifyRegion": [
+"stdcall",
+8,
+8
+],
+"NtWow64DebuggerCall": [
+"stdcall",
+20,
+20
+],
+"NtWow64GetCurrentProcessorNumber": [
+"stdcall",
+0,
+0
+],
+"NtWow64GetCurrentProcessorNumberEx": [
+"stdcall",
+4,
+4
+],
+"NtWow64GetNativeSystemInformation": [
+"stdcall",
+16,
+16
+],
+"NtWow64IsProcessorFeaturePresent": [
+"stdcall",
+4,
+4
+],
+"NtWow64QueryInformationProcess64": [
+"stdcall",
+20,
+20
+],
+"NtWow64ReadVirtualMemory64": [
+"stdcall",
+28,
+28
+],
+"NtWow64WriteVirtualMemory64": [
+"stdcall",
+28,
+28
+],
+"NtWriteFile": [
+"stdcall",
+36,
+36
+],
+"NtWriteFileGather": [
+"stdcall",
+36,
+36
+],
+"NtWriteRequestData": [
+"stdcall",
+24,
+24
+],
+"NtWriteVirtualMemory": [
+"stdcall",
+20,
+20
+],
+"NtYieldExecution": [
+"stdcall",
+0,
+0
+],
+"NtdllDefWindowProc_A": [
+"stdcall",
+0,
+null
+],
+"NtdllDefWindowProc_W": [
+"stdcall",
+0,
+null
+],
+"NtdllDialogWndProc_A": [
+"stdcall",
+0,
+null
+],
+"NtdllDialogWndProc_W": [
+"stdcall",
+0,
+null
+],
+"PfxFindPrefix": [
+"stdcall",
+8,
+8
+],
+"PfxInitialize": [
+"stdcall",
+4,
+4
+],
+"PfxInsertPrefix": [
+"stdcall",
+12,
+12
+],
+"PfxRemovePrefix": [
+"stdcall",
+8,
+8
+],
+"PssNtCaptureSnapshot": [
+"stdcall",
+16,
+16
+],
+"PssNtDuplicateSnapshot": [
+"stdcall",
+20,
+20
+],
+"PssNtFreeRemoteSnapshot": [
+"stdcall",
+8,
+8
+],
+"PssNtFreeSnapshot": [
+"stdcall",
+4,
+4
+],
+"PssNtFreeWalkMarker": [
+"stdcall",
+4,
+4
+],
+"PssNtQuerySnapshot": [
+"stdcall",
+16,
+16
+],
+"PssNtValidateDescriptor": [
+"stdcall",
+8,
+8
+],
+"PssNtWalkSnapshot": [
+"stdcall",
+20,
+20
+],
+"RtlAbortRXact": [
+"stdcall",
+4,
+4
+],
+"RtlAbsoluteToSelfRelativeSD": [
+"stdcall",
+12,
+12
+],
+"RtlAcquirePebLock": [
+"stdcall",
+0,
+0
+],
+"RtlAcquirePrivilege": [
+"stdcall",
+16,
+16
+],
+"RtlAcquireReleaseSRWLockExclusive": [
+"stdcall",
+4,
+4
+],
+"RtlAcquireResourceExclusive": [
+null,
+null,
+8
+],
+"RtlAcquireResourceShared": [
+null,
+null,
+8
+],
+"RtlAcquireSRWLockExclusive": [
+"stdcall",
+4,
+4
+],
+"RtlAcquireSRWLockShared": [
+"stdcall",
+4,
+4
+],
+"RtlActivateActivationContext": [
+"stdcall",
+12,
+12
+],
+"RtlActivateActivationContextEx": [
+null,
+null,
+16
+],
+"RtlActivateActivationContextUnsafeFast": [
+null,
+null,
+0
+],
+"RtlAddAccessAllowedAce": [
+"stdcall",
+16,
+16
+],
+"RtlAddAccessAllowedAceEx": [
+"stdcall",
+20,
+20
+],
+"RtlAddAccessAllowedObjectAce": [
+"stdcall",
+28,
+28
+],
+"RtlAddAccessDeniedAce": [
+"stdcall",
+16,
+16
+],
+"RtlAddAccessDeniedAceEx": [
+"stdcall",
+20,
+20
+],
+"RtlAddAccessDeniedObjectAce": [
+"stdcall",
+28,
+28
+],
+"RtlAddAccessFilterAce": [
+"stdcall",
+32,
+32
+],
+"RtlAddAce": [
+"stdcall",
+20,
+20
+],
+"RtlAddActionToRXact": [
+"stdcall",
+24,
+24
+],
+"RtlAddAtomToAtomTable": [
+"stdcall",
+12,
+12
+],
+"RtlAddAttributeActionToRXact": [
+"stdcall",
+32,
+32
+],
+"RtlAddAuditAccessAce": [
+"stdcall",
+24,
+24
+],
+"RtlAddAuditAccessAceEx": [
+"stdcall",
+28,
+28
+],
+"RtlAddAuditAccessObjectAce": [
+"stdcall",
+36,
+36
+],
+"RtlAddCompoundAce": [
+"stdcall",
+24,
+24
+],
+"RtlAddIntegrityLabelToBoundaryDescriptor": [
+"stdcall",
+8,
+8
+],
+"RtlAddMandatoryAccessAllowedAce": [
+"stdcall",
+20,
+20
+],
+"RtlAddMandatoryAce": [
+null,
+null,
+24
+],
+"RtlAddMandatoryAppAccessAllowedAce": [
+"stdcall",
+24,
+24
+],
+"RtlAddProcessTrustLabelAce": [
+"stdcall",
+24,
+24
+],
+"RtlAddRefActivationContext": [
+"stdcall",
+4,
+4
+],
+"RtlAddRefMemoryStream": [
+"stdcall",
+4,
+4
+],
+"RtlAddResourceAttributeAce": [
+"stdcall",
+28,
+28
+],
+"RtlAddSIDToBoundaryDescriptor": [
+"stdcall",
+8,
+8
+],
+"RtlAddScopedPolicyIDAce": [
+"stdcall",
+20,
+20
+],
+"RtlAddVectoredContinueHandler": [
+"stdcall",
+8,
+8
+],
+"RtlAddVectoredExceptionHandler": [
+"stdcall",
+8,
+8
+],
+"RtlAddressInSectionTable": [
+"stdcall",
+12,
+12
+],
+"RtlAdjustPrivilege": [
+null,
+null,
+16
+],
+"RtlAllocateActivationContextStack": [
+"stdcall",
+4,
+4
+],
+"RtlAllocateAndInitializeSid": [
+null,
+null,
+44
+],
+"RtlAllocateAndInitializeSidEx": [
+"stdcall",
+16,
+16
+],
+"RtlAllocateHandle": [
+"stdcall",
+8,
+8
+],
+"RtlAllocateHeap": [
+"stdcall",
+12,
+12
+],
+"RtlAllocateMemoryBlockLookaside": [
+null,
+null,
+12
+],
+"RtlAllocateMemoryZone": [
+"stdcall",
+12,
+12
+],
+"RtlAllocateWnfSerializationGroup": [
+"stdcall",
+0,
+0
+],
+"RtlAnsiCharToUnicodeChar": [
+"stdcall",
+4,
+4
+],
+"RtlAnsiStringToUnicodeSize": [
+null,
+null,
+4
+],
+"RtlAnsiStringToUnicodeString": [
+"stdcall",
+12,
+12
+],
+"RtlAppendAsciizToString": [
+"stdcall",
+8,
+8
+],
+"RtlAppendPathElement": [
+"stdcall",
+12,
+12
+],
+"RtlAppendStringToString": [
+"stdcall",
+8,
+8
+],
+"RtlAppendUnicodeStringToString": [
+"stdcall",
+8,
+8
+],
+"RtlAppendUnicodeToString": [
+"stdcall",
+8,
+8
+],
+"RtlApplicationVerifierStop": [
+"stdcall",
+40,
+40
+],
+"RtlApplyRXact": [
+"stdcall",
+4,
+4
+],
+"RtlApplyRXactNoFlush": [
+"stdcall",
+4,
+4
+],
+"RtlAppxIsFileOwnedByTrustedInstaller": [
+"stdcall",
+8,
+8
+],
+"RtlAreAllAccessesGranted": [
+"stdcall",
+8,
+8
+],
+"RtlAreAnyAccessesGranted": [
+"stdcall",
+8,
+8
+],
+"RtlAreBitsClear": [
+"stdcall",
+12,
+12
+],
+"RtlAreBitsSet": [
+null,
+null,
+12
+],
+"RtlAreLongPathsEnabled": [
+"stdcall",
+0,
+0
+],
+"RtlAssert": [
+"stdcall",
+16,
+16
+],
+"RtlAvlInsertNodeEx": [
+"stdcall",
+16,
+16
+],
+"RtlAvlRemoveNode": [
+"stdcall",
+8,
+8
+],
+"RtlBarrier": [
+"stdcall",
+8,
+8
+],
+"RtlBarrierForDelete": [
+"stdcall",
+8,
+8
+],
+"RtlCancelTimer": [
+"stdcall",
+8,
+8
+],
+"RtlCanonicalizeDomainName": [
+"stdcall",
+12,
+12
+],
+"RtlCapabilityCheck": [
+null,
+null,
+12
+],
+"RtlCapabilityCheckForSingleSessionSku": [
+"stdcall",
+12,
+12
+],
+"RtlCaptureContext": [
+"stdcall",
+4,
+4
+],
+"RtlCaptureStackBackTrace": [
+null,
+null,
+16
+],
+"RtlCaptureStackContext": [
+"stdcall",
+12,
+12
+],
+"RtlCharToInteger": [
+null,
+null,
+12
+],
+"RtlCheckBootStatusIntegrity": [
+"stdcall",
+8,
+8
+],
+"RtlCheckForOrphanedCriticalSections": [
+"stdcall",
+4,
+4
+],
+"RtlCheckPortableOperatingSystem": [
+"stdcall",
+4,
+4
+],
+"RtlCheckRegistryKey": [
+"stdcall",
+8,
+8
+],
+"RtlCheckSandboxedToken": [
+"stdcall",
+8,
+8
+],
+"RtlCheckSystemBootStatusIntegrity": [
+"stdcall",
+4,
+4
+],
+"RtlCheckTokenCapability": [
+null,
+null,
+12
+],
+"RtlCheckTokenMembership": [
+"stdcall",
+12,
+12
+],
+"RtlCheckTokenMembershipEx": [
+null,
+null,
+16
+],
+"RtlCleanUpTEBLangLists": [
+"stdcall",
+0,
+0
+],
+"RtlClearAllBits": [
+"stdcall",
+4,
+4
+],
+"RtlClearBit": [
+"stdcall",
+8,
+8
+],
+"RtlClearBits": [
+null,
+null,
+12
+],
+"RtlClearThreadWorkOnBehalfTicket": [
+null,
+null,
+0
+],
+"RtlCloneMemoryStream": [
+"stdcall",
+8,
+8
+],
+"RtlCloneUserProcess": [
+"stdcall",
+20,
+20
+],
+"RtlCmDecodeMemIoResource": [
+"stdcall",
+8,
+8
+],
+"RtlCmEncodeMemIoResource": [
+"stdcall",
+24,
+24
+],
+"RtlCommitDebugInfo": [
+"stdcall",
+8,
+8
+],
+"RtlCommitMemoryStream": [
+"stdcall",
+8,
+8
+],
+"RtlCompactHeap": [
+"stdcall",
+8,
+8
+],
+"RtlCompareAltitudes": [
+"stdcall",
+8,
+8
+],
+"RtlCompareExchangePointerMapping": [
+"stdcall",
+16,
+16
+],
+"RtlCompareExchangePropertyStore": [
+"stdcall",
+16,
+16
+],
+"RtlCompareMemory": [
+"stdcall",
+12,
+12
+],
+"RtlCompareMemoryUlong": [
+"stdcall",
+12,
+12
+],
+"RtlCompareString": [
+"stdcall",
+12,
+12
+],
+"RtlCompareUnicodeString": [
+"stdcall",
+12,
+12
+],
+"RtlCompareUnicodeStrings": [
+"stdcall",
+20,
+20
+],
+"RtlCompressBuffer": [
+"stdcall",
+32,
+32
+],
+"RtlComputeCrc32": [
+"stdcall",
+12,
+12
+],
+"RtlComputeImportTableHash": [
+"stdcall",
+12,
+12
+],
+"RtlComputePrivatizedDllName_U": [
+"stdcall",
+12,
+12
+],
+"RtlConnectToSm": [
+"stdcall",
+16,
+16
+],
+"RtlConsoleMultiByteToUnicodeN": [
+"stdcall",
+24,
+24
+],
+"RtlConstructCrossVmEventPath": [
+"stdcall",
+12,
+12
+],
+"RtlConstructCrossVmMutexPath": [
+"stdcall",
+12,
+12
+],
+"RtlContractHashTable": [
+"stdcall",
+4,
+4
+],
+"RtlConvertDeviceFamilyInfoToString": [
+"stdcall",
+16,
+16
+],
+"RtlConvertExclusiveToShared": [
+"stdcall",
+4,
+4
+],
+"RtlConvertHostPerfCounterToPerfCounter": [
+"stdcall",
+20,
+20
+],
+"RtlConvertLCIDToString": [
+"stdcall",
+20,
+20
+],
+"RtlConvertLongToLargeInteger": [
+null,
+null,
+4
+],
+"RtlConvertSRWLockExclusiveToShared": [
+"stdcall",
+4,
+4
+],
+"RtlConvertSharedToExclusive": [
+"stdcall",
+4,
+4
+],
+"RtlConvertSidToUnicodeString": [
+null,
+null,
+12
+],
+"RtlConvertToAutoInheritSecurityObject": [
+"stdcall",
+24,
+24
+],
+"RtlConvertUlongToLargeInteger": [
+null,
+null,
+4
+],
+"RtlCopyBitMap": [
+"stdcall",
+12,
+12
+],
+"RtlCopyContext": [
+"stdcall",
+12,
+12
+],
+"RtlCopyExtendedContext": [
+"stdcall",
+12,
+12
+],
+"RtlCopyLuid": [
+"stdcall",
+8,
+8
+],
+"RtlCopyLuidAndAttributesArray": [
+"stdcall",
+12,
+12
+],
+"RtlCopyMappedMemory": [
+"stdcall",
+12,
+12
+],
+"RtlCopyMemoryStreamTo": [
+"stdcall",
+24,
+24
+],
+"RtlCopyOutOfProcessMemoryStreamTo": [
+"stdcall",
+24,
+24
+],
+"RtlCopySecurityDescriptor": [
+"stdcall",
+8,
+8
+],
+"RtlCopySid": [
+"stdcall",
+12,
+12
+],
+"RtlCopySidAndAttributesArray": [
+"stdcall",
+28,
+28
+],
+"RtlCopyString": [
+"stdcall",
+8,
+8
+],
+"RtlCopyUnicodeString": [
+null,
+null,
+8
+],
+"RtlCrc32": [
+"stdcall",
+12,
+12
+],
+"RtlCrc64": [
+"stdcall",
+16,
+16
+],
+"RtlCreateAcl": [
+"stdcall",
+12,
+12
+],
+"RtlCreateActivationContext": [
+null,
+null,
+24
+],
+"RtlCreateAndSetSD": [
+"stdcall",
+20,
+20
+],
+"RtlCreateAtomTable": [
+"stdcall",
+8,
+8
+],
+"RtlCreateBootStatusDataFile": [
+"stdcall",
+4,
+4
+],
+"RtlCreateBoundaryDescriptor": [
+"stdcall",
+8,
+8
+],
+"RtlCreateEnvironment": [
+"stdcall",
+8,
+8
+],
+"RtlCreateEnvironmentEx": [
+null,
+null,
+12
+],
+"RtlCreateHashTable": [
+"stdcall",
+12,
+12
+],
+"RtlCreateHashTableEx": [
+"stdcall",
+16,
+16
+],
+"RtlCreateHeap": [
+"stdcall",
+24,
+24
+],
+"RtlCreateMemoryBlockLookaside": [
+null,
+null,
+20
+],
+"RtlCreateMemoryZone": [
+"stdcall",
+12,
+12
+],
+"RtlCreateProcessParameters": [
+"stdcall",
+40,
+40
+],
+"RtlCreateProcessParametersEx": [
+"stdcall",
+44,
+44
+],
+"RtlCreateProcessParametersWithTemplate": [
+"stdcall",
+12,
+12
+],
+"RtlCreateProcessReflection": [
+"stdcall",
+24,
+24
+],
+"RtlCreateQueryDebugBuffer": [
+"stdcall",
+8,
+8
+],
+"RtlCreateRegistryKey": [
+"stdcall",
+8,
+8
+],
+"RtlCreateSecurityDescriptor": [
+"stdcall",
+8,
+8
+],
+"RtlCreateServiceSid": [
+null,
+null,
+12
+],
+"RtlCreateSystemVolumeInformationFolder": [
+"stdcall",
+4,
+4
+],
+"RtlCreateTagHeap": [
+"stdcall",
+16,
+16
+],
+"RtlCreateTimer": [
+null,
+null,
+28
+],
+"RtlCreateTimerQueue": [
+null,
+null,
+4
+],
+"RtlCreateUnicodeString": [
+"stdcall",
+8,
+8
+],
+"RtlCreateUnicodeStringFromAsciiz": [
+"stdcall",
+8,
+8
+],
+"RtlCreateUserProcess": [
+"stdcall",
+40,
+40
+],
+"RtlCreateUserProcessEx": [
+"stdcall",
+20,
+20
+],
+"RtlCreateUserSecurityObject": [
+"stdcall",
+28,
+28
+],
+"RtlCreateUserStack": [
+"stdcall",
+24,
+24
+],
+"RtlCreateUserThread": [
+"stdcall",
+40,
+40
+],
+"RtlCreateVirtualAccountSid": [
+"stdcall",
+16,
+16
+],
+"RtlCultureNameToLCID": [
+null,
+null,
+8
+],
+"RtlCustomCPToUnicodeN": [
+"stdcall",
+24,
+24
+],
+"RtlCutoverTimeToSystemTime": [
+null,
+null,
+16
+],
+"RtlDeCommitDebugInfo": [
+"stdcall",
+12,
+12
+],
+"RtlDeNormalizeProcessParams": [
+"stdcall",
+4,
+4
+],
+"RtlDeactivateActivationContext": [
+null,
+null,
+8
+],
+"RtlDeactivateActivationContextUnsafeFast": [
+null,
+null,
+0
+],
+"RtlDebugPrintTimes": [
+"stdcall",
+0,
+0
+],
+"RtlDecodePointer": [
+"stdcall",
+4,
+4
+],
+"RtlDecodeRemotePointer": [
+"stdcall",
+12,
+12
+],
+"RtlDecodeSystemPointer": [
+"stdcall",
+4,
+4
+],
+"RtlDecompressBuffer": [
+"stdcall",
+24,
+24
+],
+"RtlDecompressBufferEx": [
+"stdcall",
+28,
+28
+],
+"RtlDecompressFragment": [
+"stdcall",
+32,
+32
+],
+"RtlDefaultNpAcl": [
+"stdcall",
+4,
+4
+],
+"RtlDelayExecution": [
+"stdcall",
+8,
+8
+],
+"RtlDelete": [
+null,
+null,
+4
+],
+"RtlDeleteAce": [
+"stdcall",
+8,
+8
+],
+"RtlDeleteAtomFromAtomTable": [
+null,
+null,
+8
+],
+"RtlDeleteBarrier": [
+"stdcall",
+4,
+4
+],
+"RtlDeleteBoundaryDescriptor": [
+"stdcall",
+4,
+4
+],
+"RtlDeleteCriticalSection": [
+"stdcall",
+4,
+null
+],
+"RtlDeleteElementGenericTable": [
+"stdcall",
+8,
+8
+],
+"RtlDeleteElementGenericTableAvl": [
+"stdcall",
+8,
+8
+],
+"RtlDeleteElementGenericTableAvlEx": [
+"stdcall",
+8,
+8
+],
+"RtlDeleteHashTable": [
+"stdcall",
+4,
+4
+],
+"RtlDeleteNoSplay": [
+"stdcall",
+8,
+8
+],
+"RtlDeleteRegistryValue": [
+"stdcall",
+12,
+12
+],
+"RtlDeleteResource": [
+"stdcall",
+4,
+4
+],
+"RtlDeleteSecurityObject": [
+"stdcall",
+4,
+4
+],
+"RtlDeleteTimer": [
+null,
+null,
+12
+],
+"RtlDeleteTimerQueue": [
+"stdcall",
+4,
+4
+],
+"RtlDeleteTimerQueueEx": [
+null,
+null,
+8
+],
+"RtlDeregisterSecureMemoryCacheCallback": [
+"stdcall",
+4,
+4
+],
+"RtlDeregisterWait": [
+"stdcall",
+4,
+4
+],
+"RtlDeregisterWaitEx": [
+null,
+null,
+8
+],
+"RtlDeriveCapabilitySidsFromName": [
+"stdcall",
+12,
+12
+],
+"RtlDestroyAtomTable": [
+"stdcall",
+4,
+4
+],
+"RtlDestroyEnvironment": [
+"stdcall",
+4,
+4
+],
+"RtlDestroyHandleTable": [
+null,
+null,
+4
+],
+"RtlDestroyHeap": [
+"stdcall",
+4,
+4
+],
+"RtlDestroyMemoryBlockLookaside": [
+"stdcall",
+4,
+4
+],
+"RtlDestroyMemoryZone": [
+"stdcall",
+4,
+4
+],
+"RtlDestroyProcessParameters": [
+"stdcall",
+4,
+4
+],
+"RtlDestroyQueryDebugBuffer": [
+"stdcall",
+4,
+4
+],
+"RtlDetectHeapLeaks": [
+"stdcall",
+0,
+0
+],
+"RtlDetermineDosPathNameType_U": [
+null,
+null,
+4
+],
+"RtlDisableThreadProfiling": [
+"stdcall",
+4,
+4
+],
+"RtlDisownModuleHeapAllocation": [
+"stdcall",
+8,
+8
+],
+"RtlDispatchAPC": [
+null,
+null,
+12
+],
+"RtlDllShutdownInProgress": [
+"stdcall",
+0,
+0
+],
+"RtlDnsHostNameToComputerName": [
+"stdcall",
+12,
+12
+],
+"RtlDoesFileExists_U": [
+"stdcall",
+4,
+4
+],
+"RtlDoesNameContainWildCards": [
+"stdcall",
+4,
+4
+],
+"RtlDosApplyFileIsolationRedirection_Ustr": [
+null,
+null,
+36
+],
+"RtlDosLongPathNameToNtPathName_U_WithStatus": [
+"stdcall",
+16,
+16
+],
+"RtlDosLongPathNameToRelativeNtPathName_U_WithStatus": [
+"stdcall",
+16,
+16
+],
+"RtlDosPathNameToNtPathName_U": [
+"stdcall",
+16,
+16
+],
+"RtlDosPathNameToNtPathName_U_WithStatus": [
+"stdcall",
+16,
+16
+],
+"RtlDosPathNameToRelativeNtPathName_U": [
+"stdcall",
+16,
+16
+],
+"RtlDosPathNameToRelativeNtPathName_U_WithStatus": [
+"stdcall",
+16,
+16
+],
+"RtlDosSearchPath_U": [
+"stdcall",
+24,
+24
+],
+"RtlDosSearchPath_Ustr": [
+null,
+null,
+36
+],
+"RtlDowncaseUnicodeChar": [
+"stdcall",
+4,
+4
+],
+"RtlDowncaseUnicodeString": [
+"stdcall",
+12,
+12
+],
+"RtlDumpResource": [
+"stdcall",
+4,
+4
+],
+"RtlDuplicateUnicodeString": [
+null,
+null,
+12
+],
+"RtlEmptyAtomTable": [
+"stdcall",
+8,
+8
+],
+"RtlEnableEarlyCriticalSectionEventCreation": [
+"stdcall",
+0,
+0
+],
+"RtlEnableThreadProfiling": [
+"stdcall",
+20,
+20
+],
+"RtlEncodePointer": [
+"stdcall",
+4,
+4
+],
+"RtlEncodeRemotePointer": [
+"stdcall",
+12,
+12
+],
+"RtlEncodeSystemPointer": [
+"stdcall",
+4,
+4
+],
+"RtlEndEnumerationHashTable": [
+"stdcall",
+8,
+8
+],
+"RtlEndStrongEnumerationHashTable": [
+"stdcall",
+8,
+8
+],
+"RtlEndWeakEnumerationHashTable": [
+"stdcall",
+8,
+8
+],
+"RtlEnlargedIntegerMultiply": [
+null,
+null,
+8
+],
+"RtlEnlargedUnsignedMultiply": [
+null,
+null,
+8
+],
+"RtlEnterCriticalSection": [
+"stdcall",
+4,
+4
+],
+"RtlEnumProcessHeaps": [
+"stdcall",
+8,
+8
+],
+"RtlEnumerateEntryHashTable": [
+"stdcall",
+8,
+8
+],
+"RtlEnumerateGenericTable": [
+"stdcall",
+8,
+8
+],
+"RtlEnumerateGenericTableAvl": [
+"stdcall",
+8,
+8
+],
+"RtlEnumerateGenericTableLikeADirectory": [
+"stdcall",
+28,
+28
+],
+"RtlEnumerateGenericTableWithoutSplaying": [
+null,
+null,
+8
+],
+"RtlEnumerateGenericTableWithoutSplayingAvl": [
+"stdcall",
+8,
+8
+],
+"RtlEqualComputerName": [
+"stdcall",
+8,
+8
+],
+"RtlEqualDomainName": [
+"stdcall",
+8,
+8
+],
+"RtlEqualLuid": [
+"stdcall",
+8,
+8
+],
+"RtlEqualPrefixSid": [
+null,
+null,
+8
+],
+"RtlEqualSid": [
+"stdcall",
+8,
+8
+],
+"RtlEqualString": [
+"stdcall",
+12,
+12
+],
+"RtlEqualUnicodeString": [
+"stdcall",
+12,
+12
+],
+"RtlEqualWnfChangeStamps": [
+"stdcall",
+8,
+8
+],
+"RtlEraseUnicodeString": [
+"stdcall",
+4,
+4
+],
+"RtlEthernetAddressToStringA": [
+"stdcall",
+8,
+8
+],
+"RtlEthernetAddressToStringW": [
+"stdcall",
+8,
+8
+],
+"RtlEthernetStringToAddressA": [
+"stdcall",
+12,
+12
+],
+"RtlEthernetStringToAddressW": [
+"stdcall",
+12,
+12
+],
+"RtlExitUserProcess": [
+null,
+null,
+4
+],
+"RtlExitUserThread": [
+null,
+null,
+null
+],
+"RtlExpandEnvironmentStrings": [
+null,
+null,
+24
+],
+"RtlExpandEnvironmentStrings_U": [
+null,
+null,
+16
+],
+"RtlExpandHashTable": [
+"stdcall",
+4,
+4
+],
+"RtlExtendCorrelationVector": [
+"stdcall",
+4,
+4
+],
+"RtlExtendMemoryBlockLookaside": [
+"stdcall",
+8,
+8
+],
+"RtlExtendMemoryZone": [
+"stdcall",
+8,
+8
+],
+"RtlExtendedIntegerMultiply": [
+"stdcall",
+12,
+12
+],
+"RtlExtendedLargeIntegerDivide": [
+"stdcall",
+16,
+16
+],
+"RtlExtendedMagicDivide": [
+"stdcall",
+20,
+20
+],
+"RtlExtractBitMap": [
+"stdcall",
+16,
+16
+],
+"RtlFillMemory": [
+"stdcall",
+12,
+12
+],
+"RtlFillMemoryUlong": [
+"stdcall",
+12,
+12
+],
+"RtlFillMemoryUlonglong": [
+"stdcall",
+16,
+16
+],
+"RtlFinalReleaseOutOfProcessMemoryStream": [
+"stdcall",
+4,
+4
+],
+"RtlFindAceByType": [
+"stdcall",
+12,
+12
+],
+"RtlFindActivationContextSectionGuid": [
+null,
+null,
+20
+],
+"RtlFindActivationContextSectionString": [
+null,
+null,
+20
+],
+"RtlFindCharInUnicodeString": [
+null,
+null,
+16
+],
+"RtlFindClearBits": [
+"stdcall",
+12,
+12
+],
+"RtlFindClearBitsAndSet": [
+null,
+null,
+12
+],
+"RtlFindClearRuns": [
+"stdcall",
+16,
+16
+],
+"RtlFindClosestEncodableLength": [
+"stdcall",
+12,
+12
+],
+"RtlFindExportedRoutineByName": [
+"stdcall",
+8,
+8
+],
+"RtlFindLastBackwardRunClear": [
+"stdcall",
+12,
+12
+],
+"RtlFindLeastSignificantBit": [
+"stdcall",
+8,
+8
+],
+"RtlFindLongestRunClear": [
+"stdcall",
+8,
+8
+],
+"RtlFindMessage": [
+"stdcall",
+20,
+20
+],
+"RtlFindMostSignificantBit": [
+"stdcall",
+8,
+8
+],
+"RtlFindNextForwardRunClear": [
+"stdcall",
+12,
+12
+],
+"RtlFindSetBits": [
+"stdcall",
+12,
+12
+],
+"RtlFindSetBitsAndClear": [
+"stdcall",
+12,
+12
+],
+"RtlFindUnicodeSubstring": [
+null,
+null,
+12
+],
+"RtlFirstEntrySList": [
+null,
+null,
+4
+],
+"RtlFirstFreeAce": [
+"stdcall",
+8,
+8
+],
+"RtlFlsAlloc": [
+"stdcall",
+8,
+8
+],
+"RtlFlsAllocEx": [
+"stdcall",
+12,
+12
+],
+"RtlFlsFree": [
+"stdcall",
+4,
+4
+],
+"RtlFlsGetValue": [
+"stdcall",
+8,
+8
+],
+"RtlFlsGetValue2": [
+"stdcall",
+4,
+4
+],
+"RtlFlsSetValue": [
+"stdcall",
+8,
+8
+],
+"RtlFlushHeaps": [
+"stdcall",
+0,
+0
+],
+"RtlFlushSecureMemoryCache": [
+"stdcall",
+8,
+8
+],
+"RtlFormatCurrentUserKeyPath": [
+"stdcall",
+4,
+4
+],
+"RtlFormatMessage": [
+"stdcall",
+36,
+36
+],
+"RtlFormatMessageEx": [
+null,
+null,
+40
+],
+"RtlFreeActivationContextStack": [
+"stdcall",
+4,
+4
+],
+"RtlFreeAnsiString": [
+"stdcall",
+4,
+4
+],
+"RtlFreeHandle": [
+"stdcall",
+8,
+8
+],
+"RtlFreeHeap": [
+"stdcall",
+12,
+12
+],
+"RtlFreeMemoryBlockLookaside": [
+"stdcall",
+8,
+8
+],
+"RtlFreeOemString": [
+"stdcall",
+4,
+4
+],
+"RtlFreeSid": [
+"stdcall",
+4,
+4
+],
+"RtlFreeThreadActivationContextStack": [
+"stdcall",
+0,
+0
+],
+"RtlFreeUTF8String": [
+"stdcall",
+4,
+4
+],
+"RtlFreeUnicodeString": [
+"stdcall",
+4,
+4
+],
+"RtlFreeUserStack": [
+"stdcall",
+4,
+4
+],
+"RtlGUIDFromString": [
+"stdcall",
+8,
+8
+],
+"RtlGenerate8dot3Name": [
+"stdcall",
+16,
+16
+],
+"RtlGetAce": [
+"stdcall",
+12,
+12
+],
+"RtlGetAcesBufferSize": [
+"stdcall",
+8,
+8
+],
+"RtlGetActiveActivationContext": [
+null,
+null,
+4
+],
+"RtlGetActiveConsoleId": [
+null,
+null,
+0
+],
+"RtlGetAppContainerNamedObjectPath": [
+null,
+null,
+16
+],
+"RtlGetAppContainerParent": [
+"stdcall",
+8,
+8
+],
+"RtlGetAppContainerSidType": [
+"stdcall",
+8,
+8
+],
+"RtlGetCallersAddress": [
+"stdcall",
+8,
+8
+],
+"RtlGetCompressionWorkSpaceSize": [
+"stdcall",
+12,
+12
+],
+"RtlGetConsoleSessionForegroundProcessId": [
+"stdcall",
+0,
+0
+],
+"RtlGetControlSecurityDescriptor": [
+"stdcall",
+12,
+12
+],
+"RtlGetCriticalSectionRecursionCount": [
+"stdcall",
+4,
+4
+],
+"RtlGetCurrentDirectory_U": [
+null,
+null,
+8
+],
+"RtlGetCurrentPeb": [
+"stdcall",
+0,
+0
+],
+"RtlGetCurrentProcessorNumber": [
+"stdcall",
+0,
+0
+],
+"RtlGetCurrentProcessorNumberEx": [
+"stdcall",
+4,
+4
+],
+"RtlGetCurrentServiceSessionId": [
+"stdcall",
+0,
+0
+],
+"RtlGetCurrentThreadPrimaryGroup": [
+"stdcall",
+0,
+0
+],
+"RtlGetCurrentTransaction": [
+null,
+null,
+0
+],
+"RtlGetDaclSecurityDescriptor": [
+"stdcall",
+16,
+16
+],
+"RtlGetDeviceFamilyInfoEnum": [
+"stdcall",
+12,
+12
+],
+"RtlGetElementGenericTable": [
+"stdcall",
+8,
+8
+],
+"RtlGetElementGenericTableAvl": [
+"stdcall",
+8,
+8
+],
+"RtlGetEnabledExtendedFeatures": [
+"stdcall",
+8,
+8
+],
+"RtlGetExePath": [
+null,
+null,
+8
+],
+"RtlGetExtendedContextLength": [
+"stdcall",
+8,
+8
+],
+"RtlGetExtendedContextLength2": [
+"stdcall",
+16,
+16
+],
+"RtlGetExtendedFeaturesMask": [
+"stdcall",
+4,
+4
+],
+"RtlGetFeatureToggleConfiguration": [
+"stdcall",
+16,
+16
+],
+"RtlGetFeatureTogglesChangeToken": [
+"stdcall",
+0,
+0
+],
+"RtlGetFileMUIPath": [
+"stdcall",
+28,
+28
+],
+"RtlGetFrame": [
+"stdcall",
+0,
+0
+],
+"RtlGetFullPathName_U": [
+"stdcall",
+16,
+16
+],
+"RtlGetFullPathName_UEx": [
+"stdcall",
+20,
+20
+],
+"RtlGetFullPathName_UstrEx": [
+null,
+null,
+32
+],
+"RtlGetGroupSecurityDescriptor": [
+"stdcall",
+12,
+12
+],
+"RtlGetImageFileMachines": [
+"stdcall",
+8,
+8
+],
+"RtlGetIntegerAtom": [
+null,
+null,
+8
+],
+"RtlGetInterruptTimePrecise": [
+"stdcall",
+4,
+4
+],
+"RtlGetLastNtStatus": [
+"stdcall",
+0,
+0
+],
+"RtlGetLastWin32Error": [
+"stdcall",
+0,
+0
+],
+"RtlGetLengthWithoutLastFullDosOrNtPathElement": [
+"stdcall",
+12,
+12
+],
+"RtlGetLengthWithoutTrailingPathSeperators": [
+"stdcall",
+12,
+12
+],
+"RtlGetLocaleFileMappingAddress": [
+null,
+null,
+12
+],
+"RtlGetLongestNtPathLength": [
+"stdcall",
+0,
+0
+],
+"RtlGetMultiTimePrecise": [
+"stdcall",
+12,
+12
+],
+"RtlGetNativeSystemInformation": [
+null,
+null,
+16
+],
+"RtlGetNextEntryHashTable": [
+"stdcall",
+8,
+8
+],
+"RtlGetNtGlobalFlags": [
+"stdcall",
+0,
+0
+],
+"RtlGetNtProductType": [
+null,
+null,
+4
+],
+"RtlGetNtSystemRoot": [
+null,
+null,
+0
+],
+"RtlGetNtVersionNumbers": [
+"stdcall",
+12,
+12
+],
+"RtlGetOwnerSecurityDescriptor": [
+"stdcall",
+12,
+12
+],
+"RtlGetParentLocaleName": [
+null,
+null,
+16
+],
+"RtlGetPersistedStateLocation": [
+null,
+null,
+28
+],
+"RtlGetProcessHeaps": [
+"stdcall",
+8,
+8
+],
+"RtlGetProcessPreferredUILanguages": [
+"stdcall",
+16,
+16
+],
+"RtlGetProductInfo": [
+null,
+null,
+20
+],
+"RtlGetReturnAddressHijackTarget": [
+"stdcall",
+0,
+0
+],
+"RtlGetSaclSecurityDescriptor": [
+"stdcall",
+16,
+16
+],
+"RtlGetSearchPath": [
+null,
+null,
+4
+],
+"RtlGetSecurityDescriptorRMControl": [
+"stdcall",
+8,
+8
+],
+"RtlGetSessionProperties": [
+"stdcall",
+8,
+8
+],
+"RtlGetSetBootStatusData": [
+"stdcall",
+24,
+24
+],
+"RtlGetSuiteMask": [
+null,
+null,
+0
+],
+"RtlGetSystemBootStatus": [
+"stdcall",
+16,
+16
+],
+"RtlGetSystemBootStatusEx": [
+"stdcall",
+12,
+12
+],
+"RtlGetSystemGlobalData": [
+"stdcall",
+12,
+12
+],
+"RtlGetSystemPreferredUILanguages": [
+"stdcall",
+20,
+20
+],
+"RtlGetSystemTimeAndBias": [
+"stdcall",
+12,
+12
+],
+"RtlGetSystemTimePrecise": [
+null,
+null,
+0
+],
+"RtlGetThreadErrorMode": [
+"stdcall",
+0,
+0
+],
+"RtlGetThreadLangIdByIndex": [
+"stdcall",
+16,
+16
+],
+"RtlGetThreadPreferredUILanguages": [
+null,
+null,
+16
+],
+"RtlGetThreadWorkOnBehalfTicket": [
+null,
+null,
+8
+],
+"RtlGetTokenNamedObjectPath": [
+"stdcall",
+12,
+12
+],
+"RtlGetUILanguageInfo": [
+"stdcall",
+20,
+20
+],
+"RtlGetUnloadEventTrace": [
+"stdcall",
+0,
+0
+],
+"RtlGetUnloadEventTraceEx": [
+"stdcall",
+12,
+12
+],
+"RtlGetUserInfoHeap": [
+"stdcall",
+20,
+20
+],
+"RtlGetUserPreferredUILanguages": [
+null,
+null,
+20
+],
+"RtlGetVersion": [
+"stdcall",
+4,
+4
+],
+"RtlGuardCheckLongJumpTarget": [
+"stdcall",
+12,
+12
+],
+"RtlHashUnicodeString": [
+"stdcall",
+16,
+16
+],
+"RtlHeapTrkInitialize": [
+"stdcall",
+4,
+4
+],
+"RtlIdentifierAuthoritySid": [
+"stdcall",
+4,
+4
+],
+"RtlIdnToAscii": [
+"stdcall",
+20,
+20
+],
+"RtlIdnToNameprepUnicode": [
+"stdcall",
+20,
+20
+],
+"RtlIdnToUnicode": [
+"stdcall",
+20,
+20
+],
+"RtlImageDirectoryEntryToData": [
+"stdcall",
+16,
+16
+],
+"RtlImageNtHeader": [
+"stdcall",
+4,
+4
+],
+"RtlImageNtHeaderEx": [
+null,
+null,
+20
+],
+"RtlImageRvaToSection": [
+"stdcall",
+12,
+12
+],
+"RtlImageRvaToVa": [
+"stdcall",
+16,
+16
+],
+"RtlImpersonateSelf": [
+"stdcall",
+4,
+4
+],
+"RtlImpersonateSelfEx": [
+null,
+null,
+12
+],
+"RtlIncrementCorrelationVector": [
+"stdcall",
+4,
+4
+],
+"RtlInitAnsiString": [
+"stdcall",
+8,
+8
+],
+"RtlInitAnsiStringEx": [
+"stdcall",
+8,
+8
+],
+"RtlInitBarrier": [
+"stdcall",
+12,
+12
+],
+"RtlInitCodePageTable": [
+"stdcall",
+8,
+8
+],
+"RtlInitEnumerationHashTable": [
+"stdcall",
+8,
+8
+],
+"RtlInitMemoryStream": [
+"stdcall",
+4,
+4
+],
+"RtlInitNlsTables": [
+"stdcall",
+16,
+16
+],
+"RtlInitOutOfProcessMemoryStream": [
+"stdcall",
+4,
+4
+],
+"RtlInitString": [
+"stdcall",
+8,
+8
+],
+"RtlInitStringEx": [
+"stdcall",
+8,
+8
+],
+"RtlInitStrongEnumerationHashTable": [
+"stdcall",
+8,
+8
+],
+"RtlInitUTF8String": [
+"stdcall",
+8,
+8
+],
+"RtlInitUTF8StringEx": [
+"stdcall",
+8,
+8
+],
+"RtlInitUnicodeString": [
+"stdcall",
+8,
+8
+],
+"RtlInitUnicodeStringEx": [
+"stdcall",
+8,
+8
+],
+"RtlInitWeakEnumerationHashTable": [
+"stdcall",
+8,
+8
+],
+"RtlInitializeAtomPackage": [
+"stdcall",
+4,
+4
+],
+"RtlInitializeBitMap": [
+"stdcall",
+12,
+12
+],
+"RtlInitializeConditionVariable": [
+"stdcall",
+4,
+4
+],
+"RtlInitializeContext": [
+"stdcall",
+20,
+20
+],
+"RtlInitializeCorrelationVector": [
+"stdcall",
+12,
+12
+],
+"RtlInitializeCriticalSection": [
+"stdcall",
+4,
+4
+],
+"RtlInitializeCriticalSectionAndSpinCount": [
+"stdcall",
+8,
+8
+],
+"RtlInitializeCriticalSectionEx": [
+null,
+null,
+12
+],
+"RtlInitializeExceptionChain": [
+"stdcall",
+4,
+4
+],
+"RtlInitializeExtendedContext": [
+"stdcall",
+12,
+12
+],
+"RtlInitializeExtendedContext2": [
+"stdcall",
+20,
+20
+],
+"RtlInitializeGenericTable": [
+"stdcall",
+20,
+20
+],
+"RtlInitializeGenericTableAvl": [
+"stdcall",
+20,
+20
+],
+"RtlInitializeHandleTable": [
+"stdcall",
+12,
+12
+],
+"RtlInitializeNtUserPfn": [
+"stdcall",
+24,
+24
+],
+"RtlInitializeRXact": [
+"stdcall",
+12,
+12
+],
+"RtlInitializeResource": [
+"stdcall",
+4,
+4
+],
+"RtlInitializeSListHead": [
+"stdcall",
+4,
+4
+],
+"RtlInitializeSRWLock": [
+"stdcall",
+4,
+4
+],
+"RtlInitializeSid": [
+"stdcall",
+12,
+12
+],
+"RtlInitializeSidEx": [
+"cdecl",
+null,
+0
+],
+"RtlInsertElementGenericTable": [
+"stdcall",
+16,
+16
+],
+"RtlInsertElementGenericTableAvl": [
+"stdcall",
+16,
+16
+],
+"RtlInsertElementGenericTableFull": [
+null,
+null,
+24
+],
+"RtlInsertElementGenericTableFullAvl": [
+null,
+null,
+24
+],
+"RtlInsertEntryHashTable": [
+"stdcall",
+16,
+16
+],
+"RtlInt64ToUnicodeString": [
+"stdcall",
+16,
+16
+],
+"RtlIntegerToChar": [
+null,
+null,
+16
+],
+"RtlIntegerToUnicodeString": [
+"stdcall",
+12,
+12
+],
+"RtlInterlockedClearBitRun": [
+"stdcall",
+12,
+12
+],
+"RtlInterlockedCompareExchange64": [
+null,
+null,
+20
+],
+"RtlInterlockedFlushSList": [
+"stdcall",
+4,
+4
+],
+"RtlInterlockedPopEntrySList": [
+"stdcall",
+4,
+4
+],
+"RtlInterlockedPushEntrySList": [
+"stdcall",
+8,
+8
+],
+"RtlInterlockedPushListSList": [
+null,
+null,
+8
+],
+"RtlInterlockedPushListSListEx": [
+"stdcall",
+16,
+16
+],
+"RtlInterlockedSetBitRun": [
+"stdcall",
+12,
+12
+],
+"RtlIoDecodeMemIoResource": [
+"stdcall",
+16,
+16
+],
+"RtlIoEncodeMemIoResource": [
+"stdcall",
+40,
+40
+],
+"RtlIpv4AddressToStringA": [
+"stdcall",
+8,
+8
+],
+"RtlIpv4AddressToStringExA": [
+"stdcall",
+16,
+16
+],
+"RtlIpv4AddressToStringExW": [
+"stdcall",
+16,
+16
+],
+"RtlIpv4AddressToStringW": [
+"stdcall",
+8,
+8
+],
+"RtlIpv4StringToAddressA": [
+null,
+null,
+16
+],
+"RtlIpv4StringToAddressExA": [
+null,
+null,
+16
+],
+"RtlIpv4StringToAddressExW": [
+null,
+null,
+16
+],
+"RtlIpv4StringToAddressW": [
+null,
+null,
+16
+],
+"RtlIpv6AddressToStringA": [
+null,
+null,
+8
+],
+"RtlIpv6AddressToStringExA": [
+"stdcall",
+20,
+20
+],
+"RtlIpv6AddressToStringExW": [
+"stdcall",
+20,
+20
+],
+"RtlIpv6AddressToStringW": [
+"stdcall",
+8,
+8
+],
+"RtlIpv6StringToAddressA": [
+"stdcall",
+12,
+12
+],
+"RtlIpv6StringToAddressExA": [
+null,
+null,
+16
+],
+"RtlIpv6StringToAddressExW": [
+null,
+null,
+16
+],
+"RtlIpv6StringToAddressW": [
+"stdcall",
+12,
+12
+],
+"RtlIsActivationContextActive": [
+"stdcall",
+4,
+4
+],
+"RtlIsApiSetImplemented": [
+"stdcall",
+4,
+4
+],
+"RtlIsCapabilitySid": [
+"stdcall",
+4,
+4
+],
+"RtlIsCloudFilesPlaceholder": [
+null,
+null,
+8
+],
+"RtlIsCriticalSectionLocked": [
+"stdcall",
+4,
+4
+],
+"RtlIsCriticalSectionLockedByThread": [
+"stdcall",
+4,
+4
+],
+"RtlIsCurrentProcess": [
+"stdcall",
+4,
+4
+],
+"RtlIsCurrentThread": [
+"stdcall",
+4,
+4
+],
+"RtlIsCurrentThreadAttachExempt": [
+"stdcall",
+0,
+0
+],
+"RtlIsDosDeviceName_U": [
+"stdcall",
+4,
+4
+],
+"RtlIsElevatedRid": [
+"stdcall",
+4,
+4
+],
+"RtlIsEnclaveFeaturePresent": [
+"stdcall",
+4,
+4
+],
+"RtlIsFeatureEnabledForEnterprise": [
+"stdcall",
+4,
+4
+],
+"RtlIsGenericTableEmpty": [
+"stdcall",
+4,
+4
+],
+"RtlIsGenericTableEmptyAvl": [
+"stdcall",
+4,
+4
+],
+"RtlIsMultiSessionSku": [
+null,
+null,
+0
+],
+"RtlIsMultiUsersInSessionSku": [
+"stdcall",
+0,
+0
+],
+"RtlIsNameInExpression": [
+"stdcall",
+16,
+16
+],
+"RtlIsNameInUnUpcasedExpression": [
+"stdcall",
+16,
+16
+],
+"RtlIsNameLegalDOS8Dot3": [
+"stdcall",
+12,
+12
+],
+"RtlIsNonEmptyDirectoryReparsePointAllowed": [
+"stdcall",
+4,
+4
+],
+"RtlIsNormalizedString": [
+"stdcall",
+16,
+16
+],
+"RtlIsPackageSid": [
+null,
+null,
+4
+],
+"RtlIsParentOfChildAppContainer": [
+"stdcall",
+8,
+8
+],
+"RtlIsPartialPlaceholder": [
+"stdcall",
+8,
+8
+],
+"RtlIsPartialPlaceholderFileHandle": [
+"stdcall",
+8,
+8
+],
+"RtlIsPartialPlaceholderFileInfo": [
+"stdcall",
+12,
+12
+],
+"RtlIsProcessorFeaturePresent": [
+"stdcall",
+4,
+4
+],
+"RtlIsStateSeparationEnabled": [
+"stdcall",
+0,
+0
+],
+"RtlIsTextUnicode": [
+"stdcall",
+12,
+12
+],
+"RtlIsThreadWithinLoaderCallout": [
+"stdcall",
+0,
+0
+],
+"RtlIsUntrustedObject": [
+"stdcall",
+12,
+12
+],
+"RtlIsValidHandle": [
+"stdcall",
+8,
+8
+],
+"RtlIsValidIndexHandle": [
+"stdcall",
+12,
+12
+],
+"RtlIsValidLocaleName": [
+"stdcall",
+8,
+8
+],
+"RtlIsValidProcessTrustLabelSid": [
+"stdcall",
+4,
+4
+],
+"RtlIsZeroMemory": [
+"stdcall",
+8,
+8
+],
+"RtlKnownExceptionFilter": [
+"stdcall",
+4,
+4
+],
+"RtlLCIDToCultureName": [
+"stdcall",
+8,
+8
+],
+"RtlLargeIntegerAdd": [
+"stdcall",
+16,
+16
+],
+"RtlLargeIntegerArithmeticShift": [
+"stdcall",
+12,
+12
+],
+"RtlLargeIntegerDivide": [
+"stdcall",
+20,
+20
+],
+"RtlLargeIntegerNegate": [
+"stdcall",
+8,
+8
+],
+"RtlLargeIntegerShiftLeft": [
+"stdcall",
+12,
+12
+],
+"RtlLargeIntegerShiftRight": [
+"stdcall",
+12,
+12
+],
+"RtlLargeIntegerSubtract": [
+"stdcall",
+16,
+16
+],
+"RtlLargeIntegerToChar": [
+"stdcall",
+16,
+16
+],
+"RtlLcidToLocaleName": [
+null,
+null,
+16
+],
+"RtlLeaveCriticalSection": [
+"stdcall",
+4,
+4
+],
+"RtlLengthRequiredSid": [
+"stdcall",
+4,
+4
+],
+"RtlLengthSecurityDescriptor": [
+null,
+null,
+4
+],
+"RtlLengthSid": [
+"stdcall",
+4,
+4
+],
+"RtlLengthSidAsUnicodeString": [
+"stdcall",
+8,
+8
+],
+"RtlLoadString": [
+null,
+null,
+32
+],
+"RtlLocalTimeToSystemTime": [
+"stdcall",
+8,
+8
+],
+"RtlLocaleNameToLcid": [
+null,
+null,
+12
+],
+"RtlLocateExtendedFeature": [
+"stdcall",
+12,
+12
+],
+"RtlLocateExtendedFeature2": [
+"stdcall",
+16,
+16
+],
+"RtlLocateLegacyContext": [
+"stdcall",
+8,
+8
+],
+"RtlLockBootStatusData": [
+"stdcall",
+4,
+4
+],
+"RtlLockCurrentThread": [
+"stdcall",
+0,
+0
+],
+"RtlLockHeap": [
+"stdcall",
+4,
+4
+],
+"RtlLockMemoryBlockLookaside": [
+"stdcall",
+4,
+4
+],
+"RtlLockMemoryStreamRegion": [
+"stdcall",
+24,
+24
+],
+"RtlLockMemoryZone": [
+null,
+null,
+4
+],
+"RtlLockModuleSection": [
+null,
+null,
+4
+],
+"RtlLogStackBackTrace": [
+"stdcall",
+0,
+0
+],
+"RtlLogUnexpectedCodepath": [
+"stdcall",
+4,
+4
+],
+"RtlLookupAtomInAtomTable": [
+null,
+null,
+12
+],
+"RtlLookupElementGenericTable": [
+"stdcall",
+8,
+8
+],
+"RtlLookupElementGenericTableAvl": [
+"stdcall",
+8,
+8
+],
+"RtlLookupElementGenericTableFull": [
+"stdcall",
+16,
+16
+],
+"RtlLookupElementGenericTableFullAvl": [
+"stdcall",
+16,
+16
+],
+"RtlLookupEntryHashTable": [
+"stdcall",
+12,
+12
+],
+"RtlLookupFirstMatchingElementGenericTableAvl": [
+"stdcall",
+12,
+12
+],
+"RtlMakeSelfRelativeSD": [
+null,
+null,
+12
+],
+"RtlMapGenericMask": [
+"stdcall",
+8,
+8
+],
+"RtlMapSecurityErrorToNtStatus": [
+"stdcall",
+4,
+4
+],
+"RtlMoveMemory": [
+"stdcall",
+12,
+12
+],
+"RtlMultiAppendUnicodeStringBuffer": [
+null,
+null,
+12
+],
+"RtlMultiByteToUnicodeN": [
+"stdcall",
+20,
+20
+],
+"RtlMultiByteToUnicodeSize": [
+"stdcall",
+12,
+12
+],
+"RtlMultipleAllocateHeap": [
+"stdcall",
+20,
+20
+],
+"RtlMultipleFreeHeap": [
+"stdcall",
+16,
+16
+],
+"RtlNewInstanceSecurityObject": [
+"stdcall",
+40,
+40
+],
+"RtlNewSecurityGrantedAccess": [
+"stdcall",
+24,
+24
+],
+"RtlNewSecurityObject": [
+"stdcall",
+24,
+24
+],
+"RtlNewSecurityObjectEx": [
+"stdcall",
+32,
+32
+],
+"RtlNewSecurityObjectWithMultipleInheritance": [
+"stdcall",
+36,
+36
+],
+"RtlNormalizeProcessParams": [
+"stdcall",
+4,
+4
+],
+"RtlNormalizeSecurityDescriptor": [
+"stdcall",
+20,
+20
+],
+"RtlNormalizeString": [
+"stdcall",
+20,
+20
+],
+"RtlNotifyFeatureToggleUsage": [
+"stdcall",
+16,
+16
+],
+"RtlNotifyFeatureUsage": [
+"stdcall",
+4,
+4
+],
+"RtlNtPathNameToDosPathName": [
+"stdcall",
+16,
+16
+],
+"RtlNtStatusToDosError": [
+null,
+null,
+4
+],
+"RtlNtStatusToDosErrorNoTeb": [
+null,
+null,
+4
+],
+"RtlNumberGenericTableElements": [
+"stdcall",
+4,
+4
+],
+"RtlNumberGenericTableElementsAvl": [
+"stdcall",
+4,
+4
+],
+"RtlNumberOfClearBits": [
+"stdcall",
+4,
+4
+],
+"RtlNumberOfClearBitsInRange": [
+"stdcall",
+12,
+12
+],
+"RtlNumberOfSetBits": [
+"stdcall",
+4,
+4
+],
+"RtlNumberOfSetBitsInRange": [
+"stdcall",
+12,
+12
+],
+"RtlNumberOfSetBitsUlongPtr": [
+"stdcall",
+4,
+4
+],
+"RtlOemStringToUnicodeSize": [
+null,
+null,
+4
+],
+"RtlOemStringToUnicodeString": [
+"stdcall",
+12,
+12
+],
+"RtlOemToUnicodeN": [
+"stdcall",
+20,
+20
+],
+"RtlOpenCurrentUser": [
+null,
+null,
+8
+],
+"RtlOsDeploymentState": [
+"stdcall",
+4,
+4
+],
+"RtlOverwriteFeatureConfigurationBuffer": [
+"stdcall",
+16,
+16
+],
+"RtlOwnerAcesPresent": [
+"stdcall",
+4,
+4
+],
+"RtlPcToFileHeader": [
+"stdcall",
+8,
+8
+],
+"RtlPinAtomInAtomTable": [
+"stdcall",
+8,
+8
+],
+"RtlPopFrame": [
+"stdcall",
+4,
+4
+],
+"RtlPrefixString": [
+"stdcall",
+12,
+12
+],
+"RtlPrefixUnicodeString": [
+"stdcall",
+12,
+12
+],
+"RtlProcessFlsData": [
+"stdcall",
+8,
+8
+],
+"RtlProtectHeap": [
+"stdcall",
+8,
+8
+],
+"RtlPublishWnfStateData": [
+null,
+null,
+24
+],
+"RtlPushFrame": [
+"stdcall",
+4,
+4
+],
+"RtlQueryActivationContextApplicationSettings": [
+null,
+null,
+28
+],
+"RtlQueryAllFeatureConfigurations": [
+"stdcall",
+16,
+16
+],
+"RtlQueryAllInternalFeatureConfigurations": [
+"stdcall",
+16,
+16
+],
+"RtlQueryAllInternalRuntimeFeatureConfigurations": [
+"stdcall",
+20,
+20
+],
+"RtlQueryAtomInAtomTable": [
+null,
+null,
+24
+],
+"RtlQueryCriticalSectionOwner": [
+"stdcall",
+8,
+8
+],
+"RtlQueryDepthSList": [
+"stdcall",
+4,
+4
+],
+"RtlQueryDynamicTimeZoneInformation": [
+"stdcall",
+4,
+4
+],
+"RtlQueryElevationFlags": [
+"stdcall",
+4,
+4
+],
+"RtlQueryEnvironmentVariable": [
+"stdcall",
+24,
+24
+],
+"RtlQueryEnvironmentVariable_U": [
+"stdcall",
+12,
+12
+],
+"RtlQueryFeatureConfiguration": [
+"stdcall",
+16,
+16
+],
+"RtlQueryFeatureConfigurationChangeStamp": [
+"stdcall",
+0,
+0
+],
+"RtlQueryFeatureUsageNotificationSubscriptions": [
+"stdcall",
+8,
+8
+],
+"RtlQueryHeapInformation": [
+"stdcall",
+20,
+20
+],
+"RtlQueryImageMitigationPolicy": [
+"stdcall",
+20,
+20
+],
+"RtlQueryInformationAcl": [
+null,
+null,
+16
+],
+"RtlQueryInformationActivationContext": [
+"stdcall",
+28,
+28
+],
+"RtlQueryInformationActiveActivationContext": [
+"stdcall",
+16,
+16
+],
+"RtlQueryInterfaceMemoryStream": [
+"stdcall",
+12,
+12
+],
+"RtlQueryInternalFeatureConfiguration": [
+"stdcall",
+16,
+16
+],
+"RtlQueryModuleInformation": [
+"stdcall",
+12,
+12
+],
+"RtlQueryPackageClaims": [
+"stdcall",
+32,
+32
+],
+"RtlQueryPackageIdentity": [
+null,
+null,
+24
+],
+"RtlQueryPackageIdentityEx": [
+null,
+null,
+28
+],
+"RtlQueryPerformanceCounter": [
+"stdcall",
+4,
+4
+],
+"RtlQueryPerformanceFrequency": [
+"stdcall",
+4,
+4
+],
+"RtlQueryPointerMapping": [
+"stdcall",
+8,
+8
+],
+"RtlQueryPriorityForWobTicket": [
+"stdcall",
+8,
+8
+],
+"RtlQueryProcessBackTraceInformation": [
+"stdcall",
+4,
+4
+],
+"RtlQueryProcessDebugInformation": [
+"stdcall",
+12,
+12
+],
+"RtlQueryProcessHeapInformation": [
+"stdcall",
+4,
+4
+],
+"RtlQueryProcessLockInformation": [
+"stdcall",
+4,
+4
+],
+"RtlQueryProcessPlaceholderCompatibilityMode": [
+"stdcall",
+0,
+0
+],
+"RtlQueryPropertyStore": [
+"stdcall",
+8,
+8
+],
+"RtlQueryProtectedPolicy": [
+"stdcall",
+8,
+8
+],
+"RtlQueryQosForWobTicket": [
+"stdcall",
+12,
+12
+],
+"RtlQueryRegistryValueWithFallback": [
+"stdcall",
+28,
+28
+],
+"RtlQueryRegistryValues": [
+"stdcall",
+20,
+20
+],
+"RtlQueryRegistryValuesEx": [
+"stdcall",
+20,
+20
+],
+"RtlQueryResourcePolicy": [
+"stdcall",
+16,
+16
+],
+"RtlQuerySecurityObject": [
+"stdcall",
+20,
+20
+],
+"RtlQueryTagHeap": [
+"stdcall",
+20,
+20
+],
+"RtlQueryThreadPlaceholderCompatibilityMode": [
+"stdcall",
+0,
+0
+],
+"RtlQueryThreadProfiling": [
+"stdcall",
+8,
+8
+],
+"RtlQueryTimeZoneInformation": [
+"stdcall",
+4,
+4
+],
+"RtlQueryTokenHostIdAsUlong64": [
+"stdcall",
+8,
+8
+],
+"RtlQueryUnbiasedInterruptTime": [
+null,
+null,
+4
+],
+"RtlQueryValidationRunlevel": [
+"stdcall",
+4,
+4
+],
+"RtlQueryWnfMetaNotification": [
+"stdcall",
+20,
+20
+],
+"RtlQueryWnfStateData": [
+"stdcall",
+24,
+24
+],
+"RtlQueryWnfStateDataWithExplicitScope": [
+"stdcall",
+28,
+28
+],
+"RtlQueueApcWow64Thread": [
+"stdcall",
+20,
+20
+],
+"RtlQueueWorkItem": [
+"stdcall",
+12,
+12
+],
+"RtlRaiseCustomSystemEventTrigger": [
+"stdcall",
+4,
+4
+],
+"RtlRaiseException": [
+"stdcall",
+4,
+null
+],
+"RtlRaiseStatus": [
+"stdcall",
+4,
+null
+],
+"RtlRandom": [
+null,
+null,
+4
+],
+"RtlRandomEx": [
+"stdcall",
+4,
+4
+],
+"RtlRbInsertNodeEx": [
+null,
+null,
+16
+],
+"RtlRbRemoveNode": [
+null,
+null,
+8
+],
+"RtlRcuAllocate": [
+"stdcall",
+4,
+4
+],
+"RtlRcuFree": [
+"stdcall",
+4,
+4
+],
+"RtlRcuReadLock": [
+"fastcall",
+8,
+0
+],
+"RtlRcuReadUnlock": [
+"fastcall",
+8,
+0
+],
+"RtlRcuSynchronize": [
+"stdcall",
+4,
+4
+],
+"RtlReAllocateHeap": [
+"stdcall",
+16,
+16
+],
+"RtlReadMemoryStream": [
+"stdcall",
+16,
+16
+],
+"RtlReadOutOfProcessMemoryStream": [
+"stdcall",
+16,
+16
+],
+"RtlReadThreadProfilingData": [
+"stdcall",
+12,
+12
+],
+"RtlRealPredecessor": [
+"stdcall",
+4,
+4
+],
+"RtlRealSuccessor": [
+"stdcall",
+4,
+4
+],
+"RtlRegisterFeatureConfigurationChangeNotification": [
+null,
+null,
+16
+],
+"RtlRegisterForWnfMetaNotification": [
+"stdcall",
+24,
+24
+],
+"RtlRegisterSecureMemoryCacheCallback": [
+"stdcall",
+4,
+4
+],
+"RtlRegisterThreadWithCsrss": [
+null,
+null,
+0
+],
+"RtlRegisterWait": [
+null,
+null,
+24
+],
+"RtlReleaseActivationContext": [
+null,
+null,
+4
+],
+"RtlReleaseMemoryStream": [
+"stdcall",
+4,
+4
+],
+"RtlReleasePath": [
+"stdcall",
+4,
+4
+],
+"RtlReleasePebLock": [
+"stdcall",
+0,
+0
+],
+"RtlReleasePrivilege": [
+"stdcall",
+4,
+4
+],
+"RtlReleaseRelativeName": [
+null,
+null,
+4
+],
+"RtlReleaseResource": [
+null,
+null,
+4
+],
+"RtlReleaseSRWLockExclusive": [
+"stdcall",
+4,
+4
+],
+"RtlReleaseSRWLockShared": [
+"stdcall",
+4,
+4
+],
+"RtlRemoteCall": [
+"stdcall",
+28,
+28
+],
+"RtlRemoveEntryHashTable": [
+"stdcall",
+12,
+12
+],
+"RtlRemovePointerMapping": [
+"stdcall",
+8,
+8
+],
+"RtlRemovePrivileges": [
+"stdcall",
+12,
+12
+],
+"RtlRemovePropertyStore": [
+"stdcall",
+8,
+8
+],
+"RtlRemoveVectoredContinueHandler": [
+"stdcall",
+4,
+4
+],
+"RtlRemoveVectoredExceptionHandler": [
+"stdcall",
+4,
+4
+],
+"RtlReplaceSidInSd": [
+"stdcall",
+16,
+16
+],
+"RtlReplaceSystemDirectoryInPath": [
+"stdcall",
+16,
+16
+],
+"RtlReportException": [
+"stdcall",
+12,
+12
+],
+"RtlReportExceptionEx": [
+"stdcall",
+20,
+20
+],
+"RtlReportSilentProcessExit": [
+null,
+null,
+8
+],
+"RtlReportSqmEscalation": [
+"stdcall",
+24,
+24
+],
+"RtlResetMemoryBlockLookaside": [
+"stdcall",
+4,
+4
+],
+"RtlResetMemoryZone": [
+"stdcall",
+4,
+4
+],
+"RtlResetNtUserPfn": [
+"stdcall",
+0,
+0
+],
+"RtlResetRtlTranslations": [
+"stdcall",
+4,
+4
+],
+"RtlRestoreBootStatusDefaults": [
+"stdcall",
+4,
+4
+],
+"RtlRestoreContext": [
+"cdecl",
+null,
+0
+],
+"RtlRestoreLastWin32Error": [
+null,
+null,
+4
+],
+"RtlRestoreSystemBootStatusDefaults": [
+"stdcall",
+0,
+0
+],
+"RtlRestoreThreadPreferredUILanguages": [
+"stdcall",
+4,
+4
+],
+"RtlRetrieveNtUserPfn": [
+"stdcall",
+12,
+12
+],
+"RtlRevertMemoryStream": [
+"stdcall",
+4,
+4
+],
+"RtlRunDecodeUnicodeString": [
+"stdcall",
+8,
+8
+],
+"RtlRunEncodeUnicodeString": [
+"stdcall",
+8,
+8
+],
+"RtlRunOnceBeginInitialize": [
+null,
+null,
+12
+],
+"RtlRunOnceComplete": [
+null,
+null,
+12
+],
+"RtlRunOnceExecuteOnce": [
+null,
+null,
+16
+],
+"RtlRunOnceInitialize": [
+"stdcall",
+4,
+4
+],
+"RtlSecondsSince1970ToTime": [
+"stdcall",
+8,
+8
+],
+"RtlSecondsSince1980ToTime": [
+"stdcall",
+8,
+8
+],
+"RtlSeekMemoryStream": [
+"stdcall",
+20,
+20
+],
+"RtlSelfRelativeToAbsoluteSD": [
+"stdcall",
+44,
+44
+],
+"RtlSelfRelativeToAbsoluteSD2": [
+"stdcall",
+8,
+8
+],
+"RtlSendMsgToSm": [
+"stdcall",
+8,
+8
+],
+"RtlSetAllBits": [
+"stdcall",
+4,
+4
+],
+"RtlSetAttributesSecurityDescriptor": [
+"stdcall",
+12,
+12
+],
+"RtlSetBit": [
+"stdcall",
+8,
+8
+],
+"RtlSetBits": [
+null,
+null,
+12
+],
+"RtlSetControlSecurityDescriptor": [
+"stdcall",
+12,
+12
+],
+"RtlSetCriticalSectionSpinCount": [
+"stdcall",
+8,
+8
+],
+"RtlSetCurrentDirectory_U": [
+null,
+null,
+4
+],
+"RtlSetCurrentEnvironment": [
+"stdcall",
+8,
+8
+],
+"RtlSetCurrentTransaction": [
+null,
+null,
+4
+],
+"RtlSetDaclSecurityDescriptor": [
+null,
+null,
+16
+],
+"RtlSetDynamicTimeZoneInformation": [
+"stdcall",
+4,
+4
+],
+"RtlSetEnvironmentStrings": [
+"stdcall",
+8,
+8
+],
+"RtlSetEnvironmentVar": [
+"stdcall",
+20,
+20
+],
+"RtlSetEnvironmentVariable": [
+"stdcall",
+12,
+12
+],
+"RtlSetExtendedFeaturesMask": [
+"stdcall",
+12,
+12
+],
+"RtlSetFeatureConfigurations": [
+"stdcall",
+16,
+16
+],
+"RtlSetGroupSecurityDescriptor": [
+"stdcall",
+12,
+12
+],
+"RtlSetHeapInformation": [
+"stdcall",
+16,
+16
+],
+"RtlSetImageMitigationPolicy": [
+"stdcall",
+20,
+20
+],
+"RtlSetInformationAcl": [
+"stdcall",
+16,
+16
+],
+"RtlSetIoCompletionCallback": [
+"stdcall",
+12,
+12
+],
+"RtlSetLastWin32Error": [
+"stdcall",
+4,
+4
+],
+"RtlSetLastWin32ErrorAndNtStatusFromNtStatus": [
+"stdcall",
+4,
+4
+],
+"RtlSetMemoryStreamSize": [
+"stdcall",
+12,
+12
+],
+"RtlSetOwnerSecurityDescriptor": [
+"stdcall",
+12,
+12
+],
+"RtlSetPortableOperatingSystem": [
+"stdcall",
+4,
+4
+],
+"RtlSetProcessDebugInformation": [
+"stdcall",
+12,
+12
+],
+"RtlSetProcessIsCritical": [
+"cdecl",
+null,
+0
+],
+"RtlSetProcessPlaceholderCompatibilityMode": [
+"stdcall",
+4,
+4
+],
+"RtlSetProcessPreferredUILanguages": [
+"stdcall",
+12,
+12
+],
+"RtlSetProtectedPolicy": [
+null,
+null,
+12
+],
+"RtlSetProxiedProcessId": [
+"stdcall",
+4,
+4
+],
+"RtlSetSaclSecurityDescriptor": [
+null,
+null,
+16
+],
+"RtlSetSearchPathMode": [
+"stdcall",
+4,
+4
+],
+"RtlSetSecurityDescriptorRMControl": [
+"stdcall",
+8,
+8
+],
+"RtlSetSecurityObject": [
+"stdcall",
+20,
+20
+],
+"RtlSetSecurityObjectEx": [
+"stdcall",
+24,
+24
+],
+"RtlSetSystemBootStatus": [
+"stdcall",
+16,
+16
+],
+"RtlSetSystemBootStatusEx": [
+"stdcall",
+12,
+12
+],
+"RtlSetThreadErrorMode": [
+"stdcall",
+8,
+8
+],
+"RtlSetThreadIsCritical": [
+"cdecl",
+null,
+0
+],
+"RtlSetThreadPlaceholderCompatibilityMode": [
+"stdcall",
+4,
+4
+],
+"RtlSetThreadPoolStartFunc": [
+"stdcall",
+8,
+8
+],
+"RtlSetThreadPreferredUILanguages": [
+null,
+null,
+12
+],
+"RtlSetThreadPreferredUILanguages2": [
+null,
+null,
+16
+],
+"RtlSetThreadSubProcessTag": [
+null,
+null,
+4
+],
+"RtlSetThreadWorkOnBehalfTicket": [
+null,
+null,
+4
+],
+"RtlSetTimeZoneInformation": [
+"stdcall",
+4,
+4
+],
+"RtlSetTimer": [
+"stdcall",
+28,
+28
+],
+"RtlSetUnhandledExceptionFilter": [
+"stdcall",
+4,
+4
+],
+"RtlSetUserCallbackExceptionFilter": [
+"stdcall",
+4,
+4
+],
+"RtlSetUserFlagsHeap": [
+"stdcall",
+20,
+20
+],
+"RtlSetUserValueHeap": [
+"stdcall",
+16,
+16
+],
+"RtlSidDominates": [
+"stdcall",
+12,
+12
+],
+"RtlSidDominatesForTrust": [
+null,
+null,
+12
+],
+"RtlSidEqualLevel": [
+"stdcall",
+12,
+12
+],
+"RtlSidHashInitialize": [
+"stdcall",
+12,
+12
+],
+"RtlSidHashLookup": [
+"stdcall",
+8,
+8
+],
+"RtlSidIsHigherLevel": [
+"stdcall",
+12,
+12
+],
+"RtlSizeHeap": [
+"stdcall",
+12,
+12
+],
+"RtlSleepConditionVariableCS": [
+"stdcall",
+12,
+12
+],
+"RtlSleepConditionVariableSRW": [
+"stdcall",
+16,
+16
+],
+"RtlSplay": [
+null,
+null,
+4
+],
+"RtlStartRXact": [
+"stdcall",
+4,
+4
+],
+"RtlStatMemoryStream": [
+"stdcall",
+12,
+12
+],
+"RtlStringFromGUID": [
+"stdcall",
+8,
+8
+],
+"RtlStringFromGUIDEx": [
+null,
+null,
+12
+],
+"RtlStronglyEnumerateEntryHashTable": [
+"stdcall",
+8,
+8
+],
+"RtlSubAuthorityCountSid": [
+"stdcall",
+4,
+4
+],
+"RtlSubAuthoritySid": [
+"stdcall",
+8,
+8
+],
+"RtlSubscribeForFeatureUsageNotification": [
+"stdcall",
+8,
+8
+],
+"RtlSubscribeWnfStateChangeNotification": [
+"stdcall",
+36,
+36
+],
+"RtlSubtreePredecessor": [
+"stdcall",
+4,
+4
+],
+"RtlSubtreeSuccessor": [
+"stdcall",
+4,
+4
+],
+"RtlSwitchedVVI": [
+null,
+null,
+16
+],
+"RtlSystemTimeToLocalTime": [
+"stdcall",
+8,
+8
+],
+"RtlTestAndPublishWnfStateData": [
+"stdcall",
+28,
+28
+],
+"RtlTestBit": [
+"stdcall",
+8,
+8
+],
+"RtlTestProtectedAccess": [
+"stdcall",
+8,
+8
+],
+"RtlTimeFieldsToTime": [
+"stdcall",
+8,
+8
+],
+"RtlTimeToElapsedTimeFields": [
+"stdcall",
+8,
+8
+],
+"RtlTimeToSecondsSince1970": [
+"stdcall",
+8,
+8
+],
+"RtlTimeToSecondsSince1980": [
+"stdcall",
+8,
+8
+],
+"RtlTimeToTimeFields": [
+"stdcall",
+8,
+8
+],
+"RtlTlsAlloc": [
+"stdcall",
+4,
+4
+],
+"RtlTlsFree": [
+"stdcall",
+4,
+4
+],
+"RtlTlsSetValue": [
+"stdcall",
+8,
+8
+],
+"RtlTraceDatabaseAdd": [
+"stdcall",
+16,
+16
+],
+"RtlTraceDatabaseCreate": [
+"stdcall",
+20,
+20
+],
+"RtlTraceDatabaseDestroy": [
+"stdcall",
+4,
+4
+],
+"RtlTraceDatabaseEnumerate": [
+"stdcall",
+12,
+12
+],
+"RtlTraceDatabaseFind": [
+"stdcall",
+16,
+16
+],
+"RtlTraceDatabaseLock": [
+"stdcall",
+4,
+4
+],
+"RtlTraceDatabaseUnlock": [
+"stdcall",
+4,
+4
+],
+"RtlTraceDatabaseValidate": [
+"stdcall",
+4,
+4
+],
+"RtlTryAcquirePebLock": [
+"stdcall",
+0,
+0
+],
+"RtlTryAcquireSRWLockExclusive": [
+"stdcall",
+4,
+4
+],
+"RtlTryAcquireSRWLockShared": [
+"stdcall",
+4,
+4
+],
+"RtlTryConvertSRWLockSharedToExclusiveOrRelease": [
+"stdcall",
+4,
+4
+],
+"RtlTryEnterCriticalSection": [
+"stdcall",
+4,
+4
+],
+"RtlUTF8StringToUnicodeString": [
+"stdcall",
+12,
+12
+],
+"RtlUTF8ToUnicodeN": [
+null,
+null,
+20
+],
+"RtlUdiv128": [
+"stdcall",
+28,
+28
+],
+"RtlUlongByteSwap": [
+"fastcall",
+4,
+0
+],
+"RtlUlonglongByteSwap": [
+"fastcall",
+8,
+8
+],
+"RtlUnhandledExceptionFilter": [
+"stdcall",
+4,
+4
+],
+"RtlUnhandledExceptionFilter2": [
+"stdcall",
+8,
+8
+],
+"RtlUnicodeStringToAnsiSize": [
+null,
+null,
+4
+],
+"RtlUnicodeStringToAnsiString": [
+null,
+null,
+12
+],
+"RtlUnicodeStringToCountedOemString": [
+"stdcall",
+12,
+12
+],
+"RtlUnicodeStringToInteger": [
+null,
+null,
+12
+],
+"RtlUnicodeStringToOemSize": [
+null,
+null,
+4
+],
+"RtlUnicodeStringToOemString": [
+"stdcall",
+12,
+12
+],
+"RtlUnicodeStringToUTF8String": [
+"stdcall",
+12,
+12
+],
+"RtlUnicodeToCustomCPN": [
+"stdcall",
+24,
+24
+],
+"RtlUnicodeToMultiByteN": [
+"stdcall",
+20,
+20
+],
+"RtlUnicodeToMultiByteSize": [
+"stdcall",
+12,
+12
+],
+"RtlUnicodeToOemN": [
+"stdcall",
+20,
+20
+],
+"RtlUnicodeToUTF8N": [
+null,
+null,
+20
+],
+"RtlUniform": [
+"stdcall",
+4,
+4
+],
+"RtlUnlockBootStatusData": [
+"stdcall",
+4,
+4
+],
+"RtlUnlockCurrentThread": [
+"stdcall",
+0,
+0
+],
+"RtlUnlockHeap": [
+"stdcall",
+4,
+4
+],
+"RtlUnlockMemoryBlockLookaside": [
+"stdcall",
+4,
+4
+],
+"RtlUnlockMemoryStreamRegion": [
+"stdcall",
+24,
+24
+],
+"RtlUnlockMemoryZone": [
+"stdcall",
+4,
+4
+],
+"RtlUnlockModuleSection": [
+"stdcall",
+4,
+4
+],
+"RtlUnregisterFeatureConfigurationChangeNotification": [
+"stdcall",
+4,
+4
+],
+"RtlUnsubscribeFromFeatureUsageNotifications": [
+"stdcall",
+8,
+8
+],
+"RtlUnsubscribeWnfNotificationWaitForCompletion": [
+"stdcall",
+4,
+4
+],
+"RtlUnsubscribeWnfNotificationWithCompletionCallback": [
+"stdcall",
+12,
+12
+],
+"RtlUnsubscribeWnfStateChangeNotification": [
+"stdcall",
+4,
+4
+],
+"RtlUnwind": [
+null,
+null,
+16
+],
+"RtlUpcaseUnicodeChar": [
+"stdcall",
+4,
+4
+],
+"RtlUpcaseUnicodeString": [
+"stdcall",
+12,
+12
+],
+"RtlUpcaseUnicodeStringToAnsiString": [
+"stdcall",
+12,
+12
+],
+"RtlUpcaseUnicodeStringToCountedOemString": [
+"stdcall",
+12,
+12
+],
+"RtlUpcaseUnicodeStringToOemString": [
+"stdcall",
+12,
+12
+],
+"RtlUpcaseUnicodeToCustomCPN": [
+"stdcall",
+24,
+24
+],
+"RtlUpcaseUnicodeToMultiByteN": [
+"stdcall",
+20,
+20
+],
+"RtlUpcaseUnicodeToOemN": [
+"stdcall",
+20,
+20
+],
+"RtlUpdateClonedCriticalSection": [
+"stdcall",
+4,
+4
+],
+"RtlUpdateClonedSRWLock": [
+"stdcall",
+8,
+8
+],
+"RtlUpdateTimer": [
+"stdcall",
+16,
+16
+],
+"RtlUpperChar": [
+"stdcall",
+4,
+4
+],
+"RtlUpperString": [
+"stdcall",
+8,
+8
+],
+"RtlUserFiberStart": [
+"stdcall",
+0,
+null
+],
+"RtlUserThreadStart": [
+"stdcall",
+8,
+null
+],
+"RtlUshortByteSwap": [
+"fastcall",
+4,
+0
+],
+"RtlValidAcl": [
+"stdcall",
+4,
+4
+],
+"RtlValidProcessProtection": [
+"stdcall",
+4,
+4
+],
+"RtlValidRelativeSecurityDescriptor": [
+"stdcall",
+12,
+12
+],
+"RtlValidSecurityDescriptor": [
+null,
+null,
+4
+],
+"RtlValidSid": [
+null,
+null,
+4
+],
+"RtlValidateCorrelationVector": [
+"stdcall",
+4,
+4
+],
+"RtlValidateHeap": [
+"stdcall",
+12,
+12
+],
+"RtlValidateProcessHeaps": [
+"stdcall",
+0,
+0
+],
+"RtlValidateUnicodeString": [
+"stdcall",
+8,
+8
+],
+"RtlValidateUserCallTarget": [
+"stdcall",
+8,
+8
+],
+"RtlVerifyVersionInfo": [
+"stdcall",
+16,
+16
+],
+"RtlWaitForWnfMetaNotification": [
+"stdcall",
+24,
+24
+],
+"RtlWaitOnAddress": [
+"stdcall",
+16,
+16
+],
+"RtlWakeAddressAll": [
+"stdcall",
+4,
+4
+],
+"RtlWakeAddressAllNoFence": [
+"stdcall",
+4,
+4
+],
+"RtlWakeAddressSingle": [
+"stdcall",
+4,
+4
+],
+"RtlWakeAddressSingleNoFence": [
+"stdcall",
+4,
+4
+],
+"RtlWakeAllConditionVariable": [
+null,
+null,
+4
+],
+"RtlWakeConditionVariable": [
+null,
+null,
+4
+],
+"RtlWalkFrameChain": [
+null,
+null,
+12
+],
+"RtlWalkHeap": [
+"stdcall",
+8,
+8
+],
+"RtlWeaklyEnumerateEntryHashTable": [
+"stdcall",
+8,
+8
+],
+"RtlWerpReportException": [
+"stdcall",
+24,
+24
+],
+"RtlWnfDllUnloadCallback": [
+"stdcall",
+4,
+4
+],
+"RtlWow64CallFunction64": [
+"stdcall",
+28,
+28
+],
+"RtlWow64EnableFsRedirection": [
+"stdcall",
+4,
+4
+],
+"RtlWow64EnableFsRedirectionEx": [
+null,
+null,
+8
+],
+"RtlWow64GetCurrentMachine": [
+"stdcall",
+0,
+0
+],
+"RtlWow64GetEquivalentMachineCHPE": [
+"stdcall",
+4,
+4
+],
+"RtlWow64GetProcessMachines": [
+"stdcall",
+12,
+12
+],
+"RtlWow64GetSharedInfoProcess": [
+"stdcall",
+12,
+12
+],
+"RtlWow64IsWowGuestMachineSupported": [
+"stdcall",
+8,
+8
+],
+"RtlWow64LogMessageInEventLogger": [
+"stdcall",
+12,
+12
+],
+"RtlWriteMemoryStream": [
+"stdcall",
+16,
+16
+],
+"RtlWriteRegistryValue": [
+"stdcall",
+24,
+24
+],
+"RtlXRestore": [
+"stdcall",
+12,
+12
+],
+"RtlXSave": [
+"stdcall",
+12,
+12
+],
+"RtlZeroHeap": [
+"stdcall",
+8,
+8
+],
+"RtlZeroMemory": [
+"stdcall",
+8,
+8
+],
+"RtlZombifyActivationContext": [
+"stdcall",
+4,
+4
+],
+"RtlpApplyLengthFunction": [
+"stdcall",
+16,
+16
+],
+"RtlpCheckDynamicTimeZoneInformation": [
+"stdcall",
+8,
+8
+],
+"RtlpCleanupRegistryKeys": [
+"stdcall",
+0,
+0
+],
+"RtlpConvertAbsoluteToRelativeSecurityAttribute": [
+"stdcall",
+12,
+12
+],
+"RtlpConvertCultureNamesToLCIDs": [
+"stdcall",
+8,
+8
+],
+"RtlpConvertLCIDsToCultureNames": [
+"stdcall",
+8,
+8
+],
+"RtlpConvertRelativeToAbsoluteSecurityAttribute": [
+"stdcall",
+16,
+16
+],
+"RtlpCreateProcessRegistryInfo": [
+"stdcall",
+4,
+4
+],
+"RtlpEnsureBufferSize": [
+"stdcall",
+12,
+12
+],
+"RtlpFreezeTimeBias": [
+null,
+null,
+null
+],
+"RtlpGetDeviceFamilyInfoEnum": [
+null,
+null,
+12
+],
+"RtlpGetLCIDFromLangInfoNode": [
+null,
+null,
+12
+],
+"RtlpGetNameFromLangInfoNode": [
+null,
+null,
+12
+],
+"RtlpGetSystemDefaultUILanguage": [
+null,
+null,
+8
+],
+"RtlpGetUserOrMachineUILanguage4NLS": [
+"stdcall",
+12,
+12
+],
+"RtlpInitializeLangRegistryInfo": [
+"stdcall",
+4,
+4
+],
+"RtlpIsQualifiedLanguage": [
+null,
+null,
+12
+],
+"RtlpLoadMachineUIByPolicy": [
+null,
+null,
+12
+],
+"RtlpLoadUserUIByPolicy": [
+null,
+null,
+12
+],
+"RtlpMergeSecurityAttributeInformation": [
+"stdcall",
+16,
+16
+],
+"RtlpMuiFreeLangRegistryInfo": [
+"stdcall",
+4,
+4
+],
+"RtlpMuiRegCreateRegistryInfo": [
+"stdcall",
+0,
+0
+],
+"RtlpMuiRegFreeRegistryInfo": [
+null,
+null,
+8
+],
+"RtlpMuiRegLoadRegistryInfo": [
+null,
+null,
+8
+],
+"RtlpNotOwnerCriticalSection": [
+"stdcall",
+4,
+null
+],
+"RtlpNtCreateKey": [
+"stdcall",
+24,
+24
+],
+"RtlpNtEnumerateSubKey": [
+"stdcall",
+16,
+16
+],
+"RtlpNtMakeTemporaryKey": [
+"stdcall",
+4,
+4
+],
+"RtlpNtOpenKey": [
+"stdcall",
+16,
+16
+],
+"RtlpNtQueryValueKey": [
+"stdcall",
+20,
+20
+],
+"RtlpNtSetValueKey": [
+"stdcall",
+16,
+16
+],
+"RtlpQueryDefaultUILanguage": [
+null,
+null,
+8
+],
+"RtlpQueryProcessDebugInformationRemote": [
+"stdcall",
+4,
+null
+],
+"RtlpRefreshCachedUILanguage": [
+"stdcall",
+8,
+8
+],
+"RtlpSetInstallLanguage": [
+"stdcall",
+8,
+8
+],
+"RtlpSetPreferredUILanguages": [
+"stdcall",
+12,
+12
+],
+"RtlpSetUserPreferredUILanguages": [
+null,
+null,
+12
+],
+"RtlpTimeFieldsToTime": [
+null,
+null,
+12
+],
+"RtlpTimeToTimeFields": [
+null,
+null,
+12
+],
+"RtlpUnWaitCriticalSection": [
+"stdcall",
+4,
+4
+],
+"RtlpVerifyAndCommitUILanguageSettings": [
+"stdcall",
+4,
+4
+],
+"RtlpWaitForCriticalSection": [
+"stdcall",
+4,
+4
+],
+"RtlxAnsiStringToUnicodeSize": [
+"stdcall",
+4,
+4
+],
+"RtlxOemStringToUnicodeSize": [
+"stdcall",
+4,
+4
+],
+"RtlxUnicodeStringToAnsiSize": [
+"stdcall",
+4,
+4
+],
+"RtlxUnicodeStringToOemSize": [
+"stdcall",
+4,
+4
+],
+"SbExecuteProcedure": [
+"stdcall",
+20,
+20
+],
+"SbSelectProcedure": [
+null,
+null,
+16
+],
+"ShipAssert": [
+"stdcall",
+8,
+8
+],
+"ShipAssertGetBufferInfo": [
+"stdcall",
+8,
+8
+],
+"ShipAssertMsgA": [
+"stdcall",
+12,
+12
+],
+"ShipAssertMsgW": [
+"stdcall",
+12,
+12
+],
+"TpAllocAlpcCompletion": [
+"stdcall",
+20,
+20
+],
+"TpAllocAlpcCompletionEx": [
+"stdcall",
+20,
+20
+],
+"TpAllocCleanupGroup": [
+null,
+null,
+4
+],
+"TpAllocIoCompletion": [
+null,
+null,
+20
+],
+"TpAllocJobNotification": [
+"stdcall",
+20,
+20
+],
+"TpAllocPool": [
+"stdcall",
+8,
+8
+],
+"TpAllocTimer": [
+"stdcall",
+16,
+16
+],
+"TpAllocWait": [
+null,
+null,
+16
+],
+"TpAllocWork": [
+null,
+null,
+16
+],
+"TpAlpcRegisterCompletionList": [
+"stdcall",
+4,
+4
+],
+"TpAlpcUnregisterCompletionList": [
+"stdcall",
+4,
+4
+],
+"TpCallbackDetectedUnrecoverableError": [
+"stdcall",
+4,
+4
+],
+"TpCallbackIndependent": [
+null,
+null,
+4
+],
+"TpCallbackLeaveCriticalSectionOnCompletion": [
+"stdcall",
+8,
+8
+],
+"TpCallbackMayRunLong": [
+null,
+null,
+4
+],
+"TpCallbackReleaseMutexOnCompletion": [
+"stdcall",
+8,
+8
+],
+"TpCallbackReleaseSemaphoreOnCompletion": [
+"stdcall",
+12,
+12
+],
+"TpCallbackSendAlpcMessageOnCompletion": [
+"stdcall",
+16,
+16
+],
+"TpCallbackSendPendingAlpcMessage": [
+"stdcall",
+4,
+4
+],
+"TpCallbackSetEventOnCompletion": [
+"stdcall",
+8,
+8
+],
+"TpCallbackUnloadDllOnCompletion": [
+"stdcall",
+8,
+8
+],
+"TpCancelAsyncIoOperation": [
+null,
+null,
+4
+],
+"TpCaptureCaller": [
+"stdcall",
+4,
+4
+],
+"TpCheckTerminateWorker": [
+null,
+null,
+4
+],
+"TpDbgDumpHeapUsage": [
+"stdcall",
+12,
+12
+],
+"TpDbgSetLogRoutine": [
+"stdcall",
+4,
+4
+],
+"TpDisablePoolCallbackChecks": [
+"stdcall",
+4,
+4
+],
+"TpDisassociateCallback": [
+"stdcall",
+4,
+4
+],
+"TpIsTimerSet": [
+"stdcall",
+4,
+4
+],
+"TpPostWork": [
+"stdcall",
+4,
+4
+],
+"TpQueryPoolStackInformation": [
+"stdcall",
+8,
+8
+],
+"TpReleaseAlpcCompletion": [
+"stdcall",
+4,
+4
+],
+"TpReleaseCleanupGroup": [
+null,
+null,
+4
+],
+"TpReleaseCleanupGroupMembers": [
+null,
+null,
+null
+],
+"TpReleaseIoCompletion": [
+"stdcall",
+4,
+4
+],
+"TpReleaseJobNotification": [
+"stdcall",
+4,
+4
+],
+"TpReleasePool": [
+null,
+null,
+4
+],
+"TpReleaseTimer": [
+"stdcall",
+4,
+4
+],
+"TpReleaseWait": [
+"stdcall",
+4,
+4
+],
+"TpReleaseWork": [
+"stdcall",
+4,
+4
+],
+"TpSetDefaultPoolMaxThreads": [
+"stdcall",
+4,
+4
+],
+"TpSetDefaultPoolStackInformation": [
+"stdcall",
+4,
+4
+],
+"TpSetPoolMaxThreads": [
+null,
+null,
+8
+],
+"TpSetPoolMaxThreadsSoftLimit": [
+"stdcall",
+8,
+8
+],
+"TpSetPoolMinThreads": [
+null,
+null,
+8
+],
+"TpSetPoolStackInformation": [
+"stdcall",
+8,
+8
+],
+"TpSetPoolThreadBasePriority": [
+null,
+null,
+8
+],
+"TpSetPoolThreadCpuSets": [
+"stdcall",
+12,
+12
+],
+"TpSetPoolWorkerThreadIdleTimeout": [
+"stdcall",
+12,
+12
+],
+"TpSetTimer": [
+"stdcall",
+16,
+16
+],
+"TpSetTimerEx": [
+null,
+null,
+16
+],
+"TpSetWait": [
+"stdcall",
+12,
+12
+],
+"TpSetWaitEx": [
+null,
+null,
+16
+],
+"TpSimpleTryPost": [
+null,
+null,
+12
+],
+"TpStartAsyncIoOperation": [
+null,
+null,
+4
+],
+"TpTimerOutstandingCallbackCount": [
+"stdcall",
+4,
+4
+],
+"TpTrimPools": [
+"stdcall",
+0,
+0
+],
+"TpWaitForAlpcCompletion": [
+"stdcall",
+4,
+4
+],
+"TpWaitForIoCompletion": [
+null,
+null,
+8
+],
+"TpWaitForJobNotification": [
+"stdcall",
+4,
+4
+],
+"TpWaitForTimer": [
+null,
+null,
+8
+],
+"TpWaitForWait": [
+null,
+null,
+8
+],
+"TpWaitForWork": [
+"stdcall",
+8,
+8
+],
+"TpWorkOnBehalfClearTicket": [
+"stdcall",
+4,
+4
+],
+"TpWorkOnBehalfSetTicket": [
+"stdcall",
+8,
+8
+],
+"VerSetConditionMask": [
+"stdcall",
+16,
+16
+],
+"WerReportExceptionWorker": [
+"stdcall",
+4,
+4
+],
+"WerReportSQMEvent": [
+"stdcall",
+16,
+16
+],
+"WinSqmAddToAverageDWORD": [
+"stdcall",
+12,
+12
+],
+"WinSqmAddToStream": [
+"stdcall",
+16,
+16
+],
+"WinSqmAddToStreamEx": [
+"stdcall",
+20,
+20
+],
+"WinSqmCheckEscalationAddToStreamEx": [
+"stdcall",
+20,
+20
+],
+"WinSqmCheckEscalationSetDWORD": [
+"stdcall",
+16,
+16
+],
+"WinSqmCheckEscalationSetDWORD64": [
+"stdcall",
+20,
+20
+],
+"WinSqmCheckEscalationSetString": [
+"stdcall",
+16,
+16
+],
+"WinSqmCommonDatapointDelete": [
+"stdcall",
+4,
+4
+],
+"WinSqmCommonDatapointSetDWORD": [
+"stdcall",
+12,
+12
+],
+"WinSqmCommonDatapointSetDWORD64": [
+"stdcall",
+16,
+16
+],
+"WinSqmCommonDatapointSetStreamEx": [
+"stdcall",
+20,
+20
+],
+"WinSqmCommonDatapointSetString": [
+"stdcall",
+12,
+12
+],
+"WinSqmEndSession": [
+"stdcall",
+4,
+4
+],
+"WinSqmEventEnabled": [
+"stdcall",
+8,
+8
+],
+"WinSqmEventWrite": [
+"stdcall",
+12,
+12
+],
+"WinSqmGetEscalationRuleStatus": [
+"stdcall",
+8,
+8
+],
+"WinSqmGetInstrumentationProperty": [
+"stdcall",
+16,
+16
+],
+"WinSqmIncrementDWORD": [
+"stdcall",
+12,
+12
+],
+"WinSqmIsOptedIn": [
+"stdcall",
+0,
+0
+],
+"WinSqmIsOptedInEx": [
+"stdcall",
+4,
+4
+],
+"WinSqmIsSessionDisabled": [
+"stdcall",
+4,
+4
+],
+"WinSqmSetDWORD": [
+"stdcall",
+12,
+12
+],
+"WinSqmSetDWORD64": [
+"stdcall",
+16,
+16
+],
+"WinSqmSetEscalationInfo": [
+"stdcall",
+16,
+16
+],
+"WinSqmSetIfMaxDWORD": [
+"stdcall",
+12,
+12
+],
+"WinSqmSetIfMinDWORD": [
+"stdcall",
+12,
+12
+],
+"WinSqmSetString": [
+"stdcall",
+12,
+12
+],
+"WinSqmStartSession": [
+"stdcall",
+12,
+12
+],
+"WinSqmStartSessionForPartner": [
+"stdcall",
+16,
+16
+],
+"WinSqmStartSqmOptinListener": [
+"stdcall",
+0,
+0
+],
+"Wow64Transition": [
+null,
+null,
+null
+],
+"ZwAcceptConnectPort": [
+"stdcall",
+24,
+24
+],
+"ZwAccessCheck": [
+"stdcall",
+32,
+32
+],
+"ZwAccessCheckAndAuditAlarm": [
+"stdcall",
+44,
+44
+],
+"ZwAccessCheckByType": [
+"stdcall",
+44,
+44
+],
+"ZwAccessCheckByTypeAndAuditAlarm": [
+"stdcall",
+64,
+64
+],
+"ZwAccessCheckByTypeResultList": [
+"stdcall",
+44,
+44
+],
+"ZwAccessCheckByTypeResultListAndAuditAlarm": [
+"stdcall",
+64,
+64
+],
+"ZwAccessCheckByTypeResultListAndAuditAlarmByHandle": [
+"stdcall",
+68,
+68
+],
+"ZwAcquireCrossVmMutant": [
+"stdcall",
+8,
+8
+],
+"ZwAcquireProcessActivityReference": [
+"stdcall",
+12,
+12
+],
+"ZwAddAtom": [
+"stdcall",
+12,
+12
+],
+"ZwAddAtomEx": [
+"stdcall",
+16,
+16
+],
+"ZwAddBootEntry": [
+"stdcall",
+8,
+8
+],
+"ZwAddDriverEntry": [
+"stdcall",
+8,
+8
+],
+"ZwAdjustGroupsToken": [
+"stdcall",
+24,
+24
+],
+"ZwAdjustPrivilegesToken": [
+"stdcall",
+24,
+24
+],
+"ZwAdjustTokenClaimsAndDeviceGroups": [
+"stdcall",
+64,
+64
+],
+"ZwAlertMultipleThreadByThreadId": [
+"stdcall",
+16,
+16
+],
+"ZwAlertResumeThread": [
+"stdcall",
+8,
+8
+],
+"ZwAlertThread": [
+"stdcall",
+4,
+4
+],
+"ZwAlertThreadByThreadId": [
+"stdcall",
+4,
+4
+],
+"ZwAlertThreadByThreadIdEx": [
+"stdcall",
+8,
+8
+],
+"ZwAllocateLocallyUniqueId": [
+"stdcall",
+4,
+4
+],
+"ZwAllocateReserveObject": [
+"stdcall",
+12,
+12
+],
+"ZwAllocateUserPhysicalPages": [
+"stdcall",
+12,
+12
+],
+"ZwAllocateUserPhysicalPagesEx": [
+"stdcall",
+20,
+20
+],
+"ZwAllocateUuids": [
+"stdcall",
+16,
+16
+],
+"ZwAllocateVirtualMemory": [
+"stdcall",
+24,
+24
+],
+"ZwAllocateVirtualMemoryEx": [
+"stdcall",
+28,
+28
+],
+"ZwAlpcAcceptConnectPort": [
+"stdcall",
+36,
+36
+],
+"ZwAlpcCancelMessage": [
+"stdcall",
+12,
+12
+],
+"ZwAlpcConnectPort": [
+"stdcall",
+44,
+44
+],
+"ZwAlpcConnectPortEx": [
+"stdcall",
+44,
+44
+],
+"ZwAlpcCreatePort": [
+"stdcall",
+12,
+12
+],
+"ZwAlpcCreatePortSection": [
+"stdcall",
+24,
+24
+],
+"ZwAlpcCreateResourceReserve": [
+"stdcall",
+16,
+16
+],
+"ZwAlpcCreateSectionView": [
+"stdcall",
+12,
+12
+],
+"ZwAlpcCreateSecurityContext": [
+"stdcall",
+12,
+12
+],
+"ZwAlpcDeletePortSection": [
+"stdcall",
+12,
+12
+],
+"ZwAlpcDeleteResourceReserve": [
+"stdcall",
+12,
+12
+],
+"ZwAlpcDeleteSectionView": [
+"stdcall",
+12,
+12
+],
+"ZwAlpcDeleteSecurityContext": [
+"stdcall",
+12,
+12
+],
+"ZwAlpcDisconnectPort": [
+"stdcall",
+8,
+8
+],
+"ZwAlpcImpersonateClientContainerOfPort": [
+"stdcall",
+12,
+12
+],
+"ZwAlpcImpersonateClientOfPort": [
+"stdcall",
+12,
+12
+],
+"ZwAlpcOpenSenderProcess": [
+"stdcall",
+24,
+24
+],
+"ZwAlpcOpenSenderThread": [
+"stdcall",
+24,
+24
+],
+"ZwAlpcQueryInformation": [
+"stdcall",
+20,
+20
+],
+"ZwAlpcQueryInformationMessage": [
+"stdcall",
+24,
+24
+],
+"ZwAlpcRevokeSecurityContext": [
+"stdcall",
+12,
+12
+],
+"ZwAlpcSendWaitReceivePort": [
+"stdcall",
+32,
+32
+],
+"ZwAlpcSetInformation": [
+"stdcall",
+16,
+16
+],
+"ZwApphelpCacheControl": [
+"stdcall",
+8,
+8
+],
+"ZwAreMappedFilesTheSame": [
+"stdcall",
+8,
+8
+],
+"ZwAssignProcessToJobObject": [
+"stdcall",
+8,
+8
+],
+"ZwAssociateWaitCompletionPacket": [
+"stdcall",
+32,
+32
+],
+"ZwCallEnclave": [
+"stdcall",
+16,
+16
+],
+"ZwCallbackReturn": [
+"stdcall",
+12,
+12
+],
+"ZwCancelIoFile": [
+"stdcall",
+8,
+8
+],
+"ZwCancelIoFileEx": [
+"stdcall",
+12,
+12
+],
+"ZwCancelSynchronousIoFile": [
+"stdcall",
+12,
+12
+],
+"ZwCancelTimer": [
+"stdcall",
+8,
+8
+],
+"ZwCancelTimer2": [
+"stdcall",
+8,
+8
+],
+"ZwCancelWaitCompletionPacket": [
+"stdcall",
+8,
+8
+],
+"ZwChangeProcessState": [
+"stdcall",
+24,
+24
+],
+"ZwChangeThreadState": [
+"stdcall",
+24,
+24
+],
+"ZwClearEvent": [
+"stdcall",
+4,
+4
+],
+"ZwClose": [
+"stdcall",
+4,
+4
+],
+"ZwCloseObjectAuditAlarm": [
+"stdcall",
+12,
+12
+],
+"ZwCommitComplete": [
+"stdcall",
+8,
+8
+],
+"ZwCommitEnlistment": [
+"stdcall",
+8,
+8
+],
+"ZwCommitRegistryTransaction": [
+"stdcall",
+8,
+8
+],
+"ZwCommitTransaction": [
+"stdcall",
+8,
+8
+],
+"ZwCompactKeys": [
+"stdcall",
+8,
+8
+],
+"ZwCompareObjects": [
+"stdcall",
+8,
+8
+],
+"ZwCompareSigningLevels": [
+"stdcall",
+8,
+8
+],
+"ZwCompareTokens": [
+"stdcall",
+12,
+12
+],
+"ZwCompleteConnectPort": [
+"stdcall",
+4,
+4
+],
+"ZwCompressKey": [
+"stdcall",
+4,
+4
+],
+"ZwConnectPort": [
+"stdcall",
+32,
+32
+],
+"ZwContinue": [
+"stdcall",
+8,
+8
+],
+"ZwContinueEx": [
+"stdcall",
+8,
+8
+],
+"ZwConvertBetweenAuxiliaryCounterAndPerformanceCounter": [
+"stdcall",
+16,
+16
+],
+"ZwCopyFileChunk": [
+"stdcall",
+40,
+40
+],
+"ZwCreateCpuPartition": [
+"stdcall",
+20,
+20
+],
+"ZwCreateCrossVmEvent": [
+"stdcall",
+24,
+24
+],
+"ZwCreateCrossVmMutant": [
+"stdcall",
+24,
+24
+],
+"ZwCreateDebugObject": [
+"stdcall",
+16,
+16
+],
+"ZwCreateDirectoryObject": [
+"stdcall",
+12,
+12
+],
+"ZwCreateDirectoryObjectEx": [
+"stdcall",
+20,
+20
+],
+"ZwCreateEnclave": [
+"stdcall",
+36,
+36
+],
+"ZwCreateEnlistment": [
+"stdcall",
+32,
+32
+],
+"ZwCreateEvent": [
+"stdcall",
+20,
+20
+],
+"ZwCreateEventPair": [
+"stdcall",
+12,
+12
+],
+"ZwCreateFile": [
+"stdcall",
+44,
+44
+],
+"ZwCreateIRTimer": [
+"stdcall",
+12,
+12
+],
+"ZwCreateIoCompletion": [
+"stdcall",
+16,
+16
+],
+"ZwCreateIoRing": [
+"stdcall",
+20,
+20
+],
+"ZwCreateJobObject": [
+"stdcall",
+12,
+12
+],
+"ZwCreateJobSet": [
+"stdcall",
+12,
+12
+],
+"ZwCreateKey": [
+"stdcall",
+28,
+28
+],
+"ZwCreateKeyTransacted": [
+"stdcall",
+32,
+32
+],
+"ZwCreateKeyedEvent": [
+"stdcall",
+16,
+16
+],
+"ZwCreateLowBoxToken": [
+"stdcall",
+36,
+36
+],
+"ZwCreateMailslotFile": [
+"stdcall",
+32,
+32
+],
+"ZwCreateMutant": [
+"stdcall",
+16,
+16
+],
+"ZwCreateNamedPipeFile": [
+"stdcall",
+56,
+56
+],
+"ZwCreatePagingFile": [
+"stdcall",
+16,
+16
+],
+"ZwCreatePartition": [
+"stdcall",
+16,
+16
+],
+"ZwCreatePort": [
+"stdcall",
+20,
+20
+],
+"ZwCreatePrivateNamespace": [
+"stdcall",
+16,
+16
+],
+"ZwCreateProcess": [
+"stdcall",
+32,
+32
+],
+"ZwCreateProcessEx": [
+"stdcall",
+36,
+36
+],
+"ZwCreateProcessStateChange": [
+"stdcall",
+20,
+20
+],
+"ZwCreateProfile": [
+"stdcall",
+36,
+36
+],
+"ZwCreateProfileEx": [
+"stdcall",
+40,
+40
+],
+"ZwCreateRegistryTransaction": [
+"stdcall",
+16,
+16
+],
+"ZwCreateResourceManager": [
+"stdcall",
+28,
+28
+],
+"ZwCreateSection": [
+"stdcall",
+28,
+28
+],
+"ZwCreateSectionEx": [
+"stdcall",
+36,
+36
+],
+"ZwCreateSemaphore": [
+"stdcall",
+20,
+20
+],
+"ZwCreateSymbolicLinkObject": [
+"stdcall",
+16,
+16
+],
+"ZwCreateThread": [
+"stdcall",
+32,
+32
+],
+"ZwCreateThreadEx": [
+"stdcall",
+44,
+44
+],
+"ZwCreateThreadStateChange": [
+"stdcall",
+20,
+20
+],
+"ZwCreateTimer": [
+"stdcall",
+16,
+16
+],
+"ZwCreateTimer2": [
+"stdcall",
+20,
+20
+],
+"ZwCreateToken": [
+"stdcall",
+52,
+52
+],
+"ZwCreateTokenEx": [
+"stdcall",
+68,
+68
+],
+"ZwCreateTransaction": [
+"stdcall",
+40,
+40
+],
+"ZwCreateTransactionManager": [
+"stdcall",
+24,
+24
+],
+"ZwCreateUserProcess": [
+"stdcall",
+44,
+44
+],
+"ZwCreateWaitCompletionPacket": [
+"stdcall",
+12,
+12
+],
+"ZwCreateWaitablePort": [
+"stdcall",
+20,
+20
+],
+"ZwCreateWnfStateName": [
+"stdcall",
+28,
+28
+],
+"ZwCreateWorkerFactory": [
+"stdcall",
+40,
+40
+],
+"ZwDebugActiveProcess": [
+"stdcall",
+8,
+8
+],
+"ZwDebugContinue": [
+"stdcall",
+12,
+12
+],
+"ZwDelayExecution": [
+"stdcall",
+8,
+8
+],
+"ZwDeleteAtom": [
+"stdcall",
+4,
+4
+],
+"ZwDeleteBootEntry": [
+"stdcall",
+4,
+4
+],
+"ZwDeleteDriverEntry": [
+"stdcall",
+4,
+4
+],
+"ZwDeleteFile": [
+"stdcall",
+4,
+4
+],
+"ZwDeleteKey": [
+"stdcall",
+4,
+4
+],
+"ZwDeleteObjectAuditAlarm": [
+"stdcall",
+12,
+12
+],
+"ZwDeletePrivateNamespace": [
+"stdcall",
+4,
+4
+],
+"ZwDeleteValueKey": [
+"stdcall",
+8,
+8
+],
+"ZwDeleteWnfStateData": [
+"stdcall",
+8,
+8
+],
+"ZwDeleteWnfStateName": [
+"stdcall",
+4,
+4
+],
+"ZwDeviceIoControlFile": [
+"stdcall",
+40,
+40
+],
+"ZwDirectGraphicsCall": [
+"stdcall",
+20,
+20
+],
+"ZwDisableLastKnownGood": [
+"stdcall",
+0,
+0
+],
+"ZwDisplayString": [
+"stdcall",
+4,
+4
+],
+"ZwDrawText": [
+"stdcall",
+4,
+4
+],
+"ZwDuplicateObject": [
+"stdcall",
+28,
+28
+],
+"ZwDuplicateToken": [
+"stdcall",
+24,
+24
+],
+"ZwEnableLastKnownGood": [
+"stdcall",
+0,
+0
+],
+"ZwEnumerateBootEntries": [
+"stdcall",
+8,
+8
+],
+"ZwEnumerateDriverEntries": [
+"stdcall",
+8,
+8
+],
+"ZwEnumerateKey": [
+"stdcall",
+24,
+24
+],
+"ZwEnumerateSystemEnvironmentValuesEx": [
+"stdcall",
+12,
+12
+],
+"ZwEnumerateTransactionObject": [
+"stdcall",
+20,
+20
+],
+"ZwEnumerateValueKey": [
+"stdcall",
+24,
+24
+],
+"ZwExtendSection": [
+"stdcall",
+8,
+8
+],
+"ZwFilterBootOption": [
+"stdcall",
+20,
+20
+],
+"ZwFilterToken": [
+"stdcall",
+24,
+24
+],
+"ZwFilterTokenEx": [
+"stdcall",
+56,
+56
+],
+"ZwFindAtom": [
+"stdcall",
+12,
+12
+],
+"ZwFlushBuffersFile": [
+"stdcall",
+8,
+8
+],
+"ZwFlushBuffersFileEx": [
+"stdcall",
+20,
+20
+],
+"ZwFlushInstallUILanguage": [
+"stdcall",
+8,
+8
+],
+"ZwFlushInstructionCache": [
+"stdcall",
+12,
+12
+],
+"ZwFlushKey": [
+"stdcall",
+4,
+4
+],
+"ZwFlushProcessWriteBuffers": [
+"stdcall",
+0,
+0
+],
+"ZwFlushVirtualMemory": [
+"stdcall",
+16,
+16
+],
+"ZwFlushWriteBuffer": [
+"stdcall",
+0,
+0
+],
+"ZwFreeUserPhysicalPages": [
+"stdcall",
+12,
+12
+],
+"ZwFreeVirtualMemory": [
+"stdcall",
+16,
+16
+],
+"ZwFreezeRegistry": [
+"stdcall",
+4,
+4
+],
+"ZwFreezeTransactions": [
+"stdcall",
+8,
+8
+],
+"ZwFsControlFile": [
+"stdcall",
+40,
+40
+],
+"ZwGetCachedSigningLevel": [
+"stdcall",
+24,
+24
+],
+"ZwGetCompleteWnfStateSubscription": [
+"stdcall",
+24,
+24
+],
+"ZwGetContextThread": [
+"stdcall",
+8,
+8
+],
+"ZwGetCurrentProcessorNumber": [
+"stdcall",
+0,
+0
+],
+"ZwGetCurrentProcessorNumberEx": [
+"stdcall",
+4,
+4
+],
+"ZwGetDevicePowerState": [
+"stdcall",
+8,
+8
+],
+"ZwGetMUIRegistryInfo": [
+"stdcall",
+12,
+12
+],
+"ZwGetNextProcess": [
+"stdcall",
+20,
+20
+],
+"ZwGetNextThread": [
+"stdcall",
+24,
+24
+],
+"ZwGetNlsSectionPtr": [
+"stdcall",
+20,
+20
+],
+"ZwGetNotificationResourceManager": [
+"stdcall",
+28,
+28
+],
+"ZwGetWriteWatch": [
+"stdcall",
+28,
+28
+],
+"ZwImpersonateAnonymousToken": [
+"stdcall",
+4,
+4
+],
+"ZwImpersonateClientOfPort": [
+"stdcall",
+8,
+8
+],
+"ZwImpersonateThread": [
+"stdcall",
+12,
+12
+],
+"ZwInitializeEnclave": [
+"stdcall",
+20,
+20
+],
+"ZwInitializeNlsFiles": [
+"stdcall",
+12,
+12
+],
+"ZwInitializeRegistry": [
+"stdcall",
+4,
+4
+],
+"ZwInitiatePowerAction": [
+"stdcall",
+16,
+16
+],
+"ZwIsProcessInJob": [
+"stdcall",
+8,
+8
+],
+"ZwIsSystemResumeAutomatic": [
+"stdcall",
+0,
+0
+],
+"ZwIsUILanguageComitted": [
+"stdcall",
+0,
+0
+],
+"ZwListenPort": [
+"stdcall",
+8,
+8
+],
+"ZwLoadDriver": [
+"stdcall",
+4,
+4
+],
+"ZwLoadEnclaveData": [
+"stdcall",
+36,
+36
+],
+"ZwLoadKey": [
+"stdcall",
+8,
+8
+],
+"ZwLoadKey2": [
+"stdcall",
+12,
+12
+],
+"ZwLoadKey3": [
+"stdcall",
+32,
+32
+],
+"ZwLoadKeyEx": [
+"stdcall",
+32,
+32
+],
+"ZwLockFile": [
+"stdcall",
+40,
+40
+],
+"ZwLockProductActivationKeys": [
+"stdcall",
+8,
+8
+],
+"ZwLockRegistryKey": [
+"stdcall",
+4,
+4
+],
+"ZwLockVirtualMemory": [
+"stdcall",
+16,
+16
+],
+"ZwMakePermanentObject": [
+"stdcall",
+4,
+4
+],
+"ZwMakeTemporaryObject": [
+"stdcall",
+4,
+4
+],
+"ZwManageHotPatch": [
+"stdcall",
+16,
+16
+],
+"ZwManagePartition": [
+"stdcall",
+20,
+20
+],
+"ZwManageWobTicket": [
+"stdcall",
+16,
+16
+],
+"ZwMapCMFModule": [
+"stdcall",
+24,
+24
+],
+"ZwMapUserPhysicalPages": [
+"stdcall",
+12,
+12
+],
+"ZwMapUserPhysicalPagesScatter": [
+"stdcall",
+12,
+12
+],
+"ZwMapViewOfSection": [
+"stdcall",
+40,
+40
+],
+"ZwMapViewOfSectionEx": [
+"stdcall",
+36,
+36
+],
+"ZwModifyBootEntry": [
+"stdcall",
+4,
+4
+],
+"ZwModifyDriverEntry": [
+"stdcall",
+4,
+4
+],
+"ZwNotifyChangeDirectoryFile": [
+"stdcall",
+36,
+36
+],
+"ZwNotifyChangeDirectoryFileEx": [
+"stdcall",
+40,
+40
+],
+"ZwNotifyChangeKey": [
+"stdcall",
+40,
+40
+],
+"ZwNotifyChangeMultipleKeys": [
+"stdcall",
+48,
+48
+],
+"ZwNotifyChangeSession": [
+"stdcall",
+32,
+32
+],
+"ZwOpenCpuPartition": [
+"stdcall",
+12,
+12
+],
+"ZwOpenDirectoryObject": [
+"stdcall",
+12,
+12
+],
+"ZwOpenEnlistment": [
+"stdcall",
+20,
+20
+],
+"ZwOpenEvent": [
+"stdcall",
+12,
+12
+],
+"ZwOpenEventPair": [
+"stdcall",
+12,
+12
+],
+"ZwOpenFile": [
+"stdcall",
+24,
+24
+],
+"ZwOpenIoCompletion": [
+"stdcall",
+12,
+12
+],
+"ZwOpenJobObject": [
+"stdcall",
+12,
+12
+],
+"ZwOpenKey": [
+"stdcall",
+12,
+12
+],
+"ZwOpenKeyEx": [
+"stdcall",
+16,
+16
+],
+"ZwOpenKeyTransacted": [
+"stdcall",
+16,
+16
+],
+"ZwOpenKeyTransactedEx": [
+"stdcall",
+20,
+20
+],
+"ZwOpenKeyedEvent": [
+"stdcall",
+12,
+12
+],
+"ZwOpenMutant": [
+"stdcall",
+12,
+12
+],
+"ZwOpenObjectAuditAlarm": [
+"stdcall",
+48,
+48
+],
+"ZwOpenPartition": [
+"stdcall",
+12,
+12
+],
+"ZwOpenPrivateNamespace": [
+"stdcall",
+16,
+16
+],
+"ZwOpenProcess": [
+"stdcall",
+16,
+16
+],
+"ZwOpenProcessToken": [
+"stdcall",
+12,
+12
+],
+"ZwOpenProcessTokenEx": [
+"stdcall",
+16,
+16
+],
+"ZwOpenRegistryTransaction": [
+"stdcall",
+12,
+12
+],
+"ZwOpenResourceManager": [
+"stdcall",
+20,
+20
+],
+"ZwOpenSection": [
+"stdcall",
+12,
+12
+],
+"ZwOpenSemaphore": [
+"stdcall",
+12,
+12
+],
+"ZwOpenSession": [
+"stdcall",
+12,
+12
+],
+"ZwOpenSymbolicLinkObject": [
+"stdcall",
+12,
+12
+],
+"ZwOpenThread": [
+"stdcall",
+16,
+16
+],
+"ZwOpenThreadToken": [
+"stdcall",
+16,
+16
+],
+"ZwOpenThreadTokenEx": [
+"stdcall",
+20,
+20
+],
+"ZwOpenTimer": [
+"stdcall",
+12,
+12
+],
+"ZwOpenTransaction": [
+"stdcall",
+20,
+20
+],
+"ZwOpenTransactionManager": [
+"stdcall",
+24,
+24
+],
+"ZwPlugPlayControl": [
+"stdcall",
+12,
+12
+],
+"ZwPowerInformation": [
+"stdcall",
+20,
+20
+],
+"ZwPrePrepareComplete": [
+"stdcall",
+8,
+8
+],
+"ZwPrePrepareEnlistment": [
+"stdcall",
+8,
+8
+],
+"ZwPrepareComplete": [
+"stdcall",
+8,
+8
+],
+"ZwPrepareEnlistment": [
+"stdcall",
+8,
+8
+],
+"ZwPrivilegeCheck": [
+"stdcall",
+12,
+12
+],
+"ZwPrivilegeObjectAuditAlarm": [
+"stdcall",
+24,
+24
+],
+"ZwPrivilegedServiceAuditAlarm": [
+"stdcall",
+20,
+20
+],
+"ZwPropagationComplete": [
+"stdcall",
+16,
+16
+],
+"ZwPropagationFailed": [
+"stdcall",
+12,
+12
+],
+"ZwProtectVirtualMemory": [
+"stdcall",
+20,
+20
+],
+"ZwPssCaptureVaSpaceBulk": [
+"stdcall",
+20,
+20
+],
+"ZwPulseEvent": [
+"stdcall",
+8,
+8
+],
+"ZwQueryAttributesFile": [
+"stdcall",
+8,
+8
+],
+"ZwQueryAuxiliaryCounterFrequency": [
+"stdcall",
+4,
+4
+],
+"ZwQueryBootEntryOrder": [
+"stdcall",
+8,
+8
+],
+"ZwQueryBootOptions": [
+"stdcall",
+8,
+8
+],
+"ZwQueryDebugFilterState": [
+"stdcall",
+8,
+8
+],
+"ZwQueryDefaultLocale": [
+"stdcall",
+8,
+8
+],
+"ZwQueryDefaultUILanguage": [
+"stdcall",
+4,
+4
+],
+"ZwQueryDirectoryFile": [
+"stdcall",
+44,
+44
+],
+"ZwQueryDirectoryFileEx": [
+"stdcall",
+40,
+40
+],
+"ZwQueryDirectoryObject": [
+"stdcall",
+28,
+28
+],
+"ZwQueryDriverEntryOrder": [
+"stdcall",
+8,
+8
+],
+"ZwQueryEaFile": [
+"stdcall",
+36,
+36
+],
+"ZwQueryEvent": [
+"stdcall",
+20,
+20
+],
+"ZwQueryFullAttributesFile": [
+"stdcall",
+8,
+8
+],
+"ZwQueryInformationAtom": [
+"stdcall",
+20,
+20
+],
+"ZwQueryInformationByName": [
+"stdcall",
+20,
+20
+],
+"ZwQueryInformationCpuPartition": [
+"stdcall",
+20,
+20
+],
+"ZwQueryInformationEnlistment": [
+"stdcall",
+20,
+20
+],
+"ZwQueryInformationFile": [
+"stdcall",
+20,
+20
+],
+"ZwQueryInformationJobObject": [
+"stdcall",
+20,
+20
+],
+"ZwQueryInformationPort": [
+"stdcall",
+20,
+20
+],
+"ZwQueryInformationProcess": [
+"stdcall",
+20,
+20
+],
+"ZwQueryInformationResourceManager": [
+"stdcall",
+20,
+20
+],
+"ZwQueryInformationThread": [
+"stdcall",
+20,
+20
+],
+"ZwQueryInformationToken": [
+"stdcall",
+20,
+20
+],
+"ZwQueryInformationTransaction": [
+"stdcall",
+20,
+20
+],
+"ZwQueryInformationTransactionManager": [
+"stdcall",
+20,
+20
+],
+"ZwQueryInformationWorkerFactory": [
+"stdcall",
+20,
+20
+],
+"ZwQueryInstallUILanguage": [
+"stdcall",
+4,
+4
+],
+"ZwQueryIntervalProfile": [
+"stdcall",
+8,
+8
+],
+"ZwQueryIoCompletion": [
+"stdcall",
+20,
+20
+],
+"ZwQueryIoRingCapabilities": [
+"stdcall",
+8,
+8
+],
+"ZwQueryKey": [
+"stdcall",
+20,
+20
+],
+"ZwQueryLicenseValue": [
+"stdcall",
+20,
+20
+],
+"ZwQueryMultipleValueKey": [
+"stdcall",
+24,
+24
+],
+"ZwQueryMutant": [
+"stdcall",
+20,
+20
+],
+"ZwQueryObject": [
+"stdcall",
+20,
+20
+],
+"ZwQueryOpenSubKeys": [
+"stdcall",
+8,
+8
+],
+"ZwQueryOpenSubKeysEx": [
+"stdcall",
+16,
+16
+],
+"ZwQueryPerformanceCounter": [
+"stdcall",
+8,
+8
+],
+"ZwQueryPortInformationProcess": [
+"stdcall",
+0,
+0
+],
+"ZwQueryQuotaInformationFile": [
+"stdcall",
+36,
+36
+],
+"ZwQuerySection": [
+"stdcall",
+20,
+20
+],
+"ZwQuerySecurityAttributesToken": [
+"stdcall",
+24,
+24
+],
+"ZwQuerySecurityObject": [
+"stdcall",
+20,
+20
+],
+"ZwQuerySecurityPolicy": [
+"stdcall",
+24,
+24
+],
+"ZwQuerySemaphore": [
+"stdcall",
+20,
+20
+],
+"ZwQuerySymbolicLinkObject": [
+"stdcall",
+12,
+12
+],
+"ZwQuerySystemEnvironmentValue": [
+"stdcall",
+16,
+16
+],
+"ZwQuerySystemEnvironmentValueEx": [
+"stdcall",
+20,
+20
+],
+"ZwQuerySystemInformation": [
+"stdcall",
+16,
+16
+],
+"ZwQuerySystemInformationEx": [
+"stdcall",
+24,
+24
+],
+"ZwQuerySystemTime": [
+"stdcall",
+4,
+4
+],
+"ZwQueryTimer": [
+"stdcall",
+20,
+20
+],
+"ZwQueryTimerResolution": [
+"stdcall",
+12,
+12
+],
+"ZwQueryValueKey": [
+"stdcall",
+24,
+24
+],
+"ZwQueryVirtualMemory": [
+"stdcall",
+24,
+24
+],
+"ZwQueryVolumeInformationFile": [
+"stdcall",
+20,
+20
+],
+"ZwQueryWnfStateData": [
+"stdcall",
+24,
+24
+],
+"ZwQueryWnfStateNameInformation": [
+"stdcall",
+20,
+20
+],
+"ZwQueueApcThread": [
+"stdcall",
+20,
+20
+],
+"ZwQueueApcThreadEx": [
+"stdcall",
+24,
+24
+],
+"ZwQueueApcThreadEx2": [
+"stdcall",
+28,
+28
+],
+"ZwRaiseException": [
+"stdcall",
+12,
+12
+],
+"ZwRaiseHardError": [
+"stdcall",
+24,
+24
+],
+"ZwReadFile": [
+"stdcall",
+36,
+36
+],
+"ZwReadFileScatter": [
+"stdcall",
+36,
+36
+],
+"ZwReadOnlyEnlistment": [
+"stdcall",
+8,
+8
+],
+"ZwReadRequestData": [
+"stdcall",
+24,
+24
+],
+"ZwReadVirtualMemory": [
+"stdcall",
+20,
+20
+],
+"ZwReadVirtualMemoryEx": [
+"stdcall",
+24,
+24
+],
+"ZwRecoverEnlistment": [
+"stdcall",
+8,
+8
+],
+"ZwRecoverResourceManager": [
+"stdcall",
+4,
+4
+],
+"ZwRecoverTransactionManager": [
+"stdcall",
+4,
+4
+],
+"ZwRegisterProtocolAddressInformation": [
+"stdcall",
+20,
+20
+],
+"ZwRegisterThreadTerminatePort": [
+"stdcall",
+4,
+4
+],
+"ZwReleaseKeyedEvent": [
+"stdcall",
+16,
+16
+],
+"ZwReleaseMutant": [
+"stdcall",
+8,
+8
+],
+"ZwReleaseSemaphore": [
+"stdcall",
+12,
+12
+],
+"ZwReleaseWorkerFactoryWorker": [
+"stdcall",
+4,
+4
+],
+"ZwRemoveIoCompletion": [
+"stdcall",
+20,
+20
+],
+"ZwRemoveIoCompletionEx": [
+"stdcall",
+24,
+24
+],
+"ZwRemoveProcessDebug": [
+"stdcall",
+8,
+8
+],
+"ZwRenameKey": [
+"stdcall",
+8,
+8
+],
+"ZwRenameTransactionManager": [
+"stdcall",
+8,
+8
+],
+"ZwReplaceKey": [
+"stdcall",
+12,
+12
+],
+"ZwReplacePartitionUnit": [
+"stdcall",
+12,
+12
+],
+"ZwReplyPort": [
+"stdcall",
+8,
+8
+],
+"ZwReplyWaitReceivePort": [
+"stdcall",
+16,
+16
+],
+"ZwReplyWaitReceivePortEx": [
+"stdcall",
+20,
+20
+],
+"ZwReplyWaitReplyPort": [
+"stdcall",
+8,
+8
+],
+"ZwRequestPort": [
+"stdcall",
+8,
+8
+],
+"ZwRequestWaitReplyPort": [
+"stdcall",
+12,
+12
+],
+"ZwResetEvent": [
+"stdcall",
+8,
+8
+],
+"ZwResetWriteWatch": [
+"stdcall",
+12,
+12
+],
+"ZwRestoreKey": [
+"stdcall",
+12,
+12
+],
+"ZwResumeProcess": [
+"stdcall",
+4,
+4
+],
+"ZwResumeThread": [
+"stdcall",
+8,
+8
+],
+"ZwRevertContainerImpersonation": [
+"stdcall",
+0,
+0
+],
+"ZwRollbackComplete": [
+"stdcall",
+8,
+8
+],
+"ZwRollbackEnlistment": [
+"stdcall",
+8,
+8
+],
+"ZwRollbackRegistryTransaction": [
+"stdcall",
+8,
+8
+],
+"ZwRollbackTransaction": [
+"stdcall",
+8,
+8
+],
+"ZwRollforwardTransactionManager": [
+"stdcall",
+8,
+8
+],
+"ZwSaveKey": [
+"stdcall",
+8,
+8
+],
+"ZwSaveKeyEx": [
+"stdcall",
+12,
+12
+],
+"ZwSaveMergedKeys": [
+"stdcall",
+12,
+12
+],
+"ZwSecureConnectPort": [
+"stdcall",
+36,
+36
+],
+"ZwSerializeBoot": [
+"stdcall",
+0,
+0
+],
+"ZwSetBootEntryOrder": [
+"stdcall",
+8,
+8
+],
+"ZwSetBootOptions": [
+"stdcall",
+8,
+8
+],
+"ZwSetCachedSigningLevel": [
+"stdcall",
+20,
+20
+],
+"ZwSetCachedSigningLevel2": [
+"stdcall",
+24,
+24
+],
+"ZwSetContextThread": [
+"stdcall",
+8,
+8
+],
+"ZwSetDebugFilterState": [
+"stdcall",
+12,
+12
+],
+"ZwSetDefaultHardErrorPort": [
+"stdcall",
+4,
+4
+],
+"ZwSetDefaultLocale": [
+"stdcall",
+8,
+8
+],
+"ZwSetDefaultUILanguage": [
+"stdcall",
+4,
+4
+],
+"ZwSetDriverEntryOrder": [
+"stdcall",
+8,
+8
+],
+"ZwSetEaFile": [
+"stdcall",
+16,
+16
+],
+"ZwSetEvent": [
+"stdcall",
+8,
+8
+],
+"ZwSetEventBoostPriority": [
+"stdcall",
+4,
+4
+],
+"ZwSetEventEx": [
+"stdcall",
+12,
+12
+],
+"ZwSetHighEventPair": [
+"stdcall",
+4,
+4
+],
+"ZwSetHighWaitLowEventPair": [
+"stdcall",
+4,
+4
+],
+"ZwSetIRTimer": [
+"stdcall",
+8,
+8
+],
+"ZwSetInformationCpuPartition": [
+"stdcall",
+28,
+28
+],
+"ZwSetInformationDebugObject": [
+"stdcall",
+20,
+20
+],
+"ZwSetInformationEnlistment": [
+"stdcall",
+16,
+16
+],
+"ZwSetInformationFile": [
+"stdcall",
+20,
+20
+],
+"ZwSetInformationIoRing": [
+"stdcall",
+16,
+16
+],
+"ZwSetInformationJobObject": [
+"stdcall",
+16,
+16
+],
+"ZwSetInformationKey": [
+"stdcall",
+16,
+16
+],
+"ZwSetInformationObject": [
+"stdcall",
+16,
+16
+],
+"ZwSetInformationProcess": [
+"stdcall",
+16,
+16
+],
+"ZwSetInformationResourceManager": [
+"stdcall",
+16,
+16
+],
+"ZwSetInformationSymbolicLink": [
+"stdcall",
+16,
+16
+],
+"ZwSetInformationThread": [
+"stdcall",
+16,
+16
+],
+"ZwSetInformationToken": [
+"stdcall",
+16,
+16
+],
+"ZwSetInformationTransaction": [
+"stdcall",
+16,
+16
+],
+"ZwSetInformationTransactionManager": [
+"stdcall",
+16,
+16
+],
+"ZwSetInformationVirtualMemory": [
+"stdcall",
+24,
+24
+],
+"ZwSetInformationWorkerFactory": [
+"stdcall",
+16,
+16
+],
+"ZwSetIntervalProfile": [
+"stdcall",
+8,
+8
+],
+"ZwSetIoCompletion": [
+"stdcall",
+20,
+20
+],
+"ZwSetIoCompletionEx": [
+"stdcall",
+24,
+24
+],
+"ZwSetLdtEntries": [
+"stdcall",
+24,
+24
+],
+"ZwSetLowEventPair": [
+"stdcall",
+4,
+4
+],
+"ZwSetLowWaitHighEventPair": [
+"stdcall",
+4,
+4
+],
+"ZwSetQuotaInformationFile": [
+"stdcall",
+16,
+16
+],
+"ZwSetSecurityObject": [
+"stdcall",
+12,
+12
+],
+"ZwSetSystemEnvironmentValue": [
+"stdcall",
+8,
+8
+],
+"ZwSetSystemEnvironmentValueEx": [
+"stdcall",
+20,
+20
+],
+"ZwSetSystemInformation": [
+"stdcall",
+12,
+12
+],
+"ZwSetSystemPowerState": [
+"stdcall",
+12,
+12
+],
+"ZwSetSystemTime": [
+"stdcall",
+8,
+8
+],
+"ZwSetThreadExecutionState": [
+"stdcall",
+8,
+8
+],
+"ZwSetTimer": [
+"stdcall",
+28,
+28
+],
+"ZwSetTimer2": [
+"stdcall",
+16,
+16
+],
+"ZwSetTimerEx": [
+"stdcall",
+16,
+16
+],
+"ZwSetTimerResolution": [
+"stdcall",
+12,
+12
+],
+"ZwSetUuidSeed": [
+"stdcall",
+4,
+4
+],
+"ZwSetValueKey": [
+"stdcall",
+24,
+24
+],
+"ZwSetVolumeInformationFile": [
+"stdcall",
+20,
+20
+],
+"ZwSetWnfProcessNotificationEvent": [
+"stdcall",
+4,
+4
+],
+"ZwShutdownSystem": [
+"stdcall",
+4,
+4
+],
+"ZwShutdownWorkerFactory": [
+"stdcall",
+8,
+8
+],
+"ZwSignalAndWaitForSingleObject": [
+"stdcall",
+16,
+16
+],
+"ZwSinglePhaseReject": [
+"stdcall",
+8,
+8
+],
+"ZwStartProfile": [
+"stdcall",
+4,
+4
+],
+"ZwStopProfile": [
+"stdcall",
+4,
+4
+],
+"ZwSubmitIoRing": [
+"stdcall",
+16,
+16
+],
+"ZwSubscribeWnfStateChange": [
+"stdcall",
+16,
+16
+],
+"ZwSuspendProcess": [
+"stdcall",
+4,
+4
+],
+"ZwSuspendThread": [
+"stdcall",
+8,
+8
+],
+"ZwSystemDebugControl": [
+"stdcall",
+24,
+24
+],
+"ZwTerminateEnclave": [
+"stdcall",
+8,
+8
+],
+"ZwTerminateJobObject": [
+"stdcall",
+8,
+8
+],
+"ZwTerminateProcess": [
+"stdcall",
+8,
+8
+],
+"ZwTerminateThread": [
+"stdcall",
+8,
+8
+],
+"ZwTestAlert": [
+"stdcall",
+0,
+0
+],
+"ZwThawRegistry": [
+"stdcall",
+0,
+0
+],
+"ZwThawTransactions": [
+"stdcall",
+0,
+0
+],
+"ZwTraceControl": [
+"stdcall",
+24,
+24
+],
+"ZwTraceEvent": [
+"stdcall",
+16,
+16
+],
+"ZwTranslateFilePath": [
+"stdcall",
+16,
+16
+],
+"ZwUmsThreadYield": [
+"stdcall",
+4,
+4
+],
+"ZwUnloadDriver": [
+"stdcall",
+4,
+4
+],
+"ZwUnloadKey": [
+"stdcall",
+4,
+4
+],
+"ZwUnloadKey2": [
+"stdcall",
+8,
+8
+],
+"ZwUnloadKeyEx": [
+"stdcall",
+8,
+8
+],
+"ZwUnlockFile": [
+"stdcall",
+20,
+20
+],
+"ZwUnlockVirtualMemory": [
+"stdcall",
+16,
+16
+],
+"ZwUnmapViewOfSection": [
+"stdcall",
+8,
+8
+],
+"ZwUnmapViewOfSectionEx": [
+"stdcall",
+12,
+12
+],
+"ZwUnsubscribeWnfStateChange": [
+"stdcall",
+4,
+4
+],
+"ZwUpdateWnfStateData": [
+"stdcall",
+28,
+28
+],
+"ZwVdmControl": [
+"stdcall",
+8,
+8
+],
+"ZwWaitForAlertByThreadId": [
+"stdcall",
+8,
+8
+],
+"ZwWaitForDebugEvent": [
+"stdcall",
+16,
+16
+],
+"ZwWaitForKeyedEvent": [
+"stdcall",
+16,
+16
+],
+"ZwWaitForMultipleObjects": [
+"stdcall",
+20,
+20
+],
+"ZwWaitForMultipleObjects32": [
+"stdcall",
+20,
+20
+],
+"ZwWaitForSingleObject": [
+"stdcall",
+12,
+12
+],
+"ZwWaitForWorkViaWorkerFactory": [
+"stdcall",
+20,
+20
+],
+"ZwWaitHighEventPair": [
+"stdcall",
+4,
+4
+],
+"ZwWaitLowEventPair": [
+"stdcall",
+4,
+4
+],
+"ZwWorkerFactoryWorkerReady": [
+"stdcall",
+4,
+4
+],
+"ZwWow64AllocateVirtualMemory64": [
+"stdcall",
+28,
+28
+],
+"ZwWow64CallFunction64": [
+"stdcall",
+28,
+28
+],
+"ZwWow64CsrAllocateCaptureBuffer": [
+"stdcall",
+8,
+8
+],
+"ZwWow64CsrAllocateMessagePointer": [
+"stdcall",
+12,
+12
+],
+"ZwWow64CsrCaptureMessageBuffer": [
+"stdcall",
+16,
+16
+],
+"ZwWow64CsrCaptureMessageString": [
+"stdcall",
+20,
+20
+],
+"ZwWow64CsrClientCallServer": [
+"stdcall",
+16,
+16
+],
+"ZwWow64CsrClientConnectToServer": [
+"stdcall",
+20,
+20
+],
+"ZwWow64CsrFreeCaptureBuffer": [
+"stdcall",
+4,
+4
+],
+"ZwWow64CsrGetProcessId": [
+"stdcall",
+0,
+0
+],
+"ZwWow64CsrIdentifyAlertableThread": [
+"stdcall",
+0,
+0
+],
+"ZwWow64CsrVerifyRegion": [
+"stdcall",
+8,
+8
+],
+"ZwWow64DebuggerCall": [
+"stdcall",
+20,
+20
+],
+"ZwWow64GetCurrentProcessorNumber": [
+"stdcall",
+0,
+0
+],
+"ZwWow64GetCurrentProcessorNumberEx": [
+"stdcall",
+4,
+4
+],
+"ZwWow64GetNativeSystemInformation": [
+"stdcall",
+16,
+16
+],
+"ZwWow64IsProcessorFeaturePresent": [
+"stdcall",
+4,
+4
+],
+"ZwWow64QueryInformationProcess64": [
+"stdcall",
+20,
+20
+],
+"ZwWow64ReadVirtualMemory64": [
+"stdcall",
+28,
+28
+],
+"ZwWow64WriteVirtualMemory64": [
+"stdcall",
+28,
+28
+],
+"ZwWriteFile": [
+"stdcall",
+36,
+36
+],
+"ZwWriteFileGather": [
+"stdcall",
+36,
+36
+],
+"ZwWriteRequestData": [
+"stdcall",
+24,
+24
+],
+"ZwWriteVirtualMemory": [
+"stdcall",
+20,
+20
+],
+"ZwYieldExecution": [
+"stdcall",
+0,
+0
+],
+"_CIcos": [
+"cdecl",
+null,
+0
+],
+"_CIlog": [
+"cdecl",
+null,
+0
+],
+"_CIpow": [
+"cdecl",
+null,
+0
+],
+"_CIsin": [
+"cdecl",
+null,
+0
+],
+"_CIsqrt": [
+"cdecl",
+null,
+0
+],
+"__isascii": [
+"cdecl",
+null,
+0
+],
+"__iscsym": [
+"cdecl",
+null,
+0
+],
+"__iscsymf": [
+"cdecl",
+null,
+0
+],
+"__toascii": [
+"cdecl",
+null,
+0
+],
+"_alldiv": [
+"cdecl",
+null,
+16
+],
+"_alldvrm": [
+"cdecl",
+null,
+16
+],
+"_allmul": [
+"cdecl",
+null,
+16
+],
+"_alloca_probe": [
+"cdecl",
+null,
+0
+],
+"_alloca_probe_16": [
+"cdecl",
+null,
+0
+],
+"_alloca_probe_8": [
+"cdecl",
+null,
+0
+],
+"_allrem": [
+"cdecl",
+null,
+16
+],
+"_allshl": [
+"cdecl",
+null,
+0
+],
+"_allshr": [
+"cdecl",
+null,
+0
+],
+"_atoi64": [
+"cdecl",
+null,
+0
+],
+"_aulldiv": [
+"cdecl",
+null,
+16
+],
+"_aulldvrm": [
+"cdecl",
+null,
+16
+],
+"_aullrem": [
+"cdecl",
+null,
+16
+],
+"_aullshr": [
+"cdecl",
+null,
+0
+],
+"_chkstk": [
+"cdecl",
+null,
+0
+],
+"_errno": [
+"cdecl",
+null,
+0
+],
+"_except_handler4_common": [
+"cdecl",
+null,
+0
+],
+"_fltused": [
+null,
+null,
+null
+],
+"_ftol": [
+"cdecl",
+null,
+0
+],
+"_ftol2": [
+"cdecl",
+null,
+0
+],
+"_ftol2_sse": [
+"cdecl",
+null,
+0
+],
+"_i64toa": [
+"cdecl",
+null,
+0
+],
+"_i64toa_s": [
+"cdecl",
+null,
+0
+],
+"_i64tow": [
+"cdecl",
+null,
+0
+],
+"_i64tow_s": [
+"cdecl",
+null,
+0
+],
+"_itoa": [
+"cdecl",
+null,
+0
+],
+"_itoa_s": [
+"cdecl",
+null,
+0
+],
+"_itow": [
+"cdecl",
+null,
+0
+],
+"_itow_s": [
+"cdecl",
+null,
+0
+],
+"_lfind": [
+"cdecl",
+null,
+0
+],
+"_libm_sse2_cos_precise": [
+"cdecl",
+null,
+0
+],
+"_libm_sse2_sin_precise": [
+"cdecl",
+null,
+0
+],
+"_libm_sse2_sqrt_precise": [
+"cdecl",
+null,
+0
+],
+"_local_unwind4": [
+"cdecl",
+null,
+0
+],
+"_ltoa": [
+"cdecl",
+null,
+0
+],
+"_ltoa_s": [
+"cdecl",
+null,
+0
+],
+"_ltow": [
+"cdecl",
+null,
+0
+],
+"_ltow_s": [
+"cdecl",
+null,
+0
+],
+"_makepath_s": [
+"cdecl",
+null,
+0
+],
+"_memccpy": [
+"cdecl",
+null,
+0
+],
+"_memicmp": [
+"cdecl",
+null,
+0
+],
+"_snprintf": [
+"cdecl",
+null,
+0
+],
+"_snprintf_s": [
+"cdecl",
+null,
+0
+],
+"_snscanf_s": [
+"cdecl",
+null,
+0
+],
+"_snwprintf": [
+"cdecl",
+null,
+0
+],
+"_snwprintf_s": [
+"cdecl",
+null,
+0
+],
+"_snwscanf_s": [
+"cdecl",
+null,
+0
+],
+"_splitpath": [
+"cdecl",
+null,
+0
+],
+"_splitpath_s": [
+"cdecl",
+null,
+0
+],
+"_strcmpi": [
+null,
+null,
+0
+],
+"_stricmp": [
+"cdecl",
+null,
+0
+],
+"_strlwr": [
+"cdecl",
+null,
+0
+],
+"_strlwr_s": [
+"cdecl",
+null,
+0
+],
+"_strnicmp": [
+"cdecl",
+null,
+0
+],
+"_strnset_s": [
+"cdecl",
+null,
+0
+],
+"_strset_s": [
+"cdecl",
+null,
+0
+],
+"_strupr": [
+"cdecl",
+null,
+0
+],
+"_strupr_s": [
+"cdecl",
+null,
+0
+],
+"_swprintf": [
+"cdecl",
+null,
+0
+],
+"_ui64toa": [
+"cdecl",
+null,
+0
+],
+"_ui64toa_s": [
+"cdecl",
+null,
+0
+],
+"_ui64tow": [
+"cdecl",
+null,
+0
+],
+"_ui64tow_s": [
+"cdecl",
+null,
+0
+],
+"_ultoa": [
+"cdecl",
+null,
+0
+],
+"_ultoa_s": [
+"cdecl",
+null,
+0
+],
+"_ultow": [
+"cdecl",
+null,
+0
+],
+"_ultow_s": [
+"cdecl",
+null,
+0
+],
+"_vscprintf": [
+"cdecl",
+null,
+0
+],
+"_vscwprintf": [
+"cdecl",
+null,
+0
+],
+"_vsnprintf": [
+"cdecl",
+null,
+0
+],
+"_vsnprintf_s": [
+"cdecl",
+null,
+0
+],
+"_vsnwprintf": [
+"cdecl",
+null,
+0
+],
+"_vsnwprintf_s": [
+"cdecl",
+null,
+0
+],
+"_vswprintf": [
+"cdecl",
+null,
+0
+],
+"_wcsicmp": [
+"cdecl",
+null,
+0
+],
+"_wcslwr": [
+"cdecl",
+null,
+0
+],
+"_wcslwr_s": [
+"cdecl",
+null,
+0
+],
+"_wcsnicmp": [
+"cdecl",
+null,
+0
+],
+"_wcsnset_s": [
+"cdecl",
+null,
+0
+],
+"_wcsset_s": [
+"cdecl",
+null,
+0
+],
+"_wcstoi64": [
+"cdecl",
+null,
+0
+],
+"_wcstoui64": [
+"cdecl",
+null,
+0
+],
+"_wcsupr": [
+"cdecl",
+null,
+0
+],
+"_wcsupr_s": [
+"cdecl",
+null,
+0
+],
+"_wmakepath_s": [
+"cdecl",
+null,
+0
+],
+"_wsplitpath_s": [
+"cdecl",
+null,
+0
+],
+"_wtoi": [
+"cdecl",
+null,
+0
+],
+"_wtoi64": [
+"cdecl",
+null,
+0
+],
+"_wtol": [
+"cdecl",
+null,
+0
+],
+"abs": [
+"cdecl",
+null,
+0
+],
+"atan": [
+"cdecl",
+null,
+0
+],
+"atan2": [
+"cdecl",
+null,
+0
+],
+"atoi": [
+"cdecl",
+null,
+0
+],
+"atol": [
+"cdecl",
+null,
+0
+],
+"bsearch": [
+"cdecl",
+null,
+0
+],
+"bsearch_s": [
+"cdecl",
+null,
+0
+],
+"ceil": [
+"cdecl",
+null,
+0
+],
+"cos": [
+"cdecl",
+null,
+0
+],
+"fabs": [
+"cdecl",
+null,
+0
+],
+"floor": [
+"cdecl",
+null,
+0
+],
+"isalnum": [
+"cdecl",
+null,
+0
+],
+"isalpha": [
+"cdecl",
+null,
+0
+],
+"iscntrl": [
+"cdecl",
+null,
+0
+],
+"isdigit": [
+"cdecl",
+null,
+0
+],
+"isgraph": [
+"cdecl",
+null,
+0
+],
+"islower": [
+"cdecl",
+null,
+0
+],
+"isprint": [
+"cdecl",
+null,
+0
+],
+"ispunct": [
+"cdecl",
+null,
+0
+],
+"isspace": [
+"cdecl",
+null,
+0
+],
+"isupper": [
+"cdecl",
+null,
+0
+],
+"iswalnum": [
+"cdecl",
+null,
+0
+],
+"iswalpha": [
+"cdecl",
+null,
+0
+],
+"iswascii": [
+"cdecl",
+null,
+0
+],
+"iswctype": [
+"cdecl",
+null,
+0
+],
+"iswdigit": [
+"cdecl",
+null,
+0
+],
+"iswgraph": [
+"cdecl",
+null,
+0
+],
+"iswlower": [
+"cdecl",
+null,
+0
+],
+"iswprint": [
+"cdecl",
+null,
+0
+],
+"iswspace": [
+"cdecl",
+null,
+0
+],
+"iswxdigit": [
+"cdecl",
+null,
+0
+],
+"isxdigit": [
+"cdecl",
+null,
+0
+],
+"labs": [
+"cdecl",
+null,
+0
+],
+"log": [
+"cdecl",
+null,
+0
+],
+"mbstowcs": [
+"cdecl",
+null,
+0
+],
+"memchr": [
+"cdecl",
+null,
+0
+],
+"memcmp": [
+"cdecl",
+null,
+0
+],
+"memcpy": [
+"cdecl",
+null,
+null
+],
+"memcpy_s": [
+"cdecl",
+null,
+0
+],
+"memmove": [
+"cdecl",
+null,
+null
+],
+"memmove_s": [
+"cdecl",
+null,
+0
+],
+"memset": [
+"cdecl",
+null,
+0
+],
+"pow": [
+"cdecl",
+null,
+0
+],
+"qsort": [
+"cdecl",
+null,
+0
+],
+"qsort_s": [
+"cdecl",
+null,
+0
+],
+"sin": [
+"cdecl",
+null,
+0
+],
+"sprintf": [
+"cdecl",
+null,
+0
+],
+"sprintf_s": [
+"cdecl",
+null,
+0
+],
+"sqrt": [
+"cdecl",
+null,
+0
+],
+"sscanf": [
+"cdecl",
+null,
+0
+],
+"sscanf_s": [
+"cdecl",
+null,
+0
+],
+"strcat": [
+"cdecl",
+null,
+0
+],
+"strcat_s": [
+"cdecl",
+null,
+0
+],
+"strchr": [
+"cdecl",
+null,
+0
+],
+"strcmp": [
+"cdecl",
+null,
+0
+],
+"strcpy": [
+"cdecl",
+null,
+0
+],
+"strcpy_s": [
+"cdecl",
+null,
+0
+],
+"strcspn": [
+"cdecl",
+null,
+0
+],
+"strlen": [
+"cdecl",
+null,
+0
+],
+"strncat": [
+"cdecl",
+null,
+0
+],
+"strncat_s": [
+"cdecl",
+null,
+0
+],
+"strncmp": [
+"cdecl",
+null,
+0
+],
+"strncpy": [
+"cdecl",
+null,
+0
+],
+"strncpy_s": [
+"cdecl",
+null,
+0
+],
+"strnlen": [
+"cdecl",
+null,
+0
+],
+"strpbrk": [
+"cdecl",
+null,
+0
+],
+"strrchr": [
+"cdecl",
+null,
+0
+],
+"strspn": [
+"cdecl",
+null,
+0
+],
+"strstr": [
+"cdecl",
+null,
+0
+],
+"strtok_s": [
+"cdecl",
+null,
+0
+],
+"strtol": [
+"cdecl",
+null,
+0
+],
+"strtoul": [
+"cdecl",
+null,
+0
+],
+"swprintf": [
+"cdecl",
+null,
+0
+],
+"swprintf_s": [
+"cdecl",
+null,
+0
+],
+"swscanf_s": [
+"cdecl",
+null,
+0
+],
+"tan": [
+"cdecl",
+null,
+0
+],
+"tolower": [
+"cdecl",
+null,
+0
+],
+"toupper": [
+"cdecl",
+null,
+0
+],
+"towlower": [
+"cdecl",
+null,
+0
+],
+"towupper": [
+"cdecl",
+null,
+0
+],
+"vDbgPrintEx": [
+"stdcall",
+16,
+16
+],
+"vDbgPrintExWithPrefix": [
+"stdcall",
+20,
+20
+],
+"vsprintf": [
+"cdecl",
+null,
+0
+],
+"vsprintf_s": [
+"cdecl",
+null,
+0
+],
+"vswprintf_s": [
+"cdecl",
+null,
+0
+],
+"wcscat": [
+"cdecl",
+null,
+0
+],
+"wcscat_s": [
+"cdecl",
+null,
+0
+],
+"wcschr": [
+"cdecl",
+null,
+0
+],
+"wcscmp": [
+"cdecl",
+null,
+0
+],
+"wcscpy": [
+"cdecl",
+null,
+0
+],
+"wcscpy_s": [
+"cdecl",
+null,
+0
+],
+"wcscspn": [
+"cdecl",
+null,
+0
+],
+"wcslen": [
+"cdecl",
+null,
+0
+],
+"wcsncat": [
+"cdecl",
+null,
+0
+],
+"wcsncat_s": [
+"cdecl",
+null,
+0
+],
+"wcsncmp": [
+"cdecl",
+null,
+0
+],
+"wcsncpy": [
+"cdecl",
+null,
+0
+],
+"wcsncpy_s": [
+"cdecl",
+null,
+0
+],
+"wcsnlen": [
+"cdecl",
+null,
+0
+],
+"wcspbrk": [
+"cdecl",
+null,
+0
+],
+"wcsrchr": [
+"cdecl",
+null,
+0
+],
+"wcsspn": [
+"cdecl",
+null,
+0
+],
+"wcsstr": [
+"cdecl",
+null,
+0
+],
+"wcstok_s": [
+"cdecl",
+null,
+0
+],
+"wcstol": [
+"cdecl",
+null,
+0
+],
+"wcstombs": [
+"cdecl",
+null,
+0
+],
+"wcstoul": [
+"cdecl",
+null,
+0
+]
+}
+}
