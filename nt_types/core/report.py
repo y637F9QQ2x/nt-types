@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Iterable, List, Optional, Sequence, Tuple
+from types import MappingProxyType
+from typing import Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from .detector import SegmentAccess, TebReference
 from .layout import Layout, Member
@@ -12,6 +13,7 @@ __all__ = [
     "COMMENT_PREFIX",
     "OPERATION_VERBS",
     "access_comment",
+    "escape_markdown",
     "format_operand",
     "layout_markdown",
     "layout_text",
@@ -43,11 +45,13 @@ def format_operand(access: SegmentAccess) -> str:
 
 
 #: How a comment names what the instruction does with the member.
-OPERATION_VERBS = {"load": "read", "read": "read", "store": "write", "modify": "modify", "call": "call through",
-                   "jmp": "jump through", "push": "push"}
+OPERATION_VERBS: Mapping[str, str] = MappingProxyType({
+    "load": "read", "read": "read", "store": "write", "modify": "modify", "call": "call through",
+    "jmp": "jump through", "push": "push"})
 #: What a bit operation with an immediate does to the bitfields it selects.
-BIT_VERBS = {"test": "tests", "or": "sets", "xor": "toggles", "and": "clears", "bt": "tests", "bts": "sets",
-             "btr": "clears", "btc": "toggles"}
+BIT_VERBS: Mapping[str, str] = MappingProxyType({
+    "test": "tests", "or": "sets", "xor": "toggles", "and": "clears", "bt": "tests", "bts": "sets",
+    "btr": "clears", "btc": "toggles"})
 
 
 def access_comment(reference: TebReference) -> str:
@@ -119,20 +123,45 @@ def layout_text(layout: Layout) -> str:
 
 
 def _cell(text: str) -> str:
-    return text.replace("|", "\\|").replace("\n", " ")
+    return text.replace("|", "\\|").replace("\n", " ").replace("\r", " ")
+
+
+#: Characters that start a link, a code span or inline HTML (and the escape character itself).
+_MARKDOWN_SPECIAL = frozenset("\\`[]<>")
+
+
+def escape_markdown(text: str) -> str:
+    """``text`` as literal Markdown text: a backslash before each of ``\\ ` [ ] < >``, line breaks as spaces.
+
+    For names that come from the analysed file (exports, imports, resource
+    names, PDB paths): they must not render as links or HTML, nor start new
+    Markdown lines.  ``( ) _ *`` are left alone, so ordinary text reads the same.
+    """
+    escaped = "".join("\\" + char if char in _MARKDOWN_SPECIAL else char for char in text)
+    return escaped.replace("\r", " ").replace("\n", " ")
+
+
+def _text_cell(text: str) -> str:
+    """:func:`_cell` for free text (count labels, detail lines): also escapes link, code and HTML syntax."""
+    return _cell(escape_markdown(text))
 
 
 def summary_markdown(title: str, counts: Sequence[Tuple[str, int]], details: Iterable[str] = (),
                      max_details: int = 200, notes: Sequence[str] = ()) -> str:
-    """Report of a run: a count table, ``notes`` (one paragraph each) and up to ``max_details`` detail lines."""
+    """Report of a run: a count table, ``notes`` (one paragraph each) and up to ``max_details`` detail lines.
+
+    Count labels and detail lines are escaped (:func:`escape_markdown`): they
+    hold names taken from the analysed file.  Notes are written by the caller,
+    which escapes any such name in them itself.
+    """
     lines = [f"# {title}", "", "| | Count |", "|---|---|"]
-    lines.extend(f"| {_cell(label)} | {value} |" for label, value in counts)
+    lines.extend(f"| {_text_cell(label)} | {value} |" for label, value in counts)
     for note in notes:
-        lines += ["", note.replace("\n", " ")]
+        lines += ["", note.replace("\r", " ").replace("\n", " ")]
     items = list(details)
     if items:
         lines += ["", "## Details", ""]
-        lines.extend(f"- {_cell(item)}" for item in items[:max_details])
+        lines.extend(f"- {_text_cell(item)}" for item in items[:max_details])
         if len(items) > max_details:
             lines.append(f"- ... {len(items) - max_details} more")
     return "\n".join(lines) + "\n"

@@ -1,5 +1,5 @@
 """The kernel, CPU-context, synchronization, security and PE-directory structures and the enumerations
-against Microsoft's public symbols and the Windows SDK (tests/data/pdb_layouts_ext.json).
+against Microsoft's public symbols and the Windows SDK (tests/data/pdb_layouts_ext.json.gz).
 
 The fixture was dumped with ``dt -v -r1`` from ntkrnlmp.pdb (x64 kernel), wntdll.pdb (x86 ntdll, which
 also carries the x86 KPCR/KPRCB) and the x64 and x86 AppXDeploymentClient.pdb (which compiles the native
@@ -7,6 +7,7 @@ API headers), all from Windows 11 24H2 10.0.26100.9818; the PE and flag enumerat
 Windows SDK 10.0.26100 headers and phnt.
 """
 
+import gzip
 import json
 from pathlib import Path
 
@@ -16,7 +17,8 @@ from nt_types.core import headers as H
 from nt_types.core.cparser import parse_declarations
 from nt_types.core.layout import TypeTable
 
-FIXTURE = json.loads((Path(__file__).parent / "data" / "pdb_layouts_ext.json").read_text(encoding="utf-8"))
+FIXTURE = json.loads(gzip.decompress((Path(__file__).parent / "data" / "pdb_layouts_ext.json.gz").read_bytes())
+                     .decode("utf-8"))
 TABLE = TypeTable.from_text(H.bundle(H.DEFINITIONS))
 STRUCTURES = sorted(FIXTURE["structures"])
 

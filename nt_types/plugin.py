@@ -14,7 +14,7 @@ from . import bn_adapter as adapter
 from .core import builds, headers, prototypes
 from .core.errors import ParseError
 from .core.layout import TypeTable
-from .core.report import layout_markdown, layout_text, summary_markdown
+from .core.report import escape_markdown, layout_markdown, layout_text, summary_markdown
 
 __all__ = [
     "AccessTask",
@@ -22,7 +22,9 @@ __all__ = [
     "ImportTask",
     "MENU",
     "Options",
+    "PeHeaderTask",
     "PrototypeTask",
+    "RemovalTask",
     "SETTINGS",
     "SETTINGS_GROUP",
     "register",
@@ -101,7 +103,8 @@ SETTINGS: Tuple[Tuple[str, dict], ...] = (
         "enum": ["auto", "user", "kernel", "none"],
         "enumDescriptions": [
             ("Detect from the PE headers: kernel mode for drivers (a kernel import, or native subsystem without an "
-             "ntdll.dll import), no TEB for EFI and boot applications, else user mode"),
+             "ntdll.dll import), no TEB for EFI and boot applications and for ELF and Mach-O views, else user "
+             "mode"),
             "User mode: FS/GS point at the TEB", "Kernel mode: FS/GS point at the KPCR",
             "FS/GS point at neither (EFI, boot applications): no annotation"],
         "description": ("What FS (x86) and GS (x64) point at, for 'Annotate PEB/TEB Accesses', and where "
@@ -274,21 +277,37 @@ class ImportTask(bn.BackgroundTaskThread):
     """Define the bundled structures of the configured bitness in a view."""
 
     def __init__(self, bv, options: Optional[Options] = None) -> None:
-        super().__init__(f"{MENU}: defining native types", False)
+        super().__init__(f"{MENU}: defining native types", True)
         self.bv = bv
         self.options = options or Options.from_settings(bv)
         self.summary: Optional[adapter.ImportSummary] = None
+
+    def _stopped(self, what: str, summary: Optional[adapter.ImportSummary] = None) -> None:
+        defined = len(summary.defined) if summary is not None else 0
+        text = f"Define Native Types was cancelled {what}: {defined} types defined, no aliases."
+        adapter.log("info", text)
+        _tell(self.options, text, background=True)
 
     def run(self) -> None:
         try:
             bits = _bitnesses(self.bv, self.options.bitness)
             roots = [headers.type_name(name, b) for b in bits for name in headers.HEADER_NAMES]
+            self.progress = f"{MENU}: reading the PE headers"
             if _kernel_mode(self.bv, self.options):
                 roots += [f"KPCR{b}" for b in bits]
+            if self.cancelled:
+                self._stopped("before any type was defined")
+                return
             with adapter.undo_group(self.bv):  # one undo step for the types and their aliases
+                self.progress = f"{MENU}: defining {len(roots)} structures and the types they use"
                 summary = adapter.import_types(self.bv, roots, replace_user_types=self.options.replace_user_types,
                                                bitness=bits[-1], build=self.options.windows_build)
+                self.summary = summary
+                if self.cancelled:  # the types are in; skip the aliases and the report
+                    self._stopped("after the structures were defined", summary)
+                    return
                 if self.options.define_aliases:
+                    self.progress = f"{MENU}: defining aliases"
                     native = adapter.view_bitness(self.bv) or bits[-1]
                     summary.aliases = adapter.define_aliases(self.bv, native)
             self.summary = summary
@@ -322,35 +341,52 @@ class PrototypeTask(bn.BackgroundTaskThread):
     """Apply ntdll prototypes to every matching function and import of a view."""
 
     def __init__(self, bv, options: Optional[Options] = None) -> None:
-        super().__init__(f"{MENU}: applying prototypes", False)
+        super().__init__(f"{MENU}: applying prototypes", True)
         self.bv = bv
         self.options = options or Options.from_settings(bv)
         self.summary: Optional[adapter.PrototypeSummary] = None
         self.resolved: Optional[adapter.ResolvedPointerSummary] = None
 
+    def _progress(self, what: str) -> Callable[[int, int], None]:
+        def report(done: int, total: int) -> None:
+            self.progress = f"{MENU}: {what} {done}/{total}" if total > 0 else f"{MENU}: {what} {done}"
+        return report
+
     def run(self) -> None:
         try:
             bitness = adapter.view_bitness(self.bv) or 64
+
+            def stop() -> bool:
+                return bool(self.cancelled)
+
             with adapter.undo_group(self.bv):  # one undo step for the whole command
-                targets = adapter.collect_prototype_targets(self.bv)
+                targets = adapter.collect_prototype_targets(self.bv, cancelled=stop,
+                                                            progress=self._progress("looking at functions"))
                 summary = adapter.apply_prototypes(self.bv, targets, bitness,
                                                    overwrite=self.options.overwrite_prototypes,
-                                                   build=self.options.windows_build)
+                                                   build=self.options.windows_build, cancelled=stop,
+                                                   progress=self._progress("typing functions and imports"))
                 self.summary = summary
                 resolved = adapter.type_resolved_pointers(
                     self.bv, list(getattr(self.bv, "functions", None) or []), bitness,
                     syscall_table=self.options.syscall_table, tags=self.options.tags,
                     overwrite_variables=self.options.overwrite_variables,
-                    overwrite_prototypes=self.options.overwrite_prototypes, build=self.options.windows_build)
+                    overwrite_prototypes=self.options.overwrite_prototypes, build=self.options.windows_build,
+                    cancelled=stop, progress=self._progress("system calls and resolved pointers"))
             self.resolved = resolved
+            cancelled = bool(self.cancelled) or summary.cancelled or resolved.cancelled
             up_to_date = summary.up_to_date + resolved.up_to_date
             kept = summary.kept + resolved.kept
             adapter.log("info", f"typed {summary.functions} functions and {summary.imports} imports; "
                                 f"{up_to_date} already up to date; kept {kept} existing types; "
                                 f"{resolved.typed + resolved.globals} resolved pointers; {resolved.stubs} direct "
-                                f"system calls; {summary.errors} errors")
+                                f"system calls; {summary.errors} errors" + ("; cancelled" if cancelled else ""))
             notes = []
-            if not targets and not resolved.calls and not resolved.stubs:
+            if cancelled:
+                notes.append(f"Cancelled after {len(targets)} named targets were found, {summary.functions} "
+                             f"functions and {summary.imports} imports typed and {resolved.stubs} direct system "
+                             "calls commented; the counts cover only what was done before.")
+            elif not targets and not resolved.calls and not resolved.stubs:
                 notes.append(_NOTHING_FOUND)
             if kept:
                 notes.append("Kept targets already had a type (listed below); set nt_types.overwritePrototypes "
@@ -363,7 +399,7 @@ class PrototypeTask(bn.BackgroundTaskThread):
                 notes.append("Some platform types were smaller than the bundled ones and were replaced: "
                              + "; ".join(summary.replaced_platform_types) + ".")
             text = summary_markdown(
-                f"{MENU}: prototypes in {_view_title(self.bv)}",
+                f"{MENU}: prototypes in {_view_title(self.bv)}" + (" (cancelled)" if cancelled else ""),
                 [("Functions typed", summary.functions), ("Imports typed", summary.imports),
                  ("Already up to date", up_to_date), ("Existing types kept", kept),
                  ("Skipped", summary.skipped),
@@ -394,9 +430,9 @@ class AccessTask(bn.BackgroundTaskThread):
         try:
             mode = _segment_mode(self.bv, self.options)
             if mode is None:
-                text = ("FS/GS do not point at a TEB or KPCR in this image (EFI or boot application, or "
-                        "nt_types.imageMode is 'none'), so nothing was annotated. Set NT Types > Image mode to "
-                        "'user' or 'kernel' to override.")
+                text = ("FS/GS do not point at a TEB or KPCR in this image (an EFI or boot application, an ELF or "
+                        "Mach-O image, or nt_types.imageMode is 'none'), so nothing was annotated. Set NT Types > "
+                        "Image mode to 'user' or 'kernel' to override.")
                 adapter.log("warn", text)
                 _tell(self.options, text, background=True)  # a one-line result: a message, not a report too
                 return
@@ -512,8 +548,10 @@ def _pick_name(bv, address: int, bitness: int) -> Optional[str]:
             return current
         picked = adapter.ask_choice(f"Bundled ntdll exports ({bitness}-bit)", f"{MENU}: apply prototype", names)
         return None if picked is None else names[picked]
-    if prototypes.resolve(typed) is not None:
-        return typed
+    canonical = prototypes.resolve(typed)
+    if canonical is not None:
+        # an export or Zw* alias keeps the name typed; decorated input (ntdll!NtClose, __imp_NtClose) is reduced
+        return typed if typed in prototypes.PROTOTYPES or typed in prototypes.ALIAS_MAP else canonical
     matches = adapter.close_matches(typed, names)
     if not matches:
         raise ValueError(f"There is no bundled prototype named {typed}. Use 'List Bundled Prototypes' to see the "
@@ -552,18 +590,51 @@ def annotate_function(bv, func) -> AccessTask:
     return task
 
 
+def _removal_text(summary: adapter.RemovalSummary, where: str) -> str:
+    return (f"Removed {summary.comments} [nt-types] comment lines and {summary.tags} tags from "
+            f"{summary.functions} functions in {where}. Variable types are left alone; use Undo for them.")
+
+
 def _removed(bv, functions: Sequence[object], where: str) -> adapter.RemovalSummary:
     summary = adapter.remove_annotations(bv, functions)
-    text = (f"Removed {summary.comments} [nt-types] comment lines and {summary.tags} tags from "
-            f"{summary.functions} functions in {where}. Variable types are left alone; use Undo for them.")
+    text = _removal_text(summary, where)
     adapter.log("info", text)
     _tell(Options.from_settings(bv), text)
     return summary
 
 
-def remove_view_annotations(bv) -> adapter.RemovalSummary:
-    """Command: remove this plugin's comment lines and tags from every function."""
-    return _removed(bv, list(getattr(bv, "functions", None) or []), _view_title(bv))
+class RemovalTask(bn.BackgroundTaskThread):
+    """Remove this plugin's comment lines and tags from every function of a view."""
+
+    def __init__(self, bv, options: Optional[Options] = None) -> None:
+        super().__init__(f"{MENU}: removing annotations", True)
+        self.bv = bv
+        self.options = options or Options.from_settings(bv)
+        self.summary: Optional[adapter.RemovalSummary] = None
+
+    def _progress(self, done: int, total: int) -> None:
+        self.progress = f"{MENU}: removing annotations {done}/{total} functions"
+
+    def run(self) -> None:
+        try:
+            functions = list(getattr(self.bv, "functions", None) or [])
+            summary = adapter.remove_annotations(self.bv, functions, cancelled=lambda: bool(self.cancelled),
+                                                 progress=self._progress)
+            self.summary = summary
+            text = _removal_text(summary, _view_title(self.bv))
+            if summary.cancelled:
+                text += f" Cancelled after {summary.scanned} of {len(functions)} functions."
+            adapter.log("info", text)
+            _tell(self.options, text, background=True)  # a one-line result, shown on the UI thread
+        except Exception:
+            _task_failed("Remove PEB/TEB Annotations")
+
+
+def remove_view_annotations(bv) -> RemovalTask:
+    """Command: remove this plugin's comment lines and tags from every function (a cancellable task)."""
+    task = RemovalTask(bv)
+    task.start()
+    return task
 
 
 def remove_function_annotations(bv, func) -> adapter.RemovalSummary:
@@ -596,8 +667,68 @@ def define_shared_data_command(bv) -> int:
 _LAYOUT_CHOICES = ("Memory image (sections at their RVAs)", "File (sections at their file offsets)")
 
 
-def apply_pe_headers_command(bv, address: int) -> Optional[adapter.PeSummary]:
-    """Command: type the PE headers and every data directory of the image starting at ``address``."""
+class PeHeaderTask(bn.BackgroundTaskThread):
+    """Type the PE headers and data directories of the image at an address (parse and placements included)."""
+
+    def __init__(self, bv, address: int, mapped: bool, options: Optional[Options] = None) -> None:
+        super().__init__(f"{MENU}: typing PE headers", True)
+        self.bv = bv
+        self.address = address
+        self.mapped = mapped
+        self.options = options or Options.from_settings(bv)
+        self.summary: Optional[adapter.PeSummary] = None
+
+    def _progress(self, done: int, total: int) -> None:
+        self.progress = f"{MENU}: PE headers {done}/{total} structures and symbols"
+
+    def run(self) -> None:
+        try:
+            self._apply()
+        except Exception:
+            _task_failed("Apply PE Header Types")
+
+    def _apply(self) -> None:
+        address, mapped = self.address, self.mapped
+        try:
+            summary = adapter.apply_pe_headers(self.bv, address, mapped=mapped, symbols=self.options.pe_symbols,
+                                               build=self.options.windows_build,
+                                               cancelled=lambda: bool(self.cancelled), progress=self._progress)
+        except ParseError as exc:
+            adapter.log("error", f"no valid PE headers at {address:#x}: {exc}")
+            if adapter.ui_enabled():
+                message = f"No valid PE headers at {address:#x}:\n{exc}"
+                adapter.run_on_main_thread(lambda: adapter.show_message(MENU, message, error=True))
+            return
+        self.summary = summary
+        for warning in summary.warnings:
+            adapter.log("warn", warning)
+        adapter.log("info", f"PE{summary.bitness} headers at {address:#x}: {len(summary.defined)} structures "
+                            f"typed, {len(summary.symbols)} symbols defined"
+                            + ("; cancelled" if summary.cancelled else ""))
+        notes = [f"Layout: {'memory image' if mapped else 'file'}."]
+        if summary.cancelled:
+            notes.append("Cancelled: only the structures and symbols listed below were typed and defined.")
+        if summary.pdb:
+            notes.append(f"PDB: {escape_markdown(summary.pdb)}.")
+        if summary.symbols:
+            notes.append("Run 'Apply ntdll Prototypes' next to type the imports the new symbols name.")
+        text = summary_markdown(
+            f"{MENU}: PE{summary.bitness} headers at {address:#x}" + (" (cancelled)" if summary.cancelled else ""),
+            [("Structures typed", len(summary.defined)), ("Symbols defined", len(summary.symbols)),
+             ("Warnings", len(summary.warnings))],
+            summary.warnings + summary.defined + summary.symbols, max_details=500, notes=notes)
+        _report(self.bv, self.options, f"{MENU}: PE headers", text)
+        bv = self.bv
+        adapter.run_on_main_thread(lambda: adapter.navigate(bv, address))
+
+
+def apply_pe_headers_command(bv, address: int) -> Optional[PeHeaderTask]:
+    """Command: type the PE headers and every data directory of the image starting at ``address``.
+
+    The layout question is asked here (on the UI thread); the parse and the
+    typing run in a cancellable background task, which is returned (its
+    ``summary`` is ``None`` when there are no valid headers).
+    """
     if getattr(bv, "view_type", "") == "PE" and address == bv.start:
         mapped = True
     else:
@@ -606,32 +737,9 @@ def apply_pe_headers_command(bv, address: int) -> Optional[adapter.PeSummary]:
         if choice is None:
             return None
         mapped = choice == 0
-    options = Options.from_settings(bv)
-    try:
-        summary = adapter.apply_pe_headers(bv, address, mapped=mapped, symbols=options.pe_symbols,
-                                           build=options.windows_build)
-    except ParseError as exc:
-        adapter.log("error", f"no valid PE headers at {address:#x}: {exc}")
-        if adapter.ui_enabled():
-            adapter.show_message(MENU, f"No valid PE headers at {address:#x}:\n{exc}", error=True)
-        return None
-    for warning in summary.warnings:
-        adapter.log("warn", warning)
-    adapter.log("info", f"PE{summary.bitness} headers at {address:#x}: {len(summary.defined)} structures typed, "
-                        f"{len(summary.symbols)} symbols defined")
-    notes = [f"Layout: {'memory image' if mapped else 'file'}."]
-    if summary.pdb:
-        notes.append(f"PDB: {summary.pdb}.")
-    if summary.symbols:
-        notes.append("Run 'Apply ntdll Prototypes' next to type the imports the new symbols name.")
-    text = summary_markdown(
-        f"{MENU}: PE{summary.bitness} headers at {address:#x}",
-        [("Structures typed", len(summary.defined)), ("Symbols defined", len(summary.symbols)),
-         ("Warnings", len(summary.warnings))],
-        summary.warnings + summary.defined + summary.symbols, max_details=500, notes=notes)
-    _report(bv, options, f"{MENU}: PE headers", text)
-    adapter.navigate(bv, address)
-    return summary
+    task = PeHeaderTask(bv, address, mapped, Options.from_settings(bv))
+    task.start()
+    return task
 
 
 def _layout_choices() -> List[Tuple[str, int]]:

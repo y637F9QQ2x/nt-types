@@ -5,10 +5,11 @@ builds below, :mod:`build_layouts` holds the definitions that differ: the PEB,
 TEB, loader and process-parameter structures (64-bit and WoW64/32-bit), the
 KPCR with the head of the processor block, ``KUSER_SHARED_DATA`` and the
 embedded structures whose members moved (``GDI_TEB_BATCH``,
-``XSTATE_CONFIGURATION``).  Their member offsets come from the public symbols
-of each build (as published by the Vergilius Project); the tests check every
-member against ``tests/data/build_layouts.json``.  Every other bundled type has
-the same layout in all of these builds.
+``XSTATE_CONFIGURATION``).  Their member names, offsets, sizes and bit widths come
+from the public symbols of each build as the Vergilius Project renders them (its
+C code is offered under CC0; see THIRD_PARTY_NOTICES.md); the tests check every member
+against ``tests/data/build_layouts.json.gz``.  Every other bundled type has the
+same layout in all of these builds.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Every bundled prototype against the export tables of Windows 11 24H2 ntdll.dll (tests/data/ntdll_exports.json).
+"""Every bundled prototype against the export tables of Windows 11 24H2 ntdll.dll (tests/data/ntdll_exports.json.gz).
 
 The fixture holds the export names of the x64 and the x86 (SysWOW64) ntdll.dll and,
 for each x86 export, the calling convention and argument size its decorated public
@@ -7,6 +7,7 @@ A wrong ``__stdcall`` argument count would corrupt stack-pointer analysis in
 every caller, so every measurable prototype is checked here.
 """
 
+import gzip
 import json
 from pathlib import Path
 
@@ -15,7 +16,8 @@ import pytest
 from nt_types.core import ntdll_api as API
 from nt_types.core import prototypes as P
 
-FIXTURE = json.loads((Path(__file__).parent / "data" / "ntdll_exports.json").read_text(encoding="utf-8"))
+FIXTURE = json.loads(gzip.decompress((Path(__file__).parent / "data" / "ntdll_exports.json.gz").read_bytes())
+                     .decode("utf-8"))
 X64 = frozenset(FIXTURE["x64"])
 X86 = FIXTURE["x86"]
 NAMES = sorted(P.PROTOTYPES)

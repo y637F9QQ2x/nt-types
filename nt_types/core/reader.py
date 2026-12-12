@@ -17,15 +17,15 @@ def as_bytes(data: BytesLike, *, limit: int, what: str = "input") -> bytes:
     ``TypeError`` is raised for objects that are not bytes-like: that is a
     programming error, not malformed input.
     """
-    if isinstance(data, bytes):
-        buf = data
-    elif isinstance(data, (bytearray, memoryview)):
-        buf = bytes(data)
+    if isinstance(data, memoryview):
+        size = data.nbytes
+    elif isinstance(data, (bytes, bytearray)):
+        size = len(data)
     else:
         raise TypeError(f"{what} must be bytes-like, not {type(data).__name__}")
-    if len(buf) > limit:
-        raise ParseError(f"{what} is {len(buf):#x} bytes; the hard cap is {limit:#x}")
-    return buf
+    if size > limit:  # checked before any copy: an oversized input is never duplicated
+        raise ParseError(f"{what} is {size:#x} bytes; the hard cap is {limit:#x}")
+    return data if isinstance(data, bytes) else bytes(data)
 
 
 class ByteReader:
@@ -152,6 +152,8 @@ class SourceReader(ByteReader):
         while position < end:
             index, within = divmod(position, self.PAGE)
             chunk = self._page(index)[within:within + (end - position)]
+            if not chunk:  # an evicted page came back shorter (live memory): never loop on it
+                raise ParseError(f"bytes at {position:#x} became unreadable while they were read")
             out += chunk
             position += len(chunk)
         return bytes(out)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import difflib
+import json
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Callable, Dict, Iterator, List, Optional, Sequence, Set, Tuple
@@ -29,6 +30,8 @@ __all__ = [
     "PrototypeTarget",
     "RemovalSummary",
     "ResolvedPointerSummary",
+    "STATE_KEY",
+    "STATE_VERSION",
     "SYSCALL_TAG",
     "SharedDataResult",
     "TypeImportError",
@@ -51,7 +54,6 @@ __all__ = [
     "is_default_name",
     "log",
     "navigate",
-    "raw_file_bytes",
     "remove_annotations",
     "run_on_main_thread",
     "show_message",
@@ -64,9 +66,13 @@ __all__ = [
 ]
 
 LOGGER_NAME = "NT Types"
-#: View metadata: names of the types this plugin defined (they may be replaced on a later import).
+#: View metadata: versioned JSON state, ``{"format": "nt-types-state", "version": 1, "defined_types": [...]}``
+#: (``defined_types``: the types this plugin defined; they may be replaced on a later import).
+STATE_KEY = "nt_types.state"
+STATE_VERSION = 1
+_STATE_FORMAT = "nt-types-state"
+#: Older view metadata: a plain list of the defined type names.  Still read (as version 0), never written.
 METADATA_KEY = "nt_types.defined_types"
-MAX_RAW_FILE = 256 * 1024 * 1024
 SHARED_DATA_SIZE = 0x1000
 SHARED_DATA_NAME = "SharedUserData"
 ACCESS_TAG = "NT Types: FS/GS access"
@@ -212,15 +218,6 @@ def view_is_x86(bv) -> bool:
     return _arch_bitness(getattr(bv, "arch", None)) is not None
 
 
-def raw_file_bytes(bv, limit: int = MAX_RAW_FILE) -> bytes:
-    """The bytes of the file behind ``bv`` (its parent raw view when there is one)."""
-    raw = getattr(bv, "parent_view", None) or bv
-    length = raw.end - raw.start
-    if length > limit:
-        raise ValueError(f"the file is {length:#x} bytes; at most {limit:#x} are read")
-    return bytes(raw.read(raw.start, length) or b"")
-
-
 def _source(view, address: int) -> SourceReader:
     end = getattr(view, "end", address)
     return SourceReader(lambda offset, length: view.read(address + offset, length), max(end - address, 0))
@@ -230,8 +227,13 @@ def image_kind(bv) -> str:
     """``"user"``, ``"kernel"`` or ``"no_teb"`` for the PE image behind ``bv``; ``"user"`` when it is no PE.
 
     The headers are read from the file of a PE view, or from ``bv.start`` of any
-    other view that begins with ``MZ`` (a raw or mapped dump of a driver).
+    other view that begins with ``MZ`` (a raw or mapped dump of a driver).  ELF
+    and Mach-O views are ``"no_teb"``: their FS/GS hold thread-local storage
+    or per-CPU data, not a TEB or KPCR.  Only the DLL names of the imports are
+    read (no thunk table is walked).
     """
+    if getattr(bv, "view_type", "") in ("ELF", "Mach-O"):
+        return "no_teb"
     if getattr(bv, "view_type", "") == "PE":
         raw = getattr(bv, "parent_view", None) or bv
         candidates = [(raw, raw.start, False)]
@@ -244,7 +246,7 @@ def image_kind(bv) -> str:
             source = _source(view, start)
             image = pe.parse_headers(source)
             try:
-                imports = pe.parse_imports(source, image, mapped=mapped)
+                imports = pe.parse_imports(source, image, mapped=mapped, thunks=False)
             except ParseError:
                 if image.subsystem in pe.NO_TEB_SUBSYSTEMS or image.subsystem == pe.SUBSYSTEM_NATIVE:
                     imports = ()
@@ -365,19 +367,64 @@ def _parse_bundle(bv, names: Sequence[str], bitness: int,
     raise TypeImportError("Binary Ninja rejected the NT type definitions:\n" + "\n".join(failures))
 
 
-def _defined_by_us(bv) -> set:
+def _query(bv, key: str):
+    """``bv``'s metadata under ``key``; ``None`` when there is none (or the API fails)."""
     query = getattr(bv, "query_metadata", None)
     try:
-        value = query(METADATA_KEY) if callable(query) else None
-    except (KeyError, Exception):
-        value = None
-    return {str(v) for v in value} if isinstance(value, (list, tuple)) else set()
+        return query(key) if callable(query) else None
+    except Exception:  # KeyError when the key is absent; anything else counts as absent too
+        return None
+
+
+def _read_state(raw) -> Tuple[Set[str], bool]:
+    """``(defined_types, newer)`` of the versioned state.
+
+    Missing or corrupt data, another format and an unknown older version count
+    as empty (logged at debug level).  State written by a newer version of the
+    plugin counts as empty too, but ``newer`` is True: it is then never
+    overwritten, so that the newer version finds it unchanged after an upgrade.
+    """
+    if raw is None:
+        return set(), False
+    try:
+        state = json.loads(raw) if isinstance(raw, (str, bytes, bytearray)) else None
+    except (ValueError, RecursionError) as exc:  # json.JSONDecodeError, undecodable bytes, absurd nesting
+        log("debug", f"ignoring unreadable {STATE_KEY} metadata: {exc}")
+        return set(), False
+    version = state.get("version") if isinstance(state, dict) else None
+    if not isinstance(state, dict) or state.get("format") != _STATE_FORMAT or not isinstance(version, int) \
+            or isinstance(version, bool):
+        log("debug", f"ignoring {STATE_KEY} metadata that is not nt-types state")
+        return set(), False
+    if version != STATE_VERSION:
+        log("debug", f"ignoring {STATE_KEY} metadata of version {version} (this version reads {STATE_VERSION})")
+        return set(), version > STATE_VERSION
+    names = state.get("defined_types")
+    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+        log("debug", f"ignoring {STATE_KEY} metadata without a list of type names")
+        return set(), False
+    return set(names), False
+
+
+def _defined_by_us(bv) -> Set[str]:
+    """Names of the types this plugin defined in ``bv``: the versioned state plus the older plain list."""
+    names, _newer = _read_state(_query(bv, STATE_KEY))
+    legacy = _query(bv, METADATA_KEY)  # version 0: a plain list, carried over into the versioned state
+    if isinstance(legacy, (list, tuple)):
+        names |= {str(v) for v in legacy}
+    return names
 
 
 def _remember(bv, names: Sequence[str]) -> None:
     store = getattr(bv, "store_metadata", None)
-    if callable(store):
-        store(METADATA_KEY, sorted(_defined_by_us(bv) | set(names)))
+    if not callable(store):
+        return
+    if _read_state(_query(bv, STATE_KEY))[1]:
+        log("debug", f"{STATE_KEY} metadata of a newer version of this plugin left unchanged")
+        return
+    state = {"format": _STATE_FORMAT, "version": STATE_VERSION,
+             "defined_types": sorted(_defined_by_us(bv) | set(names))}
+    store(STATE_KEY, json.dumps(state))
 
 
 def _expected_sizes(names: Sequence[str], bitness: int, build: str = DEFAULT_BUILD) -> Dict[str, int]:
@@ -504,6 +551,7 @@ class PrototypeSummary:
     replaced_platform_types: List[str] = field(default_factory=list)
     details: List[str] = field(default_factory=list)
     kept_details: List[str] = field(default_factory=list)
+    cancelled: bool = False
 
 
 def _symbol_names(sym) -> List[str]:
@@ -523,18 +571,31 @@ def _resolve_any(names: Sequence[str]) -> Optional[Tuple[str, str]]:
     return None
 
 
-def collect_prototype_targets(bv) -> List[PrototypeTarget]:
-    """Functions and import address-table entries whose names have a bundled prototype."""
+def collect_prototype_targets(bv, *, cancelled: Callable[[], bool] = lambda: False,
+                              progress: Callable[[int, int], None] = lambda done, total: None
+                              ) -> List[PrototypeTarget]:
+    """Functions and import address-table entries whose names have a bundled prototype.
+
+    ``cancelled`` is polled per function; once it returns true, the targets
+    found so far are returned (and the import symbols are not looked at).
+    """
     targets: List[PrototypeTarget] = []
     seen = set()
-    for func in list(getattr(bv, "functions", None) or []):
+    functions = list(getattr(bv, "functions", None) or [])
+    total = len(functions)
+    stopped = False
+    for done, func in enumerate(functions):
+        if cancelled():
+            stopped = True
+            break
+        progress(done, total)
         names = [getattr(func, "name", "")] + _symbol_names(getattr(func, "symbol", None))
         hit = _resolve_any([n for n in names if n])
         if hit is not None and func.start not in seen:
             seen.add(func.start)
             targets.append(PrototypeTarget("function", func.start, hit[0], hit[1], func))
     getter = getattr(bv, "get_symbols_of_type", None)
-    if callable(getter):
+    if callable(getter) and not stopped:
         for sym in getter(bn.SymbolType.ImportAddressSymbol) or []:
             hit = _resolve_any(_symbol_names(sym))
             if hit is not None and sym.address not in seen:
@@ -654,7 +715,9 @@ def _stack_adjustment(func) -> Optional[int]:
 
 
 def apply_prototypes(bv, targets: Sequence[PrototypeTarget], bitness: int, *,
-                     overwrite: bool = False, build: str = DEFAULT_BUILD) -> PrototypeSummary:
+                     overwrite: bool = False, build: str = DEFAULT_BUILD,
+                     cancelled: Callable[[], bool] = lambda: False,
+                     progress: Callable[[int, int], None] = lambda done, total: None) -> PrototypeSummary:
     """Give functions their prototype and import slots a pointer-to-prototype type, in one undo step.
 
     Functions with a user type and imports that already point to a function
@@ -662,17 +725,27 @@ def apply_prototypes(bv, targets: Sequence[PrototypeTarget], bitness: int, *,
     targets that already carry exactly the bundled type count as up to date.
     Exports only the other bitness has (``ARCH_ONLY``) are skipped, and on x86
     a function whose ``ret N`` does not match the prototype is reported, not
-    typed (a name collision with another function).
+    typed (a name collision with another function).  ``cancelled`` is polled
+    per target; the summary then says ``cancelled`` and counts the targets
+    handled before.
     """
     summary = PrototypeSummary()
     if not targets:
         return summary
+    if cancelled():  # not even the support types
+        summary.cancelled = True
+        return summary
     cache: Dict[str, object] = {}
     hint = "set nt_types.overwritePrototypes to replace it"
+    total = len(targets)
     with _undo_group(bv):
         summary.support_types = ensure_support_types(bv, sorted({t.canonical for t in targets}), bitness,
                                                      summary.replaced_platform_types, build=build)
-        for target in targets:
+        for done, target in enumerate(targets):
+            if cancelled():
+                summary.cancelled = True
+                break
+            progress(done, total)
             label = f"{target.address:#x} {target.kind} {target.symbol}"
             try:
                 other = _other_bitness_only(target.canonical, bitness)
@@ -908,6 +981,7 @@ class ResolvedPointerSummary:
     ntdll: bool = False
     details: List[str] = field(default_factory=list)
     kept_details: List[str] = field(default_factory=list)
+    cancelled: bool = False
 
 
 def _pointer_constant(il) -> Optional[int]:
@@ -966,7 +1040,9 @@ def _ansi_string_name(bv, address: int, bitness: int) -> Optional[str]:
 
 def type_resolved_pointers(bv, functions: Sequence[object], bitness: int, *, syscall_table: str = "none",
                            tags: bool = True, overwrite_variables: bool = False, overwrite_prototypes: bool = False,
-                           build: str = DEFAULT_BUILD) -> ResolvedPointerSummary:
+                           build: str = DEFAULT_BUILD, cancelled: Callable[[], bool] = lambda: False,
+                           progress: Callable[[int, int], None] = lambda done, total: None
+                           ) -> ResolvedPointerSummary:
     """Type the results of ``GetProcAddress``/``LdrGetProcedureAddress`` calls with a constant export name,
     and comment (and tag) direct system-call stubs.
 
@@ -981,15 +1057,27 @@ def type_resolved_pointers(bv, functions: Sequence[object], bitness: int, *, sys
     come from the code references to the resolvers, so only the functions
     that call them are lifted; without that API every function's MLIL is
     scanned.  In ntdll.dll itself the system-call stubs are its own exports,
-    not direct system calls, and are left alone.
+    not direct system calls, and are left alone.  ``cancelled`` is polled per
+    function of the stub pass and per possible resolver call; the summary
+    then says ``cancelled``.  ``progress`` gets ``(done, len(functions))`` in
+    the stub pass and ``(calls looked at, 0)`` in the resolver pass.
     """
     summary = ResolvedPointerSummary()
     ntdll = summary.ntdll = view_is_ntdll(bv)
+    total = len(functions)
     with _undo_group(bv):
-        for func in functions if not ntdll else ():
+        for done, func in enumerate(functions if not ntdll else ()):
+            if cancelled():
+                summary.cancelled = True
+                return summary
+            progress(done, total)
             if function_bitness(func) is not None:
                 _comment_syscall_stub(bv, func, syscall_table, tags, summary)
-        for func, il, following in _resolver_calls(bv, functions):
+        for done, (func, il, following) in enumerate(_resolver_calls(bv, functions)):
+            if cancelled():
+                summary.cancelled = True
+                break
+            progress(done, 0)
             _type_resolver_call(bv, func, il, following, bitness, summary, overwrite_variables=overwrite_variables,
                                 overwrite_prototypes=overwrite_prototypes, build=build)
     return summary
@@ -1416,13 +1504,26 @@ class RemovalSummary:
     functions: int = 0
     comments: int = 0
     tags: int = 0
+    scanned: int = 0
+    cancelled: bool = False
 
 
-def remove_annotations(bv, functions: Sequence[object]) -> RemovalSummary:
-    """Remove this plugin's ``[nt-types]`` comment lines and tags; other comment text stays."""
+def remove_annotations(bv, functions: Sequence[object], *, cancelled: Callable[[], bool] = lambda: False,
+                       progress: Callable[[int, int], None] = lambda done, total: None) -> RemovalSummary:
+    """Remove this plugin's ``[nt-types]`` comment lines and tags; other comment text stays.
+
+    ``functions`` counts the functions that had any; ``scanned`` the functions
+    looked at before ``cancelled`` (polled per function) returned true.
+    """
     summary = RemovalSummary()
+    total = len(functions)
     with _undo_group(bv):
-        for func in functions:
+        for done, func in enumerate(functions):
+            if cancelled():
+                summary.cancelled = True
+                break
+            progress(done, total)
+            summary.scanned += 1
             comments = dict(getattr(func, "comments", None) or {})
             touched = False
             for address, text in comments.items():
@@ -1444,6 +1545,7 @@ def remove_annotations(bv, functions: Sequence[object]) -> RemovalSummary:
                             summary.tags += len(tags_here)
                             touched = True
             summary.functions += touched
+    progress(summary.scanned, total)
     return summary
 
 
@@ -1503,6 +1605,17 @@ class PeSummary:
     symbols: List[str] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
     pdb: Optional[str] = None
+    cancelled: bool = False
+
+
+#: Placements and symbols handled between two polls of ``cancelled`` in :func:`apply_pe_headers`.
+_PE_POLL = 256
+
+
+def _short(text: object, limit: int = 64) -> str:
+    """``text`` for a label: names from the file are cut to ``limit`` characters (an ellipsis marks the cut)."""
+    value = str(text)
+    return value if len(value) <= limit else value[:limit - 1] + "…"
 
 
 def _thunk_array(bits: int, count: int) -> str:
@@ -1515,7 +1628,8 @@ def _module_base(name: Optional[str]) -> str:
 
 
 def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
-                     build: str = DEFAULT_BUILD) -> PeSummary:
+                     build: str = DEFAULT_BUILD, cancelled: Callable[[], bool] = lambda: False,
+                     progress: Callable[[int, int], None] = lambda done, total: None) -> PeSummary:
     """Type the PE headers at ``address`` and every data directory they describe.
 
     Headers and directories are read on demand (a memory dump with gaps
@@ -1525,7 +1639,9 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
     Prototypes`` finds them in raw and mapped dumps; existing symbols are never
     replaced.  In the file layout (``mapped=False``) every symbol is placed at
     the file offset of its RVA; an RVA that no section's file data holds gets
-    no symbol (a warning says so).
+    no symbol (a warning says so).  Names from the file are shortened in the
+    labels.  ``cancelled`` is polled every few hundred placements and
+    symbols; the summary then says ``cancelled`` and lists what was done.
     """
     source = _source(bv, address)
     image = pe.parse_headers(source)
@@ -1570,7 +1686,7 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
         if directory is None:
             return
         place(directory.offset, "struct IMAGE_EXPORT_DIRECTORY", "IMAGE_EXPORT_DIRECTORY")
-        string(directory.dll_name_offset, directory.dll_name, f"export DLL name {directory.dll_name}")
+        string(directory.dll_name_offset, directory.dll_name, f"export DLL name {_short(directory.dll_name)}")
         if directory.address_table is not None:
             place(directory.address_table, f"uint32_t[{directory.number_of_functions}]",
                   f"export address table [{directory.number_of_functions}]")
@@ -1580,8 +1696,8 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
             place(directory.ordinal_table, f"uint16_t[{directory.number_of_names}]",
                   f"export ordinal table [{directory.number_of_names}]")
         for export in directory.exports:
-            string(export.name_offset, export.name, f"export name {export.name}")
-            string(export.forwarder_offset, export.forwarder, f"forwarder {export.forwarder}")
+            string(export.name_offset, export.name, f"export name {_short(export.name)}")
+            string(export.forwarder_offset, export.forwarder, f"forwarder {_short(export.forwarder)}")
             if export.name and export.forwarder is None and export.rva:
                 code_symbol(export.rva, export.name)
 
@@ -1592,7 +1708,7 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
         count = len(descriptors) + 1
         place(descriptors[0].offset, f"struct IMAGE_IMPORT_DESCRIPTOR[{count}]", f"IMAGE_IMPORT_DESCRIPTOR[{count}]")
         for descriptor in descriptors:
-            string(descriptor.name_offset, descriptor.dll_name, f"import DLL name {descriptor.dll_name}")
+            string(descriptor.name_offset, descriptor.dll_name, f"import DLL name {_short(descriptor.dll_name)}")
             _type_thunks(descriptor.thunks, descriptor.original_first_thunk, descriptor.first_thunk,
                          descriptor.dll_name)
 
@@ -1601,11 +1717,11 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
             return
         for table_rva, label in ((lookup_rva, "import lookup table"), (iat_rva, "import address table")):
             offset = image.rva_to_offset(table_rva, mapped=mapped) if table_rva else None
-            place(offset, _thunk_array(bits, len(thunks)), f"{label} of {dll} [{len(thunks) + 1}]")
+            place(offset, _thunk_array(bits, len(thunks)), f"{label} of {_short(dll)} [{len(thunks) + 1}]")
         for thunk in thunks:
             if thunk.hint_name_offset is not None and thunk.name is not None:
-                place(thunk.hint_name_offset, "uint16_t", f"hint of {thunk.name}")
-                string(thunk.hint_name_offset + 2, thunk.name, f"import name {thunk.name}")
+                place(thunk.hint_name_offset, "uint16_t", f"hint of {_short(thunk.name)}")
+                string(thunk.hint_name_offset + 2, thunk.name, f"import name {_short(thunk.name)}")
             name = thunk.name or (f"Ordinal_{_module_base(dll)}_{thunk.ordinal}" if thunk.ordinal is not None
                                   else None)
             if name is not None and thunk.slot_offset is not None:
@@ -1619,7 +1735,8 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
         place(descriptors[0].offset, f"struct IMAGE_DELAYLOAD_DESCRIPTOR[{count}]",
               f"IMAGE_DELAYLOAD_DESCRIPTOR[{count}]")
         for descriptor in descriptors:
-            string(descriptor.name_offset, descriptor.dll_name, f"delay-load DLL name {descriptor.dll_name}")
+            string(descriptor.name_offset, descriptor.dll_name,
+                   f"delay-load DLL name {_short(descriptor.dll_name)}")
             _type_thunks(descriptor.thunks, descriptor.int_rva, descriptor.iat_rva, descriptor.dll_name)
 
     def tls() -> None:
@@ -1658,8 +1775,15 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
             # the Guard* tables hold an RVA plus (GuardFlags >> 28) metadata bytes per entry; SafeSEH plain RVAs
             extra = ((config.get("GuardFlags") or 0) >> 28) & 0xF if table.startswith("Guard") else 0
             stride = 4 + extra
-            place(offset, f"uint32_t[{number}]" if stride == 4 else f"uint8_t[{number * stride}]",
-                  f"{label} [{number}]")
+            length = number * stride
+            # the count comes from the file: type the table only when all of it lies in one stretch of the input
+            end = None if rva is None else image.rva_to_offset(rva + length - 1, mapped=mapped)
+            if offset is None or end != offset + length - 1 or (mapped and rva + length > image.size_of_image) \
+                    or not source.has(offset, length):
+                summary.warnings.append(f"{label} not typed: its {number} entries are not all in the "
+                                        f"{'image' if mapped else 'file'}")
+                continue
+            place(offset, f"uint32_t[{number}]" if stride == 4 else f"uint8_t[{length}]", f"{label} [{number}]")
 
     def debug() -> None:
         entries = pe.parse_debug(source, image, mapped=mapped)
@@ -1674,7 +1798,8 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
                     extra_types.append(text)
                     bases.append("CV_INFO_PDB70")
                 place(entry.codeview.offset, f"struct {name}", "CodeView RSDS record")
-                string(entry.codeview.offset + 0x18, entry.codeview.pdb_name, f"PDB path {entry.codeview.pdb_name}")
+                string(entry.codeview.offset + 0x18, entry.codeview.pdb_name,
+                       f"PDB path {_short(entry.codeview.pdb_name)}")
                 summary.pdb = f"{entry.codeview.pdb_name} {entry.codeview.guid} age {entry.codeview.age}"
 
     def exceptions() -> None:
@@ -1700,18 +1825,19 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
                 place(offset + 16, f"struct IMAGE_RESOURCE_DIRECTORY_ENTRY[{count}]",
                       f"IMAGE_RESOURCE_DIRECTORY_ENTRY[{count}]")
         for offset, length, text in tree.strings:
-            place(offset, "uint16_t", f"length of resource name {text}")
+            place(offset, "uint16_t", f"length of resource name {_short(text)}")
             if length:
-                place(offset + 2, f"wchar16[{length}]", f"resource name {text}")
+                place(offset + 2, f"wchar16[{length}]", f"resource name {_short(text)}")
         for data in tree.data:
             place(data.offset, "struct IMAGE_RESOURCE_DATA_ENTRY",
-                  "IMAGE_RESOURCE_DATA_ENTRY " + "/".join(str(p) for p in data.path))
+                  "IMAGE_RESOURCE_DATA_ENTRY " + "/".join(_short(str(p)) for p in data.path))
 
     def bound() -> None:
         for entry in pe.parse_bound_imports(source, image, mapped=mapped):
-            place(entry.offset, "struct IMAGE_BOUND_IMPORT_DESCRIPTOR", f"bound import {entry.module}")
-            for index in range(entry.forwarder_refs):
-                place(entry.offset + 8 * (index + 1), "struct IMAGE_BOUND_FORWARDER_REF", "bound forwarder")
+            place(entry.offset, "struct IMAGE_BOUND_IMPORT_DESCRIPTOR", f"bound import {_short(entry.module)}")
+            if entry.forwarder_refs:
+                place(entry.offset + 8, f"struct IMAGE_BOUND_FORWARDER_REF[{entry.forwarder_refs}]",
+                      f"bound forwarders of {_short(entry.module or '?')} [{entry.forwarder_refs}]")
 
     def clr() -> None:
         header = pe.parse_clr(source, image, mapped=mapped)
@@ -1736,26 +1862,43 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
 
     needed = sorted({word for _a, text, _l in placements for word in text.replace("[", " ").split()
                      if word in headers.DEFINITIONS} | set(bases))
+    total = len(placements) + (len(new_symbols) if symbols else 0)
+    parsed: Dict[str, object] = {}  # declarator -> type: the same text is parsed once (failures are not cached)
     with _undo_group(bv):
         import_types(bv, needed, bitness=bits, build=build)
         if extra_types:
             result = bv.parse_types_from_string("\n\n".join(extra_types))
             _define(bv, [(str(n), t) for n, t in result.types.items()])
-        for where, text, label in placements:
+        for index, (where, text, label) in enumerate(placements):
+            if index % _PE_POLL == 0:
+                if cancelled():
+                    summary.cancelled = True
+                    break
+                progress(index, total)
             try:
-                type_obj, _ = bv.parse_type_string(_declarator(text))
-                bv.define_user_data_var(where, type_obj)
+                declarator = _declarator(text)
+                if declarator not in parsed:
+                    parsed[declarator], _ = bv.parse_type_string(declarator)
+                bv.define_user_data_var(where, parsed[declarator])
                 summary.defined.append(f"{where:#x} {label}")
             except Exception as exc:  # one placement must not stop the rest
                 summary.warnings.append(f"{where:#x} {label} not typed: {exc}")
-        if symbols:
-            _define_symbols(bv, new_symbols, summary)
+        if symbols and not summary.cancelled:
+            _define_symbols(bv, new_symbols, summary, cancelled, progress, len(placements), total)
     return summary
 
 
-def _define_symbols(bv, new_symbols: Sequence[Tuple[int, str, str]], summary: PeSummary) -> None:
+def _define_symbols(bv, new_symbols: Sequence[Tuple[int, str, str]], summary: PeSummary,
+                    cancelled: Callable[[], bool] = lambda: False,
+                    progress: Callable[[int, int], None] = lambda done, total: None, done: int = 0,
+                    total: int = 0) -> None:
     getter = getattr(bv, "get_symbol_at", None)
-    for where, kind, name in new_symbols:
+    for index, (where, kind, name) in enumerate(new_symbols):
+        if index % _PE_POLL == 0:
+            if cancelled():
+                summary.cancelled = True
+                break
+            progress(done + index, total)
         if callable(getter) and getter(where) is not None:
             continue
         if kind == "import":

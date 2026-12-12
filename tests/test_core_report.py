@@ -91,3 +91,22 @@ def test_markdown_escaping_and_summary():
     assert text.startswith("# T|itle\n\n| | Count |\n|---|---|\n| a\\|b | 1 |\n| c | 2 |\n")
     assert "- item 2\n- ... 2 more\n" in text
     assert R.summary_markdown("T", [("x", 0)]) == "# T\n\n| | Count |\n|---|---|\n| x | 0 |\n"
+
+
+def test_names_from_the_file_cannot_inject_markdown():
+    text = R.summary_markdown("T", [("<i>[n](u)", 1)], ["[x](http://e)<b>\r# h", "a\\b `c`", "plain (text) a_b *c*"],
+                              notes=["note\rmore"])
+    lines = text.splitlines()
+    assert "- \\[x\\](http://e)\\<b\\> # h" in lines  # one list line: no link, no HTML, no heading
+    assert "- a\\\\b \\`c\\`" in lines
+    assert "- plain (text) a_b *c*" in lines  # ordinary text is unchanged
+    assert "| \\<i\\>\\[n\\](u) | 1 |" in lines
+    assert "note more" in lines and not any(line.startswith("# h") for line in lines)
+    assert R.escape_markdown("C:\\pdb\\[x].pdb\r\n") == "C:\\\\pdb\\\\\\[x\\].pdb  "
+
+
+def test_layout_tables_keep_code_spans_unescaped():
+    layout = TypeTable.from_text("struct S { wchar16 Name[260]; uint8_t* __ptr64 P; };").layout("S", 64)
+    assert R.layout_markdown(layout) == (
+        "# S\n\n`struct S`: 0x210 bytes, aligned to 8.\n\n| Offset | Size | Member | Type |\n|---|---|---|---|\n"
+        "| 0x0000 | 0x208 | Name | `wchar16[260]` |\n| 0x0208 | 0x8 | P | `uint8_t* __ptr64` |\n")

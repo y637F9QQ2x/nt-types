@@ -4,6 +4,13 @@ Windows NT structure types (PEB, TEB, loader data, KPCR, CONTEXT, exception,
 security and PE structures), enumerations, ntdll function prototypes and FS/GS
 access annotation for Binary Ninja.
 
+## Installation
+
+Install it from the Extension Manager (`Plugins > Manage Extensions`) once it
+is listed there, or copy (or clone) this repository into the Binary Ninja user
+plugin directory (`Plugins > Open Plugin Folder...`) and restart Binary Ninja.
+It needs Binary Ninja build 10601 or later with Python 3 and no other packages.
+
 ## Typical workflow
 
 1. **Apply ntdll Prototypes**: types every function and import that has the name
@@ -49,12 +56,12 @@ creates the import and export symbols the prototype pass works from.
   head and `KUSER_SHARED_DATA` structures (64-bit and 32-bit, and the embedded
   `GDI_TEB_BATCH` and `XSTATE_CONFIGURATION`) are defined, shown and used for
   FS/GS naming in that build's layout, under the same names. Those layouts come
-  from each build's public kernel symbols as rendered by the Vergilius Project;
-  the tests check every member offset, size and bit width, and check the same
-  rendering of 24H2 against the symbol dump above. The 32-bit loader and
-  process-parameter structures of 11 22H2, for which no 32-bit symbols exist,
-  follow its 64-bit member lists with 32-bit pointers (the rule every x86
-  build with symbols follows, which the tests also check).
+  from each build's public kernel symbols as rendered by the Vergilius Project
+  (CC0, see Prior art); the tests check every member offset, size and bit
+  width, and check the same rendering of 24H2 against the symbol dump above.
+  The 32-bit loader and process-parameter structures of 11 22H2, for which no
+  32-bit symbols exist, follow its 64-bit member lists with 32-bit pointers
+  (the rule every x86 build with symbols follows, which the tests also check).
 - **Aliases.** `PEB`, `PPEB`, `TEB`, `PTEB`, `CONTEXT`, `KPCR`, ... are defined as
   aliases of the structures of the view's bitness (`PEB` = `PEB64` in a 64-bit
   view), unless the view or its platform already has the name.
@@ -130,7 +137,8 @@ creates the import and export symbols the prototype pass works from.
   TLS callbacks get symbols (in the file layout at their file offsets).
 - Each command is one undo step and shows a report (or a message for one-line
   results); **Remove PEB/TEB Annotations** strips the plugin's comment lines and
-  tags again.
+  tags from functions again (the note on the KUSER_SHARED_DATA placeholder
+  segment stays).
 
 ## Commands
 
@@ -148,6 +156,11 @@ All commands are in the `Plugins > NT Types` menu.
 | Apply PE Header Types at Address... | Types the headers and data directories of the image starting at the address and names its imports and exports. Asks whether the image is mapped or a file, except at the start of a PE view. |
 | Show Type Layout... | Shows the member offsets, sizes and types of any bundled structure. |
 | List Bundled Prototypes | Lists every bundled prototype as it is applied in this view. |
+
+Define Native Types, Apply ntdll Prototypes, Annotate PEB/TEB Accesses, Remove
+PEB/TEB Annotations (whole view) and Apply PE Header Types at Address... run in
+the background with progress and Cancel; a cancelled command keeps what it
+had finished, and its report or message says so.
 
 ## Settings
 
@@ -169,7 +182,7 @@ All commands are in the `Plugins > NT Types` menu.
 | `nt_types.windowsBuild` | `24h2` | The Windows build whose structure layouts are defined and used: `7sp1`, `8.1`, `1507`, `1809`, `22h2` or `24h2`. |
 | `nt_types.showReport` | true | Show a report or message after each command. |
 
-## Limits
+## Limitations
 
 Six builds are known (see Older Windows builds); for a build in between, pick
 the nearest one: comments mark every access to a member that the known builds
@@ -179,24 +192,87 @@ updates occasionally add members at the end (24H2 gained
 11 builds is the 24H2 one (no 32-bit Windows 11 kernel exists). System-call
 numbers differ between builds and are named only for 24H2.
 
+In ELF and Mach-O views, image mode `auto` assumes that FS/GS point at neither
+a TEB nor a KPCR (they hold thread-local storage or per-CPU data there), so
+nothing is annotated; set NT Types > Image mode to `user` or `kernel` to
+annotate such code anyway.
+
+The PE parser trusts no size or count in the file and caps its work. A data
+directory beyond a cap (for example more than 65,536 exports, more than 65,536
+imported functions in the import or delay-load descriptors, or a resource tree
+with more than 16,384 entries or 1,048,576 characters of names) is not typed,
+and the report says why; base relocations beyond 65,536 blocks are left out.
+
+## Prior art
+
+This extension is a modest helper that stands on the long, careful work of
+others, and we are sincerely grateful to them:
+
+- [phnt](https://github.com/winsiderss/phnt) by Winsider Seminars & Solutions
+  (MIT) is a carefully maintained collection of native API headers that much
+  of the Windows reverse-engineering community relies on. Most of the bundled
+  ntdll prototypes, the type definitions they use and two flag enumerations
+  are converted from its headers; its copyright and license notice is
+  reproduced in `THIRD_PARTY_NOTICES.md`.
+- The [Vergilius Project](https://www.vergiliusproject.com) renders the kernel
+  structures of many Windows builds from Microsoft's public symbols and offers
+  that C code under Creative Commons Zero (CC0). The layouts of the older
+  builds (Windows 7 SP1 to 11 22H2) reproduce only member names, offsets,
+  sizes and bit widths from its pages.
+- Microsoft's public symbols, the Windows SDK headers and the Windows
+  documentation are where these structures and values are defined; only the
+  facts needed for interoperability are recorded here.
+- Binary Ninja's bundled Windows type libraries and platform types (Vector 35)
+  type the documented Win32 API, and they take precedence: a Windows type is
+  defined only when neither the view nor its platform has it, or when the
+  platform's definition is smaller than the bundled one (the report lists each
+  such case). This extension only tries to fill a few gaps around the
+  undocumented ntdll native API, the build-specific PEB/TEB/KPCR layouts and
+  FS/GS accesses.
+- In this suite, [Windows Syscall Resolver](https://github.com/y637F9QQ2x/syscall-resolver)
+  ("Resolve direct and indirect NT syscalls by build") handles system-call
+  stubs in much more depth (indirect and hooked stubs, per-build tables), and
+  [API Typer](https://github.com/y637F9QQ2x/api-typer) ("Name and type
+  runtime-resolved APIs automatically") handles runtime-resolved APIs far more
+  broadly; the system-call comments and `GetProcAddress` typing here are small
+  conveniences next to them.
+
+No code from these projects is used; this implementation follows the public
+Windows documentation, the Windows SDK headers and Microsoft's public symbols.
+What it takes from the projects above is reference data, under their licenses:
+the declarations converted from phnt's headers (MIT) and the layout facts from
+the Vergilius Project (CC0). This extension is not affiliated with or endorsed
+by Winsider Seminars & Solutions, the Vergilius Project, Microsoft or Vector 35.
+
 ## Development
 
 ```
-python -m pip install pytest
-python -m pytest tests/
+python -m pip install pytest "coverage[toml]"
+python -m coverage run -m pytest tests/
+python -m coverage report
 ```
 
-The tests need only the standard library and pytest. Binary Ninja is replaced
-by a stub of its Python API (`tests/fake_binaryninja`). `tests_real/` holds
-optional tests that run the bundled headers through the real Binary Ninja type
-parser (`python -m pytest tests_real` with Binary Ninja's `python` directory on
-`PYTHONPATH`); they are skipped without a headless-capable license. The
-`nt_types/core` package is standard-library only and holds the C header model,
-structure layouts, enumerations, prototypes, the x86/x64 FS/GS decoder, the
-system-call stub detector and the PE parser. The data files in `tests/data`
-record the symbol and export data the tests compare against.
+The tests need only the standard library and pytest; the coverage report
+fails below 90 % line and branch coverage of `nt_types/core`. Binary Ninja is
+replaced by a stub of its Python API (`tests/fake_binaryninja`). `tests_real/`
+holds optional tests that run the bundled headers through the real Binary
+Ninja type parser (`python -m pytest tests_real` with Binary Ninja's `python`
+directory on `PYTHONPATH`); they are skipped without a headless-capable
+license. The `nt_types/core` package is standard-library only and holds the C
+header model, structure layouts, enumerations, prototypes, the x86/x64 FS/GS
+decoder, the system-call stub detector and the PE parser. The data files in
+`tests/data` record the symbol and export data the tests compare against;
+`tests/data/PROVENANCE.md` describes where each one comes from.
+
+| Variable | Effect |
+|---|---|
+| `BN_PYTHON_DIR` | Binary Ninja's `python` directory: `tests/test_api_conformance.py` compares the stub with its sources (the usual install locations are tried without it; the test is skipped when none is found). |
 
 ## License
 
-MIT License, Copyright (c) 2026 Kazuma Matsumoto. See `LICENSE`.
-Third-party data: see `THIRD_PARTY_NOTICES.md`.
+The bundled prototypes and type definitions converted from phnt are used under
+the MIT License of Winsider Seminars & Solutions, Inc., and the older-build
+layouts follow the Vergilius Project's CC0 rendering of Microsoft's public
+symbols; the notices are in `THIRD_PARTY_NOTICES.md`.
+
+MIT, see [LICENSE](LICENSE).

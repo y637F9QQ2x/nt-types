@@ -19,7 +19,12 @@ import re
 from contextlib import contextmanager
 from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tuple
 
-# --------------------------------------------------------------------------- enums (values copied from enums.py)
+#: Marks this module as the test stand-in (tests/conftest.py asserts it).
+FAKE = True
+
+# --------------------------------------------------------------------------- enums
+# Member names and values match the public API's binaryninja/enums.py (Vector 35's binaryninja-api, MIT), as an
+# interface has to; tests/test_api_conformance.py compares them with a local installation.
 
 
 class SegmentFlag(enum.IntFlag):

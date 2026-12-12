@@ -23,7 +23,8 @@ directory itself is not backed by the input.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, Iterable, List, Optional, Set, Tuple, Union
+from types import MappingProxyType
+from typing import Dict, Iterable, List, Mapping, Optional, Set, Tuple, Union
 
 from .errors import ParseError
 from .reader import ByteReader, BytesLike, SourceReader, as_bytes
@@ -61,6 +62,7 @@ __all__ = [
     "MAX_INPUT",
     "MAX_SECTIONS",
     "MAX_THUNKS",
+    "MAX_TOTAL_THUNKS",
     "NO_TEB_SUBSYSTEMS",
     "PeHeaders",
     "RelocationBlock",
@@ -91,6 +93,8 @@ MAX_SECTIONS = 96
 MAX_EXPORTS = 0x10000
 MAX_IMPORT_DESCRIPTORS = 4096
 MAX_THUNKS = 0x4000
+#: Imported functions per parse_imports/parse_delay_imports call, over all descriptors (they may share one table).
+MAX_TOTAL_THUNKS = 0x10000
 MAX_NAME = 512
 MAX_LFANEW = 0x10000000
 MAX_TLS_CALLBACKS = 1024
@@ -98,6 +102,8 @@ MAX_DEBUG_ENTRIES = 64
 MAX_RELOCATION_BLOCKS = 0x10000
 MAX_RESOURCE_NODES = 0x4000
 MAX_RESOURCE_DEPTH = 8
+#: Characters of all resource name strings together (each string offset is decoded once).
+MAX_RESOURCE_STRING_CHARS = 0x100000
 MAX_CERTIFICATES = 64
 MAX_BOUND_IMPORTS = 1024
 DIRECTORY_EXPORT = 0
@@ -120,8 +126,8 @@ NO_TEB_SUBSYSTEMS = frozenset({10, 11, 12, 13, 16})
 KERNEL_MODULES = frozenset({"ntoskrnl.exe", "ntkrnlpa.exe", "ntkrnlmp.exe", "ntkrpamp.exe", "hal.dll",
                             "kdcom.dll", "ci.dll", "clfs.sys", "fltmgr.sys", "ndis.sys", "netio.sys",
                             "wdfldr.sys", "ksecdd.sys", "cng.sys", "tm.sys", "pshed.dll", "bootvid.dll"})
-_MAGIC = {0x10B: 32, 0x20B: 64}
-_DIRECTORIES_AT = {32: 0x60, 64: 0x70}
+_MAGIC: Mapping[int, int] = MappingProxyType({0x10B: 32, 0x20B: 64})
+_DIRECTORIES_AT: Mapping[int, int] = MappingProxyType({32: 0x60, 64: 0x70})
 _MACHINE_AMD64 = 0x8664
 _RSDS = 0x53445352
 _DEBUG_TYPE_CODEVIEW = 2
@@ -532,9 +538,13 @@ def parse_exports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Opti
                            name_table, ordinal_table, dll_name_offset)
 
 
-def _thunks(reader: ByteReader, headers: PeHeaders, lookup_rva: int, slot_rva: int, mapped: bool) -> Tuple[
-        ImportThunk, ...]:
-    """Walk a lookup table (INT) beside its IAT; stops at the terminator or the first unreadable entry."""
+def _thunks(reader: ByteReader, headers: PeHeaders, lookup_rva: int, slot_rva: int, mapped: bool,
+            budget: List[int]) -> Tuple[ImportThunk, ...]:
+    """Walk a lookup table (INT) beside its IAT; stops at the terminator or the first unreadable entry.
+
+    ``budget[0]`` is how many more thunks the whole directory may yield (its
+    descriptors may all share one table); :class:`ParseError` when it runs out.
+    """
     word = headers.pointer_size
     ordinal_flag = 1 << (headers.bitness - 1)
     result: List[ImportThunk] = []
@@ -545,6 +555,9 @@ def _thunks(reader: ByteReader, headers: PeHeaders, lookup_rva: int, slot_rva: i
         value = reader.uint(lookup, word)
         if value == 0:
             break
+        if budget[0] <= 0:
+            raise ParseError(f"more than {MAX_TOTAL_THUNKS} imported functions")
+        budget[0] -= 1
         slot = headers.rva_to_offset(slot_rva + word * index, mapped=mapped)
         if value & ordinal_flag:
             result.append(ImportThunk(slot_rva + word * index, slot, lookup, ordinal=value & 0xFFFF))
@@ -562,12 +575,16 @@ def _thunks(reader: ByteReader, headers: PeHeaders, lookup_rva: int, slot_rva: i
     return tuple(result)
 
 
-def parse_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tuple[ImportDescriptor, ...]:
+def parse_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool,
+                  thunks: bool = True) -> Tuple[ImportDescriptor, ...]:
     """Import descriptors up to (not including) the all-zero terminator; ``()`` without an import directory.
 
     Each descriptor carries its thunks, named by the import lookup table
     (``OriginalFirstThunk``, or ``FirstThunk`` when that is 0: in a memory
     image the IAT holds resolved addresses, so only a lookup table names them).
+    At most :data:`MAX_TOTAL_THUNKS` thunks are read in all.  With
+    ``thunks=False`` no lookup table is walked and every descriptor's
+    ``thunks`` is ``()`` (enough for the DLL names).
     """
     reader = _reader(data)
     rva, _size = headers.directory(DIRECTORY_IMPORT)
@@ -577,6 +594,7 @@ def parse_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tupl
     if offset is None:
         raise ParseError(f"import directory RVA {rva:#x} is not backed by the input")
     result: List[ImportDescriptor] = []
+    budget = [MAX_TOTAL_THUNKS]
     for index in range(MAX_IMPORT_DESCRIPTORS + 1):
         at = offset + 20 * index
         if not reader.has(at, 20):
@@ -589,19 +607,23 @@ def parse_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tupl
         original, first = reader.u32(at), reader.u32(at + 16)
         dll_name, name_offset = _string_at(reader, headers, reader.u32(at + 12), mapped)
         lookup = original or (first if not mapped else 0)
-        thunks = _thunks(reader, headers, lookup, first, mapped) if lookup else ()
-        result.append(ImportDescriptor(at, dll_name, original, first, reader.u32(at + 4), name_offset, thunks))
+        walked = _thunks(reader, headers, lookup, first, mapped, budget) if lookup and thunks else ()
+        result.append(ImportDescriptor(at, dll_name, original, first, reader.u32(at + 4), name_offset, walked))
     raise ParseError(f"more than {MAX_IMPORT_DESCRIPTORS} import descriptors")
 
 
 def parse_delay_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tuple[DelayImport, ...]:
-    """Delay-load descriptors (``IMAGE_DELAYLOAD_DESCRIPTOR``) with their thunks; ``()`` without the directory."""
+    """Delay-load descriptors (``IMAGE_DELAYLOAD_DESCRIPTOR``) with their thunks; ``()`` without the directory.
+
+    At most :data:`MAX_TOTAL_THUNKS` thunks are read in all.
+    """
     reader = _reader(data)
     found = _directory(reader, headers, DIRECTORY_DELAY_IMPORT, mapped, "delay import directory", 32)
     if found is None:
         return ()
     offset = found[0]
     result: List[DelayImport] = []
+    budget = [MAX_TOTAL_THUNKS]
     for index in range(MAX_IMPORT_DESCRIPTORS):
         at = offset + 32 * index
         if not reader.has(at, 32):
@@ -620,7 +642,7 @@ def parse_delay_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -
 
         name_rva, handle, iat, int_rva = (to_rva(reader.u32(at + 4 * i)) for i in (1, 2, 3, 4))
         dll_name, name_offset = _string_at(reader, headers, name_rva, mapped)
-        thunks = _thunks(reader, headers, int_rva, iat, mapped) if int_rva and iat else ()
+        thunks = _thunks(reader, headers, int_rva, iat, mapped, budget) if int_rva and iat else ()
         result.append(DelayImport(at, dll_name, rva_based, iat, int_rva, handle, name_offset, thunks))
     return tuple(result)
 
@@ -650,7 +672,7 @@ def parse_tls(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Optional
 
 
 #: Load-configuration fields read by :func:`parse_load_config`: name -> (32-bit offset, 64-bit offset, size by bitness).
-_LOAD_CONFIG_FIELDS: Dict[str, Tuple[int, int, bool]] = {
+_LOAD_CONFIG_FIELDS: Mapping[str, Tuple[int, int, bool]] = MappingProxyType({
     "SecurityCookie": (0x3C, 0x58, True), "SEHandlerTable": (0x40, 0x60, True), "SEHandlerCount": (0x44, 0x68, True),
     "GuardCFCheckFunctionPointer": (0x48, 0x70, True), "GuardCFDispatchFunctionPointer": (0x4C, 0x78, True),
     "GuardCFFunctionTable": (0x50, 0x80, True), "GuardCFFunctionCount": (0x54, 0x88, True),
@@ -658,7 +680,7 @@ _LOAD_CONFIG_FIELDS: Dict[str, Tuple[int, int, bool]] = {
     "GuardAddressTakenIatEntryCount": (0x6C, 0xA8, True), "GuardLongJumpTargetTable": (0x70, 0xB0, True),
     "GuardLongJumpTargetCount": (0x74, 0xB8, True), "GuardEHContinuationTable": (0xA4, 0x108, True),
     "GuardEHContinuationCount": (0xA8, 0x110, True),
-}
+})
 
 
 def parse_load_config(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Optional[LoadConfig]:
@@ -720,10 +742,15 @@ def parse_exceptions(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> O
     if found is None:
         return None
     offset, _rva, size = found
-    count = size // 12
-    while count and not reader.has(offset, 12 * count):
-        count //= 2  # partially readable (a dump with a gap): keep the readable prefix, roughly
-    return ExceptionTable(offset, count)
+    # partially readable (a dump with a gap): keep exactly the readable prefix (has() is monotone in length)
+    low, high = 0, size // 12
+    while low < high:
+        mid = (low + high + 1) // 2
+        if reader.has(offset, 12 * mid):
+            low = mid
+        else:
+            high = mid - 1
+    return ExceptionTable(offset, low)
 
 
 def parse_relocations(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tuple[RelocationBlock, ...]:
@@ -748,7 +775,11 @@ def parse_relocations(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> 
 
 
 def parse_resources(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Optional[ResourceTree]:
-    """The resource tree: every directory, name string and data entry (offsets relative to the input)."""
+    """The resource tree: every directory, name string and data entry (offsets relative to the input).
+
+    Each name string is decoded once, however many entries name it, and the
+    strings hold at most :data:`MAX_RESOURCE_STRING_CHARS` characters in all.
+    """
     reader = _reader(data)
     found = _directory(reader, headers, DIRECTORY_RESOURCE, mapped, "resource directory", 16)
     if found is None:
@@ -758,6 +789,8 @@ def parse_resources(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Op
     strings: List[Tuple[int, int, str]] = []
     data_entries: List[ResourceData] = []
     visited: Set[int] = set()
+    decoded: Dict[int, str] = {}
+    chars = 0
     pending: List[Tuple[int, int, Tuple[Union[int, str], ...]]] = [(base, 0, ())]
     nodes = 0
     while pending:
@@ -778,12 +811,18 @@ def parse_resources(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Op
             key: Union[int, str] = name & 0xFFFF
             if name & 0x80000000:
                 string_at = base + (name & 0x7FFFFFFF)
-                if reader.has(string_at, 2):
+                text = decoded.get(string_at)
+                if text is None and reader.has(string_at, 2):
                     length = reader.u16(string_at)
                     if reader.has(string_at + 2, 2 * length):
+                        chars += length
+                        if chars > MAX_RESOURCE_STRING_CHARS:
+                            raise ParseError(f"resource names hold more than {MAX_RESOURCE_STRING_CHARS} characters")
                         text = reader.bytes_at(string_at + 2, 2 * length).decode("utf-16-le", errors="replace")
+                        decoded[string_at] = text
                         strings.append((string_at, length, text))
-                        key = text
+                if text is not None:
+                    key = text
             child = base + (target & 0x7FFFFFFF)
             if target & 0x80000000:
                 pending.append((child, depth + 1, path + (key,)))
@@ -796,20 +835,33 @@ def parse_resources(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Op
 
 
 def parse_bound_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tuple[BoundImport, ...]:
-    """``IMAGE_BOUND_IMPORT_DESCRIPTOR`` entries (the directory lives in the headers)."""
+    """``IMAGE_BOUND_IMPORT_DESCRIPTOR`` entries (the directory lives in the headers).
+
+    Parsing stops at the end of the directory when its ``Size`` is given, and
+    a descriptor's forwarder-reference count is cut to the references that fit
+    in the directory (in the input without a ``Size``); it is 0 when they
+    cannot be read.
+    """
     reader = _reader(data)
     found = _directory(reader, headers, DIRECTORY_BOUND_IMPORT, mapped, "bound import directory", 8)
     if found is None:
         return ()
-    base = found[0]
+    base, _rva, size = found
+    end = base + size if size else None
     result: List[BoundImport] = []
     at = base
     for _ in range(MAX_BOUND_IMPORTS):
+        if end is not None and at + 8 > end:
+            break
         if not reader.has(at, 8):
             break
         stamp, name_offset, refs = reader.u32(at), reader.u16(at + 4), reader.u16(at + 6)
         if stamp == 0 and name_offset == 0:
             break
+        limit = ((end if end is not None else reader.size) - at) // 8 - 1
+        refs = max(0, min(refs, limit))
+        if refs and not reader.has(at + 8, 8 * refs):
+            refs = 0
         try:
             module: Optional[str] = _text(reader.cstring(base + name_offset, MAX_NAME))
         except ParseError:

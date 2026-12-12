@@ -2,6 +2,7 @@
 
 import dataclasses
 import struct
+import tracemalloc
 
 import pytest
 
@@ -189,6 +190,87 @@ def test_resource_tree_loops_and_caps(monkeypatch):
     monkeypatch.setattr(pe, "MAX_RESOURCE_NODES", 1)
     with pytest.raises(ParseError, match="nodes"):
         pe.parse_resources(built.file, pe.parse_headers(built.file), mapped=False)
+
+
+def _named_entries(name_offsets, string_blob, string_at):
+    """A root directory whose named entries point at ``name_offsets`` and all at one data entry."""
+    count = len(name_offsets)
+    data_at = 16 + 8 * count
+    root = struct.pack("<IIHHHH", 0, 0, 4, 0, count, 0)
+    root += b"".join(struct.pack("<II", 0x80000000 | offset, data_at) for offset in name_offsets)
+    root += struct.pack("<IIII", 0x1234, 0x10, 0, 0)
+    assert len(root) <= string_at
+    return root.ljust(string_at, b"\x00") + string_blob
+
+
+def test_a_resource_name_shared_by_every_entry_is_decoded_once():
+    count = pe.MAX_RESOURCE_NODES - 1  # the most entries one directory may have
+    string_at = 16 + 8 * count + 16
+    blob = _named_entries([string_at] * count, struct.pack("<H", 0xFFFF) + b"\xff" * 0x1FFFE, string_at)
+    built = synth.build_pe(64, directories=lambda put, base: {pe.DIRECTORY_RESOURCE: (put(blob), len(blob))})
+    headers = pe.parse_headers(built.file)
+    tracemalloc.start()
+    try:
+        tree = pe.parse_resources(built.file, headers, mapped=False)
+        _current, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert len(tree.strings) == 1 and tree.strings[0][1] == 0xFFFF  # each offset appears once
+    assert len(tree.strings[0][2]) == 0xFFFF and len(tree.data) == 1 and tree.data[0].path == (tree.strings[0][2],)
+    assert peak < 32 * 1024 * 1024  # one 64 Ki-character string, not 16383 of them (2 GB)
+
+
+def test_resource_names_at_overlapping_offsets_are_capped():
+    count = pe.MAX_RESOURCE_NODES - 1
+    string_at = 16 + 8 * count + 16
+    region = b"\xff" * (2 * count + 2 + 0x1FFFE)  # every even offset reads another 65535-character name
+    blob = _named_entries([string_at + 2 * i for i in range(count)], region, string_at)
+    built = synth.build_pe(64, directories=lambda put, base: {pe.DIRECTORY_RESOURCE: (put(blob), len(blob))})
+    with pytest.raises(ParseError, match=f"more than {pe.MAX_RESOURCE_STRING_CHARS} characters"):
+        pe.parse_resources(built.file, pe.parse_headers(built.file), mapped=False)
+
+
+def _bound(put, entries, size=None, tail=b""):
+    blob = b"".join(entries) + tail
+    return {pe.DIRECTORY_BOUND_IMPORT: (put(blob), len(blob) if size is None else size)}
+
+
+def test_bound_import_forwarder_counts_are_checked():
+    # an 8-byte directory claiming 65535 forwarder references
+    lone = synth.build_pe(64, directories=lambda put, base: _bound(put, [struct.pack("<IHH", 1, 0, 0xFFFF)]))
+    assert [b.forwarder_refs for b in pe.parse_bound_imports(lone.file, pe.parse_headers(lone.file),
+                                                             mapped=False)] == [0]
+    # a well-formed directory: two references and the terminator
+    names = b"bound.dll\x00one.dll\x00two.dll\x00"
+    entries = [struct.pack("<IHH", 0x1111, 32, 2), struct.pack("<IHH", 0x2222, 42, 0),
+               struct.pack("<IHH", 0x3333, 50, 0), bytes(8)]
+    good = synth.build_pe(64, directories=lambda put, base: _bound(put, entries, tail=names))
+    parsed = pe.parse_bound_imports(good.file, pe.parse_headers(good.file), mapped=False)
+    assert [(b.module, b.forwarder_refs) for b in parsed] == [("bound.dll", 2)]
+    # descriptors beyond the directory's Size are not parsed
+    two = [struct.pack("<IHH", 0x1111, 24, 0), struct.pack("<IHH", 0x2222, 34, 0), bytes(8)]
+    cut = synth.build_pe(64, directories=lambda put, base: _bound(put, two, size=8,
+                                                                  tail=b"bound.dll\x00forward.dll\x00"))
+    assert [b.module for b in pe.parse_bound_imports(cut.file, pe.parse_headers(cut.file), mapped=False)] == [
+        "bound.dll"]
+    # references that would run past the directory are cut to what it holds
+    over = [struct.pack("<IHH", 0x1111, 24, 5), struct.pack("<IHH", 0x2222, 34, 0)]
+    short = synth.build_pe(64, directories=lambda put, base: _bound(put, over, size=16,
+                                                                    tail=bytes(8) + b"bound.dll\x00"))
+    assert [b.forwarder_refs for b in pe.parse_bound_imports(short.file, pe.parse_headers(short.file),
+                                                             mapped=False)] == [1]
+
+
+def test_exception_table_keeps_exactly_the_readable_prefix():
+    entries = 1001
+    built = synth.build_pe(64, directories=lambda put, base: {
+        pe.DIRECTORY_EXCEPTION: (put(struct.pack("<III", 0x1000, 0x1010, 0x1000) * entries), 12 * entries)})
+    headers = pe.parse_headers(built.image)
+    full = pe.parse_exceptions(built.image, headers, mapped=True)
+    assert full.count == entries  # a fully readable table is unchanged
+    gap = full.offset + 12 * 1000  # one entry short of the table: the rest of that page is unreadable
+    reader = SourceReader(_Gapped(built.image, gap), len(built.image))
+    assert pe.parse_exceptions(reader, headers, mapped=True).count == 1000  # halving would keep only 500
 
 
 def test_va_based_delay_descriptor_and_unreadable_tls_callbacks():

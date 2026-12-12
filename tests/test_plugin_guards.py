@@ -121,7 +121,7 @@ def test_other_commands_import_the_build_layouts():
     P.apply_ntdll_prototypes(view)
     built = synth.build_pe(64, imports=[("ntdll.dll", ["NtClose"])])
     pe_view = bn.BinaryView(built.image, start=0x400000, view_type="PE")
-    assert P.apply_pe_headers_command(pe_view, 0x400000) is not None
+    assert P.apply_pe_headers_command(pe_view, 0x400000).summary is not None
     texts = [text for _kind, text in bn.PARSES if "struct PEB64\n{" in text]
     assert texts and all("Win32ClientProcInfo" not in t for t in texts)  # PEB64 came in the 8.1 layout
 

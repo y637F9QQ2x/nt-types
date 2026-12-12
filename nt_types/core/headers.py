@@ -24,7 +24,7 @@ security, file-information and PE data-directory structures, the enumerations
 of the native API and the PE format (``kind == "enum"``, defined before every
 structure because C has no forward declaration for them) and a few opaque
 kernel types (``opaque``: only declared).  Their layouts are checked against
-tests/data/pdb_layouts_ext.json.
+tests/data/pdb_layouts_ext.json.gz.
 
 ``HEADERS[(name, bitness)]`` is a self-contained header for one structure
 (forward declarations plus every type it uses), consumable by Binary Ninja's
@@ -38,6 +38,7 @@ definitions of those structures under the same names.
 
 from __future__ import annotations
 
+import functools
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Dict, Iterable, List, Mapping, Optional, Set, Tuple
@@ -114,7 +115,7 @@ def _define_opaque(name: str) -> None:
 # values of the Windows 11 24H2 public symbols (AppXDeploymentClient.pdb compiles the native API
 # headers; its 32- and 64-bit symbols agree).  The PE and flag enumerations are the #define families
 # of the Windows SDK 10.0.26100 headers (winnt.h, wintrust.h, wdm.h, ntdef.h) and of phnt (MIT).  The
-# tests check every value against tests/data/pdb_layouts_ext.json.
+# tests check every value against tests/data/pdb_layouts_ext.json.gz.
 
 _define_enum("PROCESSINFOCLASS", """
 enum PROCESSINFOCLASS : int32_t
@@ -2273,7 +2274,7 @@ struct IMAGE_EXPORT_DIRECTORY
 
 # --------------------------------------------------------------------------- PE data directories, security,
 # file information, API sets: bitness-independent layouts from AppXDeploymentClient.pdb (Windows 11 24H2
-# 10.0.26100.9818) and winnt.h; tests/data/pdb_layouts_ext.json holds the symbol data the tests check.
+# 10.0.26100.9818) and winnt.h; tests/data/pdb_layouts_ext.json.gz holds the symbol data the tests check.
 
 _define("M128A", text="""
 struct M128A
@@ -5048,21 +5049,20 @@ HEADER_TYPES: Mapping[Tuple[str, int], str] = MappingProxyType(
     {(name, bits): _type_for(name, bits) for name in HEADER_NAMES for bits in BITNESSES})
 
 
-_BUILD_DEFINITIONS: Dict[str, Mapping[str, Definition]] = {}
-
-
 def definitions(build: str = _builds.DEFAULT_BUILD) -> Mapping[str, Definition]:
     """Every bundled definition as it is in ``build``: :data:`DEFINITIONS` with that build's overrides."""
-    found = _BUILD_DEFINITIONS.get(build)
-    if found is None:
-        changed = _builds.overrides(build)
-        merged = dict(DEFINITIONS)
-        for name, override in changed.items():
-            if name not in DEFINITIONS:
-                raise KeyError(f"build {build} overrides {name!r}, which is not bundled")
-            merged[name] = Definition(name, override.kind, override.text, override.needs, override.refs)
-        found = _BUILD_DEFINITIONS[build] = MappingProxyType(merged)
-    return found
+    return _build_definitions(build)  # one cached table per build, however the build is passed
+
+
+@functools.lru_cache(maxsize=16)
+def _build_definitions(build: str) -> Mapping[str, Definition]:
+    changed = _builds.overrides(build)
+    merged = dict(DEFINITIONS)
+    for name, override in changed.items():
+        if name not in DEFINITIONS:
+            raise KeyError(f"build {build} overrides {name!r}, which is not bundled")
+        merged[name] = Definition(name, override.kind, override.text, override.needs, override.refs)
+    return MappingProxyType(merged)
 
 
 def closure(names: Iterable[str], build: str = _builds.DEFAULT_BUILD) -> Tuple[str, ...]:

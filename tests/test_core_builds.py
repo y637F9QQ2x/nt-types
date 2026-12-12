@@ -1,4 +1,4 @@
-"""Layouts of older Windows builds (nt_types.core.builds) against the symbol data in tests/data/build_layouts.json.
+"""Layouts of older Windows builds (nt_types.core.builds) against the symbol data in tests/data/build_layouts.json.gz.
 
 The fixture holds the member lists of the PEB, TEB, loader, process-parameter,
 KPCR/KPRCB and shared-data structures (and every structure they embed) of
@@ -9,6 +9,7 @@ tests/data/pdb_layouts.json, which shows that the rendering reproduces the
 symbols.
 """
 
+import gzip
 import json
 import re
 from pathlib import Path
@@ -22,7 +23,7 @@ from nt_types.core.detector import SegmentFields
 from nt_types.core.layout import TypeTable
 
 DATA = Path(__file__).parent / "data"
-FIXTURE = json.loads((DATA / "build_layouts.json").read_text(encoding="utf-8"))
+FIXTURE = json.loads(gzip.decompress((DATA / "build_layouts.json.gz").read_bytes()).decode("utf-8"))
 PDB = json.loads((DATA / "pdb_layouts.json").read_text(encoding="utf-8"))["structures"]
 OLDER = [b.key for b in B.BUILDS if b.key != B.DEFAULT_BUILD]
 TABLES = {build: TypeTable.from_text(H.bundle(H.DEFINITIONS, build)) for build in B.BUILD_KEYS}
@@ -220,7 +221,8 @@ def test_header_functions_take_the_build():
 def test_header_closure_rejects_by_value_cycles(monkeypatch):
     fake = dict(H.DEFINITIONS)
     fake["GUID"] = H.Definition("GUID", "struct", "struct GUID { struct GUID g; };", ("GUID",))
-    monkeypatch.setitem(H._BUILD_DEFINITIONS, "cycle", fake)
+    real = H.definitions
+    monkeypatch.setattr(H, "definitions", lambda build=B.DEFAULT_BUILD: fake if build == "cycle" else real(build))
     with pytest.raises(ValueError, match="contains itself"):
         H.closure(["GUID"], "cycle")
 
@@ -228,10 +230,17 @@ def test_header_closure_rejects_by_value_cycles(monkeypatch):
 def test_overrides_must_replace_bundled_names(monkeypatch):
     monkeypatch.setattr(B, "_BY_BUILD", {**B._BY_BUILD, "8.1": {"NOT_BUNDLED": B.Override(
         "NOT_BUNDLED", "struct", (), (), "struct NOT_BUNDLED { uint8_t x; };")}})
-    monkeypatch.delitem(H._BUILD_DEFINITIONS, "8.1", raising=False)
-    with pytest.raises(KeyError, match="not bundled"):
-        H.definitions("8.1")
-    monkeypatch.delitem(H._BUILD_DEFINITIONS, "8.1", raising=False)
+    H._build_definitions.cache_clear()  # the per-build tables are cached: drop them around the patched overrides
+    try:
+        with pytest.raises(KeyError, match="not bundled"):
+            H.definitions("8.1")
+    finally:
+        H._build_definitions.cache_clear()
+
+
+def test_build_tables_are_cached_without_module_state():
+    assert H.definitions("7sp1") is H.definitions("7sp1") and H.definitions() is H.definitions(B.DEFAULT_BUILD)
+    assert not hasattr(H, "_BUILD_DEFINITIONS")
 
 
 def test_segment_fields_follow_the_build():

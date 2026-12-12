@@ -1,5 +1,6 @@
 import dataclasses
 import struct
+import time
 
 import pytest
 
@@ -179,6 +180,43 @@ def test_import_descriptor_cap(monkeypatch):
     monkeypatch.setattr(pe, "MAX_IMPORT_DESCRIPTORS", 1)
     with pytest.raises(ParseError, match="more than 1 import descriptors"):
         pe.parse_imports(built.file, headers, mapped=False)
+
+
+@pytest.mark.parametrize("bits", [32, 64])
+def test_thunks_shared_by_every_descriptor_are_capped_in_total(bits):
+    """4096 descriptors x one 16384-entry lookup table would be 67 million thunks from about 213 KB."""
+    built = synth.build_shared_thunk_pe(bits)
+    headers = pe.parse_headers(built.file)
+    started = time.monotonic()
+    with pytest.raises(ParseError, match=f"more than {pe.MAX_TOTAL_THUNKS} imported functions"):
+        pe.parse_imports(built.file, headers, mapped=False)
+    assert time.monotonic() - started < 30  # an algorithmic bound, not a benchmark
+    names = pe.parse_imports(built.file, headers, mapped=False, thunks=False)
+    assert len(names) == 4096 and all(d.thunks == () and d.dll_name == "user32.dll" for d in names)
+    assert pe.image_kind(headers, names) == "user"
+
+
+def test_delay_thunks_shared_by_every_descriptor_are_capped_in_total():
+    built = synth.build_shared_thunk_pe(64, delay=True)
+    headers = pe.parse_headers(built.file)
+    started = time.monotonic()
+    with pytest.raises(ParseError, match=f"more than {pe.MAX_TOTAL_THUNKS} imported functions"):
+        pe.parse_delay_imports(built.file, headers, mapped=False)
+    assert time.monotonic() - started < 30
+
+
+def test_ordinary_imports_are_unchanged_by_the_total_cap(built, monkeypatch):
+    headers = pe.parse_headers(built.file)
+    full = pe.parse_imports(built.file, headers, mapped=False)
+    assert [[t.name for t in d.thunks] for d in full] == [["NtClose", "RtlInitUnicodeString"], ["Sleep"]]
+    assert pe.parse_imports(built.file, headers, mapped=False, thunks=False) == tuple(
+        dataclasses.replace(d, thunks=()) for d in full)
+    monkeypatch.setattr(pe, "MAX_TOTAL_THUNKS", 3)  # the cap counts the thunks of every descriptor together
+    assert pe.parse_imports(built.file, headers, mapped=False) == full
+    monkeypatch.setattr(pe, "MAX_TOTAL_THUNKS", 2)
+    with pytest.raises(ParseError, match="more than 2 imported functions"):
+        pe.parse_imports(built.file, headers, mapped=False)
+    assert len(pe.parse_imports(built.file, headers, mapped=False, thunks=False)) == 2
 
 
 def test_input_cap_and_types(monkeypatch):

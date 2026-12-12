@@ -20,6 +20,7 @@ import pytest  # noqa: E402
 
 assert os.path.dirname(os.path.dirname(os.path.abspath(binaryninja.__file__))) == _FAKE, \
     "tests must run against tests/fake_binaryninja, not a real Binary Ninja installation"
+assert getattr(binaryninja, "FAKE", False), "tests/fake_binaryninja must mark itself with FAKE = True"
 
 
 @pytest.fixture(autouse=True)

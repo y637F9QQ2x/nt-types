@@ -2,6 +2,7 @@
 edge cases of the prototype queries and directory parsers."""
 
 import dataclasses
+import gzip
 import json
 import struct
 from pathlib import Path
@@ -145,7 +146,8 @@ def test_not_syscall_stubs(arch, code):
 
 
 def test_service_names():
-    exports = json.loads((Path(__file__).parent / "data" / "ntdll_exports.json").read_text(encoding="utf-8"))
+    exports = json.loads(gzip.decompress((Path(__file__).parent / "data" / "ntdll_exports.json.gz").read_bytes())
+                         .decode("utf-8"))
     assert set(S.SERVICE_NAMES_24H2.values()) <= set(exports["x64"])
     assert S.service_name(0x0F, "24h2") == "NtClose" and S.service_name(0x18, "24h2") == "NtAllocateVirtualMemory"
     assert S.service_name(0x19, "24h2") == "NtQueryInformationProcess"

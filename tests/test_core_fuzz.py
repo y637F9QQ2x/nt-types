@@ -113,10 +113,6 @@ def random_declarations(rng):
     return decls
 
 
-def _first_pointer_level_offset_ok(decls):
-    return True
-
-
 def test_fuzz_round_trip_of_generated_declarations():
     rng = random.Random(42)
     for _ in range(ITERATIONS):

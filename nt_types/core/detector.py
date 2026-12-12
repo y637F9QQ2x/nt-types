@@ -33,8 +33,10 @@ Anything else, a truncated instruction or one longer than 15 bytes yields
 
 from __future__ import annotations
 
+import functools
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from types import MappingProxyType
+from typing import Dict, List, Mapping, Optional, Tuple
 
 from .builds import BUILD_KEYS, DEFAULT_BUILD, build as _build_info
 from .reader import BytesLike
@@ -60,23 +62,24 @@ __all__ = [
 MAX_INSTRUCTION_LENGTH = 15
 
 #: Architecture names accepted by the public functions (Binary Ninja's and common spellings).
-ARCH_BITNESS: Dict[str, int] = {
+ARCH_BITNESS: Mapping[str, int] = MappingProxyType({
     "x86": 32, "i386": 32, "i686": 32, "x86_32": 32, "ia32": 32,
     "x64": 64, "x86_64": 64, "amd64": 64, "x86-64": 64,
-}
+})
 #: ``user``: FS/GS point at the TEB; ``kernel``: at the KPCR.
 MODES: Tuple[str, ...] = ("user", "kernel")
 #: ``TEB.ProcessEnvironmentBlock`` and ``TEB.NtTib.Self`` offsets (checked against the TEB layout by the tests).
-PEB_POINTER_OFFSET: Dict[int, int] = {32: 0x30, 64: 0x60}
-TEB_SELF_OFFSET: Dict[int, int] = {32: 0x18, 64: 0x30}
+PEB_POINTER_OFFSET: Mapping[int, int] = MappingProxyType({32: 0x30, 64: 0x60})
+TEB_SELF_OFFSET: Mapping[int, int] = MappingProxyType({32: 0x18, 64: 0x30})
 #: Kernel-mode pointer loads with a well-known meaning: ``(bitness, offset)`` -> kind.
-KERNEL_POINTERS: Dict[Tuple[int, int], str] = {
+KERNEL_POINTERS: Mapping[Tuple[int, int], str] = MappingProxyType({
     (64, 0x18): "kpcr_pointer", (64, 0x20): "prcb_pointer", (64, 0x188): "thread_pointer",
     (32, 0x1C): "kpcr_pointer", (32, 0x20): "prcb_pointer", (32, 0x124): "thread_pointer",
-}
-_SEGMENT_FOR: Dict[int, str] = {32: "fs", 64: "gs"}
+})
+_SEGMENT_FOR: Mapping[int, str] = MappingProxyType({32: "fs", 64: "gs"})
 
-_SEGMENTS = {0x26: "es", 0x2E: "cs", 0x36: "ss", 0x3E: "ds", 0x64: "fs", 0x65: "gs"}
+_SEGMENTS: Mapping[int, str] = MappingProxyType({0x26: "es", 0x2E: "cs", 0x36: "ss", 0x3E: "ds", 0x64: "fs",
+                                                  0x65: "gs"})
 _REG64 = ("rax", "rcx", "rdx", "rbx", "rsp", "rbp", "rsi", "rdi",
           "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15")
 _REG32 = ("eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi",
@@ -91,13 +94,16 @@ _MODRM16 = (("bx", "si"), ("bx", "di"), ("bp", "si"), ("bp", "di"), ("si", None)
 _ALU = ("add", "or", "adc", "sbb", "and", "sub", "xor", "cmp")
 _SHIFTS = ("rol", "ror", "rcl", "rcr", "shl", "shr", "sal", "sar")
 _CONDITIONS = ("o", "no", "b", "ae", "e", "ne", "be", "a", "s", "ns", "p", "np", "l", "ge", "le", "g")
-_UNARY = {2: ("not", "modify"), 3: ("neg", "modify"), 4: ("mul", "read"), 5: ("imul", "read"),
-          6: ("div", "read"), 7: ("idiv", "read")}
-_BIT_TESTS = {0xA3: ("bt", "read"), 0xAB: ("bts", "modify"), 0xB3: ("btr", "modify"), 0xBB: ("btc", "modify")}
-_BIT_TESTS_IMM = {4: ("bt", "read"), 5: ("bts", "modify"), 6: ("btr", "modify"), 7: ("btc", "modify")}
+_UNARY: Mapping[int, Tuple[str, str]] = MappingProxyType({
+    2: ("not", "modify"), 3: ("neg", "modify"), 4: ("mul", "read"), 5: ("imul", "read"), 6: ("div", "read"),
+    7: ("idiv", "read")})
+_BIT_TESTS: Mapping[int, Tuple[str, str]] = MappingProxyType({
+    0xA3: ("bt", "read"), 0xAB: ("bts", "modify"), 0xB3: ("btr", "modify"), 0xBB: ("btc", "modify")})
+_BIT_TESTS_IMM: Mapping[int, Tuple[str, str]] = MappingProxyType({
+    4: ("bt", "read"), 5: ("bts", "modify"), 6: ("btr", "modify"), 7: ("btc", "modify")})
 #: SSE/AVX moves (opcode map 0F): (mandatory prefix, opcode) -> (mnemonic, operation, width or None for
 #: "operand size": 4 bytes, 8 with REX.W/VEX.W).  Widths of 16 become 32 with VEX.L.
-_SIMD: Dict[Tuple[Optional[int], int], Tuple[str, str, Optional[int]]] = {
+_SIMD: Mapping[Tuple[Optional[int], int], Tuple[str, str, Optional[int]]] = MappingProxyType({
     (None, 0x10): ("movups", "load", 16), (None, 0x11): ("movups", "store", 16),
     (0x66, 0x10): ("movupd", "load", 16), (0x66, 0x11): ("movupd", "store", 16),
     (0xF3, 0x10): ("movss", "load", 4), (0xF3, 0x11): ("movss", "store", 4),
@@ -116,11 +122,11 @@ _SIMD: Dict[Tuple[Optional[int], int], Tuple[str, str, Optional[int]]] = {
     (0x66, 0x6F): ("movdqa", "load", 16), (0x66, 0x7F): ("movdqa", "store", 16),
     (0xF3, 0x6F): ("movdqu", "load", 16), (0xF3, 0x7F): ("movdqu", "store", 16),
     (None, 0xE7): ("movntq", "store", 8), (0x66, 0xE7): ("movntdq", "store", 16),
-}
+})
 #: Legacy-encoded SIMD forms that use MMX registers instead of XMM ones (no mandatory prefix).
-_MMX = {0x6E, 0x7E, 0x6F, 0x7F, 0xE7}
+_MMX = frozenset({0x6E, 0x7E, 0x6F, 0x7F, 0xE7})
 #: Integer forms with a mandatory F3 prefix: popcnt, tzcnt, lzcnt.
-_F3_INTEGER = {0xB8: "popcnt", 0xBC: "tzcnt", 0xBD: "lzcnt"}
+_F3_INTEGER: Mapping[int, str] = MappingProxyType({0xB8: "popcnt", 0xBC: "tzcnt", 0xBD: "lzcnt"})
 
 
 @dataclass(frozen=True)
@@ -629,7 +635,6 @@ class SegmentFields:
         self._structures = tuple(structures)
         self._size = {name: self._table.layout(name, int(name[-2:])).size for name in structures}
         self._bitfields: Dict[str, List[_Bitfield]] = {}
-        _FIELDS.setdefault((self._structures, self.build), self)
 
     def size(self, bitness: int, mode: str = "user") -> int:
         return self._size[structure_for(bitness, mode)]
@@ -705,13 +710,10 @@ class SegmentFields:
         return result
 
 
-#: One SegmentFields per (structures, build) for the build comparisons (a layout table is costly to build).
-_FIELDS: Dict[Tuple[Tuple[str, ...], str], SegmentFields] = {}
-
-
+@functools.lru_cache(maxsize=32)
 def _fields_for(structures: Tuple[str, ...], build: str) -> SegmentFields:
-    found = _FIELDS.get((structures, build))
-    return found if found is not None else SegmentFields(structures, build)
+    """One SegmentFields per (structures, build) for the build comparisons (a layout table is costly to build)."""
+    return SegmentFields(structures, build)
 
 
 class TebFields(SegmentFields):
@@ -727,8 +729,9 @@ class TebFields(SegmentFields):
 
 
 #: Bit operations whose immediate selects bits of the operand: mnemonic -> verb in the comment.
-_BIT_VERBS = {"test": "tests", "or": "sets", "xor": "toggles", "and": "clears", "bt": "tests", "bts": "sets",
-              "btr": "clears", "btc": "toggles"}
+_BIT_VERBS: Mapping[str, str] = MappingProxyType({
+    "test": "tests", "or": "sets", "xor": "toggles", "and": "clears", "bt": "tests", "bts": "sets", "btr": "clears",
+    "btc": "toggles"})
 
 
 def _selected_bits(access: SegmentAccess) -> List[int]:

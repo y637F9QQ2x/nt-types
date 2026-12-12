@@ -1,7 +1,9 @@
+import threading
+
 import pytest
 
 from nt_types.core.errors import ParseError
-from nt_types.core.reader import ByteReader, as_bytes
+from nt_types.core.reader import ByteReader, SourceReader, as_bytes
 
 
 def test_reads():
@@ -51,3 +53,40 @@ def test_as_bytes():
         as_bytes(b"abc", limit=2, what="blob")
     with pytest.raises(TypeError, match="bytes-like"):
         as_bytes("abc", limit=10)
+
+
+def test_as_bytes_checks_the_size_before_copying():
+    with pytest.raises(ParseError, match="hard cap"):
+        as_bytes(memoryview(bytearray(10)), limit=5)
+    with pytest.raises(ParseError, match="hard cap"):
+        as_bytes(bytearray(10), limit=5)
+    with pytest.raises(ParseError, match="0x8 bytes"):  # the size in bytes, not in elements
+        as_bytes(memoryview(bytes(8)).cast("I"), limit=4)
+    assert as_bytes(memoryview(bytes(8)).cast("I"), limit=8) == bytes(8)
+
+
+def test_a_page_that_comes_back_shorter_does_not_hang_the_reader(monkeypatch):
+    """A live source may return less on a second read of an evicted page; the read must fail, not loop."""
+    monkeypatch.setattr(SourceReader, "MAX_CACHED_PAGES", 1)
+    page = SourceReader.PAGE
+    calls = {}
+
+    def read(offset, length):
+        calls[offset] = calls.get(offset, 0) + 1
+        return bytes(length) if calls[offset] == 1 else b""
+
+    reader = SourceReader(read, 2 * page)
+    outcome = []
+
+    def straddle():
+        try:
+            outcome.append(reader.u32(page - 2))  # loading page 1 evicts page 0, which then reads back empty
+        except Exception as exc:  # noqa: BLE001 - the test inspects what was raised
+            outcome.append(exc)
+
+    worker = threading.Thread(target=straddle, daemon=True)
+    worker.start()
+    worker.join(30)
+    assert not worker.is_alive(), "the read loops forever"
+    assert len(outcome) == 1 and isinstance(outcome[0], ParseError), outcome
+    assert "became unreadable while they were read" in str(outcome[0])

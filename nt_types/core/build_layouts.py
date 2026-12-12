@@ -1,7 +1,8 @@
 """Definitions that differ from Windows 11 24H2, per build (generated; see :mod:`builds`).
 
 Each entry is ``(name, kind, needs, refs, text)``.  The layouts come from the
-public symbols of each build as rendered by the Vergilius Project; members
+public symbols of each build as rendered by the Vergilius Project (CC0; only
+layout facts are reproduced, see THIRD_PARTY_NOTICES.md); members
 that exist with the same size in the bundled 24H2 definition keep its type
 (typed pointers, offset pointers, enumerations), the others get the type the
 symbols give.  Every padding byte is spelled out.  The 32-bit loader and
@@ -12,9 +13,10 @@ and every earlier x86 build follow.
 
 from __future__ import annotations
 
-from typing import Dict, Tuple
+from types import MappingProxyType
+from typing import Mapping, Tuple
 
-OVERRIDES: Dict[str, Tuple[Tuple[str, str, Tuple[str, ...], Tuple[str, ...], str], ...]] = {
+OVERRIDES: Mapping[str, Tuple[Tuple[str, str, Tuple[str, ...], Tuple[str, ...], str], ...]] = MappingProxyType({
     '7sp1': (
         ('XSTATE_CONFIGURATION', 'struct',
          ('XSTATE_FEATURE',),
@@ -5187,4 +5189,4 @@ struct KPRCB64
 };
 """),
     ),
-}
+})

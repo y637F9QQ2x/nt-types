@@ -1,6 +1,7 @@
 """The Binary Ninja glue (plugin.py, bn_adapter.py) against the fake API in tests/fake_binaryninja."""
 
 import importlib.util
+import json
 import os
 import random
 import string
@@ -13,7 +14,7 @@ import pytest
 import synth
 from nt_types import bn_adapter as A
 from nt_types import plugin as P
-from nt_types.core import headers, prototypes
+from nt_types.core import headers, pe, prototypes
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PEB64_LOAD = bytes.fromhex("65488b042560000000")  # mov rax, gs:[60h]
@@ -140,7 +141,10 @@ def test_define_native_types_command():
     assert "_KTHREAD" not in view.types  # opaque: declared, never defined
     assert {"PEB", "PPEB", "TEB", "PTEB", "RTL_CRITICAL_SECTION"} <= set(task.summary.aliases)
     assert "KPCR" not in task.summary.aliases  # no kernel structures in a user-mode view
-    assert set(view.metadata[A.METADATA_KEY]) >= set(task.summary.defined) | set(task.summary.aliases)
+    state = json.loads(view.metadata[A.STATE_KEY])
+    assert state["format"] == "nt-types-state" and state["version"] == A.STATE_VERSION == 1
+    assert set(state["defined_types"]) >= set(task.summary.defined) | set(task.summary.aliases)
+    assert A.METADATA_KEY not in view.metadata  # the older plain list is read, never written
     assert task.summary.style == "bn" and task.summary.parser == "view"  # no platform: parsed in the view
     assert view.undo_groups >= 1
     assert "Aliases defined" in _report_text("NT Types: types")
@@ -167,6 +171,49 @@ def test_import_keeps_foreign_user_types_and_replaces_own():
     assert "UNICODE_STRING64" in again.defined  # defined by us before: replaced, not kept
     replaced = A.import_types(view, ["PEB64"], replace_user_types=True)
     assert "PEB64" in replaced.defined
+
+
+def test_types_named_in_the_older_plain_list_count_as_ours():
+    view = _view()
+    view.types["PEB64"] = bn.Type("struct PEB64", width=0x10)
+    view.metadata[A.METADATA_KEY] = ["PEB64", "OLD_TYPE"]  # what earlier versions stored
+    summary = A.import_types(view, ["PEB64"])
+    assert "PEB64" in summary.defined and "PEB64" not in summary.kept
+    state = json.loads(view.metadata[A.STATE_KEY])
+    assert {"PEB64", "OLD_TYPE"} <= set(state["defined_types"])  # carried over into the versioned state
+    assert view.metadata[A.METADATA_KEY] == ["PEB64", "OLD_TYPE"]  # left as it was
+
+
+@pytest.mark.parametrize("stored", [
+    "{not json", "[1, 2]", json.dumps("text"), b"\xff\xfe",
+    json.dumps({"format": "nt-types-state", "version": 0, "defined_types": ["PEB64"]}),
+    json.dumps({"format": "other", "version": 1, "defined_types": ["PEB64"]}),
+    json.dumps({"format": "nt-types-state", "version": True, "defined_types": ["PEB64"]}),
+    json.dumps({"format": "nt-types-state", "version": 1, "defined_types": "PEB64"}),
+    json.dumps({"format": "nt-types-state", "version": 1, "defined_types": [1]}),
+    {"format": "nt-types-state"}, 7, "[" * 100000,
+])
+def test_corrupt_or_unknown_state_counts_as_empty(stored):
+    view = _view()
+    view.types["PEB64"] = bn.Type("struct PEB64", width=0x10)
+    view.metadata[A.STATE_KEY] = stored
+    assert A._defined_by_us(view) == set()
+    summary = A.import_types(view, ["PEB64"])  # no exception: the foreign PEB64 is kept
+    assert "PEB64" in summary.kept and "PEB64" not in summary.defined
+    assert any("ignoring" in t for t in _logged("debug"))
+    assert "PEB64" not in json.loads(view.metadata[A.STATE_KEY])["defined_types"]  # rewritten as version 1
+
+
+def test_state_of_a_newer_version_is_ignored_and_never_overwritten():
+    view = _view()
+    view.types["PEB64"] = bn.Type("struct PEB64", width=0x10)
+    newer = json.dumps({"format": "nt-types-state", "version": 99, "defined_types": ["PEB64"], "more": {"x": 1}})
+    view.metadata[A.STATE_KEY] = newer
+    assert A._defined_by_us(view) == set()  # its meaning is unknown here: nothing counts as ours
+    summary = A.import_types(view, ["PEB64", "TEB64"])  # no exception: the foreign PEB64 is kept
+    assert "PEB64" in summary.kept and "TEB64" in summary.defined
+    assert any("version 99" in t for t in _logged("debug"))
+    assert view.metadata[A.STATE_KEY] == newer  # left for the newer version, byte for byte
 
 
 def test_import_falls_back_to_less_specific_syntax():
@@ -243,6 +290,61 @@ def test_prototypes_skip_other_bitness_and_mismatched_ret():
 def test_nothing_found_explains_why():
     P.apply_ntdll_prototypes(_view())
     assert "No function or import with the name of a bundled ntdll export" in _report_text("NT Types: prototypes")
+
+
+def test_prototype_task_can_be_cancelled():
+    view = _view()
+    func = view.add_fake_function(0x1000, [(0x1000, b"\xc3")], name="NtClose", user_name=True)
+    stub = view.add_fake_function(0x1010, [(0x1010, bytes.fromhex("4c8bd1b80f0000000f05c3"))])
+    task = P.PrototypeTask(view)
+    assert task.can_cancel
+    task.cancelled = True
+    task.start()
+    assert func.user_type is None and stub.comments == {} and view.types == {} and view.mutations == []
+    assert task.summary.functions == 0 and task.summary.support_types == [] and task.resolved.stubs == 0
+    report = _report_text("NT Types: prototypes")
+    assert report.startswith("# NT Types: prototypes in sample.bin (cancelled)") and "Cancelled after" in report
+    assert "No function or import with the name" not in report  # nothing was looked for, so nothing is explained
+    P.apply_ntdll_prototypes(view)  # not cancelled: the same view is typed as usual
+    assert "NtClose" in func.user_type.text and stub.comments
+    assert not _report_text("NT Types: prototypes").startswith("# NT Types: prototypes in sample.bin (cancelled)")
+
+
+def test_prototype_passes_stop_when_cancelled():
+    view = _view()
+    view.add_fake_function(0x1000, [(0x1000, b"\xc3")], name="NtClose", user_name=True)
+    view.add_fake_function(0x1010, [(0x1010, b"\xc3")], name="NtOpenProcess", user_name=True)
+    assert len(A.collect_prototype_targets(view, cancelled=iter([False, True]).__next__)) == 1
+    targets = A.collect_prototype_targets(view)
+    summary = A.apply_prototypes(view, targets, 64, cancelled=iter([False, False, True]).__next__)
+    assert summary.cancelled and summary.functions == 1  # the support types, then the first target
+    resolved = A.type_resolved_pointers(view, view.functions, 64, cancelled=lambda: True)
+    assert resolved.cancelled and resolved.stubs == 0
+
+
+def test_import_task_can_be_cancelled(monkeypatch):
+    view = _view()
+    task = P.ImportTask(view)
+    assert task.can_cancel
+    task.cancelled = True
+    task.start()
+    assert task.summary is None and view.types == {} and not bn.REPORTS
+    assert any("cancelled before any type was defined" in t for t in _logged("info"))
+    later = _view()
+    task = P.ImportTask(later)
+    original = A.import_types
+
+    def import_then_cancel(*args, **kwargs):
+        result = original(*args, **kwargs)
+        task.cancelled = True  # the user cancels while the types are being defined
+        return result
+
+    monkeypatch.setattr(A, "import_types", import_then_cancel)
+    monkeypatch.setattr(A, "define_aliases", lambda *args: pytest.fail("aliases defined after a cancel"))
+    task.start()
+    assert task.summary.defined and task.summary.aliases == [] and "PEB64" in later.types
+    assert not [r for r in bn.REPORTS if r[1] == "NT Types: types"]
+    assert any("cancelled after the structures were defined" in t for t in _logged("info"))
 
 
 def test_smaller_platform_types_are_replaced():
@@ -361,6 +463,18 @@ def test_apply_prototype_name_entry():
     listed = [args for name, args in bn.PROMPTS if name == "get_choice_input"][-1][2]
     assert listed == [n for n in prototypes.canonical_names() if prototypes.exported_in(n, 64)]
     assert "RtlVirtualUnwind" in listed  # x64: the x64-only exports are offered
+
+
+@pytest.mark.parametrize("typed", ["ntdll!NtClose", "__imp_NtClose"])
+def test_decorated_names_are_reduced_to_the_export(typed):
+    view = _view()
+    func = view.add_fake_function(0x1000, [(0x1000, b"\xc3")])
+    bn.queue_response("get_text_line_input", typed)
+    text = P.apply_prototype_at_address(view, 0x1000)
+    assert func.name == "NtClose" and "renamed from sub_1000" in text and "NtClose" in func.user_type.text
+    bn.queue_response("get_text_line_input", typed)
+    P.apply_prototype_at_address(view, 0x1040)  # a data pointer is named after the export too
+    assert view.data_vars[0x1040].name == "NtClose"
 
 
 def test_apply_prototype_unknown_name_is_reported():
@@ -519,10 +633,30 @@ def test_remove_annotations():
     func.comments[0x1000] = "keep me"
     A.annotate_accesses(view, [func], tags=True)
     assert len(func.tag_map) == 2
-    summary = _command("Remove PEB/TEB Annotations")(view)
+    task = _command("Remove PEB/TEB Annotations")(view)
+    assert isinstance(task, P.RemovalTask) and task.can_cancel  # the whole-view pass runs as a cancellable task
+    summary = task.summary
     assert (summary.functions, summary.comments, summary.tags) == (1, 2, 2)
+    assert summary.scanned == 1 and not summary.cancelled
     assert func.comments[0x1000] == "keep me" and func.comments[0x1008] == "" and func.tag_map == {}
     assert P.remove_function_annotations(view, func).comments == 0
+
+
+def test_remove_annotations_cancel():
+    view = _view()
+    funcs = [view.add_fake_function(0x1000 + 0x10 * i, [(0x1000 + 0x10 * i, LAST_ERROR64)]) for i in range(3)]
+    A.annotate_accesses(view, funcs, tags=True)
+    before = {f.start: dict(f.comments) for f in funcs}
+    bn.STATE["ui"] = True
+    task = P.RemovalTask(view)
+    task.cancelled = True
+    task.start()
+    assert task.summary.cancelled and task.summary.scanned == 0 and task.summary.comments == 0
+    assert {f.start: dict(f.comments) for f in funcs} == before and all(f.tag_map for f in funcs)
+    assert "Cancelled after 0 of 3 functions" in bn.MESSAGES[-1][1] and bn.MAIN_THREAD
+    stopped = A.remove_annotations(view, funcs, cancelled=iter([False, True]).__next__)
+    assert stopped.cancelled and stopped.scanned == 1 and stopped.functions == 1  # the first function only
+    assert "[nt-types]" not in funcs[0].comments[funcs[0].start] and "[nt-types]" in funcs[1].comments[funcs[1].start]
 
 
 # --------------------------------------------------------------------------- KUSER_SHARED_DATA / PE headers / layout
@@ -550,7 +684,10 @@ def test_apply_pe_headers_on_mapped_image(bits):
     built = synth.build_pe(bits, exports={"dll": "x.dll", "base": 1, "functions": [("f", 0)]},
                            imports=[("ntdll.dll", ["NtClose"])])
     view = bn.BinaryView(built.image, start=0x400000, view_type="PE", arch="x86" if bits == 32 else "x86_64")
-    summary = _command("Apply PE Header Types at Address...")(view, 0x400000)
+    task = _command("Apply PE Header Types at Address...")(view, 0x400000)
+    assert isinstance(task, P.PeHeaderTask) and task.can_cancel  # parse and placements run off the UI thread
+    summary = task.summary
+    assert not summary.cancelled
     labels = [entry.split(" ", 1)[1] for entry in summary.defined]
     assert labels[:2] == ["IMAGE_DOS_HEADER", f"IMAGE_NT_HEADERS{bits}"]
     assert "IMAGE_EXPORT_DIRECTORY" in labels and "IMAGE_IMPORT_DESCRIPTOR[2]" in labels
@@ -583,7 +720,7 @@ def test_apply_pe_headers_types_every_directory():
                            certificate=struct.pack("<IHH", 8, 0x200, 2))
     view = bn.BinaryView(built.file, start=0, view_type="Raw")
     bn.queue_response("get_choice_input", 1)  # a file
-    summary = P.apply_pe_headers_command(view, 0)
+    summary = P.apply_pe_headers_command(view, 0).summary
     labels = " ".join(summary.defined)
     for part in ("IMAGE_TLS_DIRECTORY64", "IMAGE_LOAD_CONFIG_DIRECTORY64_94 (Size 0x94)", "IMAGE_DEBUG_DIRECTORY[1]",
                  "CodeView RSDS record", "PDB path x.pdb", "IMAGE_BASE_RELOCATION page",
@@ -596,7 +733,7 @@ def test_apply_pe_headers_reads_far_headers_and_survives_gaps():
     far = synth.build_pe(64, nt_offset=0x20000, imports=[("ntdll.dll", ["NtClose"])])
     view = bn.BinaryView(far.image, start=0x10000000, view_type="Mapped")
     bn.queue_response("get_choice_input", 0)
-    summary = P.apply_pe_headers_command(view, 0x10000000)
+    summary = P.apply_pe_headers_command(view, 0x10000000).summary
     assert summary is not None and f"{0x10000000 + 0x20000:#x} IMAGE_NT_HEADERS64" in summary.defined
 
     class Gapped(bn.BinaryView):
@@ -619,13 +756,16 @@ def test_apply_pe_headers_asks_for_layout_and_rejects_garbage():
     built = synth.build_pe(64)
     view = bn.BinaryView(b"\x00" * 0x40 + built.file, start=0, view_type="Raw")
     bn.queue_response("get_choice_input", 1)
-    summary = P.apply_pe_headers_command(view, 0x40)
+    summary = P.apply_pe_headers_command(view, 0x40).summary
     assert summary is not None and summary.mapped is False
     bn.queue_response("get_choice_input", None)
-    assert P.apply_pe_headers_command(view, 0x40) is None
+    assert P.apply_pe_headers_command(view, 0x40) is None  # the layout question was cancelled: no task
+    bn.STATE["ui"] = True
     bn.queue_response("get_choice_input", 0)
-    assert P.apply_pe_headers_command(view, 0x0) is None
+    assert P.apply_pe_headers_command(view, 0x0).summary is None
     assert any("no valid PE headers" in t for t in _logged("error"))
+    assert "No valid PE headers at 0x0" in bn.MESSAGES[-1][1] and bn.MESSAGES[-1][3] == bn.MessageBoxIcon.ErrorIcon
+    assert bn.MAIN_THREAD  # the message box is opened on the UI thread
 
 
 def test_apply_pe_headers_reports_unreadable_directories():
@@ -634,6 +774,128 @@ def test_apply_pe_headers_reports_unreadable_directories():
     summary = A.apply_pe_headers(view, 0, mapped=False, symbols=False)
     assert any(w.startswith("debug directory not typed") for w in summary.warnings)
     assert summary.symbols == []
+
+
+def test_pe_header_task_cancel_and_one_parse_per_type_text():
+    built = synth.build_pe(64, imports=[("ntdll.dll", ["NtClose", "NtOpenProcess", "NtReadFile"])])
+    view = bn.BinaryView(built.image, start=0x400000, view_type="PE")
+    task = P.PeHeaderTask(view, 0x400000, True)
+    assert task.can_cancel
+    task.cancelled = True
+    task.start()
+    assert task.summary.cancelled and task.summary.defined == [] and task.summary.symbols == []
+    assert view.data_vars == {} and view.user_symbols == {}  # nothing placed after the cancel point
+    report = _report_text("NT Types: PE headers")
+    assert report.startswith("# NT Types: PE64 headers at 0x400000 (cancelled)") and "Cancelled:" in report
+    bn.PARSES.clear()
+    summary = A.apply_pe_headers(view, 0x400000, mapped=True)
+    assert not summary.cancelled and not [w for w in summary.warnings if "not typed" in w]
+    texts = [text for kind, text in bn.PARSES if kind == "string"]
+    assert len(texts) == len(set(texts))  # each declarator text is parsed once ...
+    assert sum(" hint of " in entry for entry in summary.defined) == 3  # ... although the three hints share one
+    assert len(summary.defined) > len(texts)
+    stopped = A.apply_pe_headers(view, 0x400000, mapped=True, cancelled=iter([False, True]).__next__)
+    assert stopped.cancelled and stopped.defined and stopped.symbols == []  # the placements ran, the symbols not
+
+
+def _resource_chain(name_length=2000, data_entries=50):
+    """Eight single-entry directories under the root, then ``data_entries`` data entries; every key is one long name."""
+    depth = pe.MAX_RESOURCE_DEPTH
+    last = 24 * depth  # D0 .. D7 are 24 bytes each
+    data_at = last + 16 + 8 * data_entries
+    string_at = data_at + 16 * data_entries
+    blob = bytearray()
+    for level in range(depth):
+        blob += struct.pack("<IIHHHH", 0, 0, 4, 0, 1, 0)
+        blob += struct.pack("<II", 0x80000000 | string_at, 0x80000000 | (24 * (level + 1)))
+    blob += struct.pack("<IIHHHH", 0, 0, 4, 0, data_entries, 0)
+    blob += b"".join(struct.pack("<II", 0x80000000 | string_at, data_at + 16 * i) for i in range(data_entries))
+    blob += b"".join(struct.pack("<IIII", 0x1000, 0x10, 0, 0) for _ in range(data_entries))
+    blob += struct.pack("<H", name_length) + ("R" * name_length).encode("utf-16-le")
+    return bytes(blob)
+
+
+def test_labels_of_long_names_stay_short():
+    blob = _resource_chain()
+    built = synth.build_pe(64, directories=lambda put, base: {pe.DIRECTORY_RESOURCE: (put(blob), len(blob))})
+    view = bn.BinaryView(built.image, start=0x400000, view_type="Mapped")
+    summary = A.apply_pe_headers(view, 0x400000, mapped=True, symbols=False)
+    entries = [d for d in summary.defined if " IMAGE_RESOURCE_DATA_ENTRY " in d]
+    assert len(entries) == 50 and all(entry.count("/") == pe.MAX_RESOURCE_DEPTH for entry in entries)
+    assert all(len(entry) < 1024 for entry in summary.defined)  # 9 names of 2000 characters each, cut
+    assert "…" in entries[0] and sum("resource name R" in d for d in summary.defined) == 2  # decoded once
+    assert A._short("x" * 64) == "x" * 64 and A._short("x" * 65) == "x" * 63 + "…" and A._short(None) == "None"
+
+
+def test_bound_forwarders_are_one_array_per_descriptor():
+    names = b"bound.dll\x00one.dll\x00two.dll\x00"
+
+    def bound(put, base):
+        blob = struct.pack("<IHHIHHIHH", 0x1111, 32, 2, 0x2222, 42, 0, 0x3333, 50, 0) + bytes(8) + names
+        return {pe.DIRECTORY_BOUND_IMPORT: (put(blob), len(blob))}
+    built = synth.build_pe(64, directories=bound)
+    view = bn.BinaryView(built.image, start=0x400000, view_type="Mapped")
+    summary = A.apply_pe_headers(view, 0x400000, mapped=True, symbols=False)
+    forwarders = [d for d in summary.defined if "bound forwarder" in d]
+    assert len(forwarders) == 1 and forwarders[0].endswith("bound forwarders of bound.dll [2]")
+    where = int(forwarders[0].split()[0], 16)
+    assert "IMAGE_BOUND_FORWARDER_REF" in view.data_vars[where].type.text and "[2]" in view.data_vars[where].type.text
+    hostile = synth.build_pe(64, directories=lambda put, base: {
+        pe.DIRECTORY_BOUND_IMPORT: (put(struct.pack("<IHH", 1, 0, 0xFFFF)), 8)})
+    lone = A.apply_pe_headers(bn.BinaryView(hostile.image, start=0, view_type="Mapped"), 0, mapped=True,
+                              symbols=False)
+    assert any("bound import" in d for d in lone.defined) and not any("forwarder" in d for d in lone.defined)
+
+
+def _load_config_pe(count, table_size):
+    def directories(put, base):
+        table = put(bytes(table_size), 4)
+        config = bytearray(0x94)
+        struct.pack_into("<I", config, 0, 0x94)
+        struct.pack_into("<QQ", config, 0x80, base + table, count)  # GuardCFFunctionTable, GuardCFFunctionCount
+        return {pe.DIRECTORY_LOAD_CONFIG: (put(bytes(config), 8), 0x94)}
+    return synth.build_pe(64, directories=directories)
+
+
+@pytest.mark.parametrize("mapped", [False, True])
+def test_load_config_tables_must_lie_in_the_input(mapped):
+    hostile = _load_config_pe(0x100000, 8)
+    view = bn.BinaryView(hostile.image if mapped else hostile.file, start=0, view_type="Raw")
+    summary = A.apply_pe_headers(view, 0, mapped=mapped, symbols=False)
+    assert not any("CFG function table" in d for d in summary.defined)
+    where = "image" if mapped else "file"
+    assert f"CFG function table not typed: its 1048576 entries are not all in the {where}" in summary.warnings
+    good = _load_config_pe(2, 8)
+    view = bn.BinaryView(good.image if mapped else good.file, start=0, view_type="Raw")
+    summary = A.apply_pe_headers(view, 0, mapped=mapped, symbols=False)
+    assert any(d.endswith("CFG function table [2]") for d in summary.defined)
+    assert not any("CFG function table not typed" in w for w in summary.warnings)
+
+
+def test_image_kind_reads_only_the_dll_names(monkeypatch):
+    hostile = synth.build_shared_thunk_pe(64)  # 4096 descriptors sharing one 16384-entry lookup table
+    view = bn.BinaryView(hostile.file, start=0, view_type="PE")
+    walked = []
+    monkeypatch.setattr(A.pe, "_thunks", lambda *args: walked.append(args) or ())
+    assert A.image_kind(view) == "user" and walked == []
+    driver = synth.build_pe(64, subsystem=1, imports=[("ntoskrnl.exe", ["IoCreateDevice"])])
+    assert A.image_kind(bn.BinaryView(driver.file, start=0, view_type="PE")) == "kernel" and walked == []
+
+
+@pytest.mark.parametrize("view_type", ["ELF", "Mach-O"])
+def test_elf_and_macho_views_have_no_teb(view_type):
+    P._register_settings()
+    view = bn.BinaryView(b"\x00" * 0x100, start=0x1000, view_type=view_type)
+    func = view.add_fake_function(0x1000, [(0x1000, PEB64_LOAD)])
+    assert A.image_kind(view) == "no_teb"
+    assert P.annotate_view(view).summary is None and func.comments == {}
+    assert any("an ELF or Mach-O image" in t for t in _logged("warn"))
+    bn.Settings().set_string("nt_types.imageMode", "user")  # the explicit setting still decides
+    assert P.annotate_view(view).summary.found == 1 and "ProcessEnvironmentBlock" in func.comments[0x1000]
+    bn.Settings().set_string("nt_types.imageMode", "auto")
+    raw = bn.BinaryView(b"\x00" * 0x100, start=0x1000, view_type="Raw")  # shellcode: no platform, still a TEB
+    other = raw.add_fake_function(0x1000, [(0x1000, PEB64_LOAD)])
+    assert P.annotate_view(raw).summary.found == 1 and "ProcessEnvironmentBlock" in other.comments[0x1000]
 
 
 def test_show_type_layout():

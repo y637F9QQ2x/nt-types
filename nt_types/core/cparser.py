@@ -25,7 +25,8 @@ back to less Binary Ninja-specific syntax with the same memory layout.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, FrozenSet, Iterable, Iterator, List, Optional, Sequence, Set, Tuple, Union
+from types import MappingProxyType
+from typing import Dict, FrozenSet, Iterable, Iterator, List, Mapping, Optional, Sequence, Set, Tuple, Union
 
 from .ctokenizer import EOF, IDENT, NUMBER, PUNCT, Token, tokenize
 from .errors import ParseError
@@ -85,10 +86,10 @@ BUILTIN_TYPES: FrozenSet[str] = frozenset({
 })
 CONVENTIONS: FrozenSet[str] = frozenset({"__stdcall", "__cdecl", "__fastcall"})
 #: Underlying types an enumeration may have: name -> (signed, bits).
-ENUM_BASES: Dict[str, Tuple[bool, int]] = {
+ENUM_BASES: Mapping[str, Tuple[bool, int]] = MappingProxyType({
     "int8_t": (True, 8), "uint8_t": (False, 8), "int16_t": (True, 16), "uint16_t": (False, 16),
     "int32_t": (True, 32), "uint32_t": (False, 32), "int64_t": (True, 64), "uint64_t": (False, 64),
-}
+})
 QUALIFIERS: FrozenSet[str] = frozenset({"const", "volatile"})
 _KEYWORDS: FrozenSet[str] = frozenset({
     "struct", "union", "enum", "typedef", "__ptr32", "__ptr64", "__offset", "__padding",

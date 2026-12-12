@@ -413,6 +413,29 @@ def build_pe(bitness: int = 64, *, sections: Sequence[SectionSpec] = (), exports
     return BuiltPe(bytes(file_out), bytes(image), bitness, nt_offset, built_rvas, export_rvas)
 
 
+def build_shared_thunk_pe(bitness: int = 64, *, descriptors: int = 4096, entries: int = 0x4000,
+                          name_length: int = 511, delay: bool = False, dll: str = "user32.dll") -> BuiltPe:
+    """Import (or delay-load) descriptors that all name one lookup table whose entries all name one function.
+
+    The input stays small (about 213 KB for the defaults) while the thunks it
+    describes multiply: 4096 descriptors x 16384 entries, each with its own
+    ``name_length``-character name.
+    """
+    word = 8 if bitness == 64 else 4
+    pack = u64 if bitness == 64 else u32
+
+    def directories(put, base):
+        hint = put(u16(0) + b"F" * name_length + b"\x00", 2)
+        lookup = put(pack(hint) * entries + bytes(word), word)
+        name = put(dll.encode() + b"\x00", 1)
+        if delay:
+            entry = struct.pack("<IIIIIIII", 1, name, 0, lookup, lookup, 0, 0, 0)
+            return {13: (put(entry * descriptors + bytes(32)), 32 * (descriptors + 1))}
+        entry = struct.pack("<IIIII", lookup, 0, 0, name, lookup)
+        return {1: (put(entry * descriptors + bytes(20)), 20 * (descriptors + 1))}
+    return build_pe(bitness, directories=directories)
+
+
 # =========================================================================== mutators
 
 

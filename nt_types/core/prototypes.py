@@ -25,6 +25,7 @@ the full definition when a type library or PDB symbols provide one.
 
 from __future__ import annotations
 
+import functools
 import re
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -974,20 +975,16 @@ def support_text(name: str, bitness: int) -> str:
             .replace("{FASTCALL}", "__fastcall" if bitness == 32 else ""))
 
 
-_TABLES: Dict[int, TypeTable] = {}
-
-
+@functools.lru_cache(maxsize=2)
 def support_table(bitness: int) -> TypeTable:
     """Layout table of every support type and the bundled structures they use (built once per bitness)."""
     from .headers import bundle  # local import: headers is only needed for layout queries
 
     if bitness not in (32, 64):
         raise ValueError(f"bitness must be 32 or 64, not {bitness!r}")
-    if bitness not in _TABLES:
-        support = support_closure(SUPPORT_TYPES)
-        text = bundle(header_types_for(support, bitness)) + support_header(support, bitness)
-        _TABLES[bitness] = TypeTable(parse_declarations(text))
-    return _TABLES[bitness]
+    support = support_closure(SUPPORT_TYPES)
+    text = bundle(header_types_for(support, bitness)) + support_header(support, bitness)
+    return TypeTable(parse_declarations(text))
 
 
 def _argument_sizes(table: TypeTable, decl: FunctionDecl) -> List[int]:

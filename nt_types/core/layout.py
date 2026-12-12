@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Tuple
+from types import MappingProxyType
+from typing import Dict, Iterable, Iterator, List, Mapping, Optional, Sequence, Tuple
 
 from .cparser import (Aggregate, BUILTIN_TYPES, Decl, ENUM_BASES, Enum, Field, ForwardDecl, FunctionDecl, TypeRef,
                       Typedef, parse_declarations, render_type)
@@ -31,12 +32,12 @@ __all__ = [
     "parse_path",
 ]
 
-SCALAR_SIZES: Dict[str, int] = {
+SCALAR_SIZES: Mapping[str, int] = MappingProxyType({
     "char": 1, "bool": 1, "int8_t": 1, "uint8_t": 1,
     "wchar16": 2, "int16_t": 2, "uint16_t": 2,
     "int32_t": 4, "uint32_t": 4, "float": 4,
     "int64_t": 8, "uint64_t": 8, "double": 8,
-}
+})
 _NOT_INTEGER = frozenset({"float", "double"})
 MAX_TYPE_SIZE = 1 << 31
 MAX_DEPTH = 64
@@ -144,7 +145,8 @@ class TypeTable:
                 self._forward.setdefault(decl.name, decl.kind)
                 continue
             assert decl.name is not None
-            if decl.name in self._aggregates or decl.name in self._typedefs or decl.name in self._functions                     or decl.name in self._enums:
+            if (decl.name in self._aggregates or decl.name in self._typedefs or decl.name in self._functions
+                    or decl.name in self._enums):
                 raise ParseError(f"{decl.name!r} is defined more than once")
             if isinstance(decl, Aggregate):
                 self._aggregates[decl.name] = decl
