@@ -209,11 +209,11 @@ This extension is a modest helper that stands on the long, careful work of
 others, and we are sincerely grateful to them:
 
 - [phnt](https://github.com/winsiderss/phnt) by Winsider Seminars & Solutions
-  (MIT) is a carefully maintained collection of native API headers that much
-  of the Windows reverse-engineering community relies on. Most of the bundled
-  ntdll prototypes, the type definitions they use and two flag enumerations
-  are converted from its headers; its copyright and license notice is
-  reproduced in `THIRD_PARTY_NOTICES.md`.
+  (MIT) is the carefully maintained set of native API header files for the
+  System Informer project. Most of the bundled ntdll prototypes, the type
+  definitions they use and two flag enumerations are converted from its
+  headers; its copyright and license notice is reproduced in
+  `THIRD_PARTY_NOTICES.md`.
 - The [Vergilius Project](https://www.vergiliusproject.com) renders the kernel
   structures of many Windows builds from Microsoft's public symbols and offers
   that C code under Creative Commons Zero (CC0). The layouts of the older
@@ -222,27 +222,77 @@ others, and we are sincerely grateful to them:
 - Microsoft's public symbols, the Windows SDK headers and the Windows
   documentation are where these structures and values are defined; only the
   facts needed for interoperability are recorded here.
-- Binary Ninja's bundled Windows type libraries and platform types (Vector 35)
-  type the documented Win32 API, and they take precedence: a Windows type is
-  defined only when neither the view nor its platform has it, or when the
-  platform's definition is smaller than the bundled one (the report lists each
-  such case). This extension only tries to fill a few gaps around the
-  undocumented ntdll native API, the build-specific PEB/TEB/KPCR layouts and
-  FS/GS accesses.
+- [Binary Ninja](https://binary.ninja) (Vector 35) ships Windows types of its
+  own. As checked with build 6.0.10905: the platform types of `windows-x86`
+  and `windows-x86_64` define the PEB, TEB, loader-data, process-parameter,
+  `KUSER_SHARED_DATA`, `NT_TIB` and `CONTEXT` structures, `PROCESSINFOCLASS`,
+  `THREADINFOCLASS` and `IMAGE_*` structures, and those of
+  `windows-kernel-x86_64` include `KPCR`; the bundled ntdll.dll type
+  libraries hold prototypes for about 1,200 ntdll functions (1,195 in the
+  x86_64 library, 1,182 in the x86 one), native API calls such as
+  `NtQueryInformationProcess` and `NtAllocateVirtualMemory` among them; the
+  `windows-x86` and `windows-x86_64` platforms type the FS (x86) or GS (x64)
+  base register as a pointer to the `TEB`, so the decompiler shows accesses
+  such as `gsbase->ProcessEnvironmentBlock->ProcessHeap`; and the PE view
+  types the headers and data directories (import, export, TLS, load
+  configuration and others) of the image it opens. This extension keeps an
+  import that already has a function-pointer type, for example from a type
+  library, unless `nt_types.overwritePrototypes` is set. It defines a Windows
+  type name the prototypes use only when neither the view nor its platform
+  has it, or when the platform's definition is smaller than the bundled one
+  (the report lists each such case), and its `PEB`, `TEB`, ... aliases only
+  when neither the view nor its platform has the name.
+
+  What this extension adds next to Binary Ninja's own types: its structures
+  under names that carry their bitness (`PEB32`, `PEB64`, `TEB32`, ...), in
+  the Windows 11 24H2 layout checked member by member against data from the
+  public symbols, with the PEB, TEB, loader, process-parameter, KPCR and
+  `KUSER_SHARED_DATA` structures also in the layouts of five older builds
+  (Windows 7 SP1, 8.1, 10 1507, 10 1809 and 11 22H2, chosen with
+  `nt_types.windowsBuild`), and further structures such as
+  `API_SET_NAMESPACE`, `LDR_DDAG_NODE` and `PS_ATTRIBUTE_LIST`; prototypes
+  for about 1,500 ntdll exports and their `Zw*` aliases (on x64, 853 of the
+  1,502 exports it has prototypes for are also named in Binary Ninja's
+  ntdll.dll type library); a comment and a tag at each FS/GS access that
+  names the TEB member, or the KPCR member in kernel-mode images, and types
+  for the variables that receive the PEB and similar pointers (pointers to
+  its own structures); `KUSER_SHARED_DATA` typed at its fixed address, with
+  a zero-filled placeholder segment when the view has none there; and PE
+  header types at any address, for example in a memory dump.
+- [binjaextras](https://github.com/xorhex/binjaextras) by xorhex (MIT), listed
+  in the Extension Manager, applies an API's prototype from Binary Ninja's
+  type libraries to a function that is renamed to that API, and with its
+  Apply Type action to a variable, global or structure member named after it.
+- [rtypes](https://github.com/tinysec/rtypes) by tinysec (GPL-3.0) is a set
+  of header files with undocumented Windows types, sorted by module and
+  Windows build (among them `_PEB`, `_TEB` and
+  `_RTL_USER_PROCESS_PARAMETERS`), that IDA Pro and Binary Ninja can parse.
+- [IDA_PHNT_TYPES](https://github.com/Dump-GUY/IDA_PHNT_TYPES) by Dump-GUY
+  (no license file in its repository) converts the phnt headers into IDA
+  type libraries and IDC scripts, which bring phnt's native API types and,
+  in the type libraries, its function definitions to IDA Pro.
 - In this suite, [Windows Syscall Resolver](https://github.com/y637F9QQ2x/syscall-resolver)
-  ("Resolve direct and indirect NT syscalls by build") handles system-call
-  stubs in much more depth (indirect and hooked stubs, per-build tables), and
-  [API Typer](https://github.com/y637F9QQ2x/api-typer) ("Name and type
-  runtime-resolved APIs automatically") handles runtime-resolved APIs far more
-  broadly; the system-call comments and `GetProcAddress` typing here are small
-  conveniences next to them.
+  ("Resolve direct and indirect NT syscalls by build") finds direct,
+  indirect and hooked system-call stubs and Hell's Gate-style SSN resolvers
+  and names them with per-build SSN tables that it builds from the ntdll.dll
+  and win32u.dll files you give it, and [API Typer](https://github.com/y637F9QQ2x/api-typer)
+  ("Name and type runtime-resolved APIs automatically") names and types the
+  API pointers that a binary resolves at run time with `GetProcAddress`-style
+  calls, with prototypes from the platform's type libraries. In this
+  extension, direct system-call stubs are commented and tagged with their
+  service number (and the Windows 11 24H2 name when `nt_types.syscallTable`
+  is `24h2`), and `GetProcAddress` and `LdrGetProcedureAddress` results are
+  typed when the export name is a constant that has a bundled ntdll
+  prototype.
 
 No code from these projects is used; this implementation follows the public
 Windows documentation, the Windows SDK headers and Microsoft's public symbols.
 What it takes from the projects above is reference data, under their licenses:
 the declarations converted from phnt's headers (MIT) and the layout facts from
-the Vergilius Project (CC0). This extension is not affiliated with or endorsed
-by Winsider Seminars & Solutions, the Vergilius Project, Microsoft or Vector 35.
+the Vergilius Project (CC0). Nothing is taken from binjaextras, rtypes or
+IDA_PHNT_TYPES. This extension is not affiliated with or endorsed by Winsider
+Seminars & Solutions, the Vergilius Project, Microsoft or Vector 35, or by the
+authors of binjaextras, rtypes or IDA_PHNT_TYPES.
 
 ## Development
 

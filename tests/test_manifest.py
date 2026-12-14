@@ -102,7 +102,7 @@ def test_version(manifest):
     from nt_types import __version__
 
     version = manifest["version"]
-    assert version == "1.1.1" == __version__
+    assert version == "1.1.2" == __version__
     assert VERSION_RE.match(version) and SERVER_VERSION_RE.match(version)
     assert len(version) <= 16
 
@@ -186,8 +186,12 @@ def test_readme_credits_the_prior_art():
     section = " ".join(readme.split("\n## Prior art\n", 1)[1].split("\n## ", 1)[0].split())  # lines joined
     for credited in ("phnt", "github.com/winsiderss/phnt", "Winsider Seminars & Solutions", "(MIT)", "Vergilius",
                      "vergiliusproject.com", "type libraries", "syscall-resolver", "api-typer",
-                     "No code from these projects is used", "not affiliated with or endorsed by"):
+                     "No code from these projects is used", "not affiliated with or endorsed by",
+                     "Binary Ninja", "platform types", "gsbase", "6.0.10905", "binjaextras",
+                     "github.com/xorhex/binjaextras", "rtypes", "github.com/tinysec/rtypes", "(GPL-3.0)",
+                     "IDA_PHNT_TYPES", "github.com/Dump-GUY/IDA_PHNT_TYPES"):
         assert credited in section, credited
+    assert "documented Win32 API" not in section  # Binary Ninja's own Windows types are listed as measured
     lowered = section.lower()
     assert "first" not in lowered  # no "first" or "only" claims
     assert not re.search(r"\b(?:the|an?) only\b|\bonly (?:plugin|extension|tool)\b", lowered)
