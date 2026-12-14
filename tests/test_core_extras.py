@@ -145,6 +145,16 @@ def test_not_syscall_stubs(arch, code):
     assert S.find_syscall_stub(bytes.fromhex(code), arch) is None
 
 
+@pytest.mark.parametrize("code", [
+    "b8100000008b15ba304000ffd2c3",  # mov eax, 10h; mov edx, [4030BAh]; call edx: BA is a displacement byte
+    "b8100000008b0d0f344000c3",  # mov ecx, [40340Fh]: 0F 34 inside a displacement is not sysenter
+    "b81000000068cd2e4000c3",  # push 402ECDh: CD 2E inside an immediate is not int 2Eh
+    "b810000000ba00000000909090ffd2c3",  # mov edx, 0 then call edx further on: not the stub shape
+])
+def test_gate_bytes_inside_other_instructions_are_not_stubs(code):
+    assert S.find_syscall_stub(bytes.fromhex(code), "x86") is None
+
+
 def test_service_names():
     exports = json.loads(gzip.decompress((Path(__file__).parent / "data" / "ntdll_exports.json.gz").read_bytes())
                          .decode("utf-8"))

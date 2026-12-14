@@ -22,6 +22,7 @@ directory itself is not backed by the input.
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Dict, Iterable, List, Mapping, Optional, Set, Tuple, Union
@@ -57,6 +58,7 @@ __all__ = [
     "ImportThunk",
     "KERNEL_MODULES",
     "LoadConfig",
+    "MAX_EXCEPTION_ENTRIES",
     "MAX_EXPORTS",
     "MAX_IMPORT_DESCRIPTORS",
     "MAX_INPUT",
@@ -89,7 +91,13 @@ __all__ = [
 ]
 
 MAX_INPUT = 512 * 1024 * 1024
-MAX_SECTIONS = 96
+#: NumberOfSections is a WORD and the Vista+ loader accepts up to 65535 sections.
+MAX_SECTIONS = 0xFFFF
+#: Above this many sections the table must be sorted by RVA without overlaps
+#: (as the loader requires), so an RVA is found by bisection, not a linear scan.
+_UNSORTED_SECTIONS = 96
+#: RUNTIME_FUNCTION entries kept from the exception directory (12 MiB of .pdata).
+MAX_EXCEPTION_ENTRIES = 0x100000
 MAX_EXPORTS = 0x10000
 MAX_IMPORT_DESCRIPTORS = 4096
 MAX_THUNKS = 0x4000
@@ -148,6 +156,13 @@ def _align_up(value: int, alignment: int) -> int:
     return (value + alignment - 1) // alignment * alignment
 
 
+def _section_extent(section: Section, section_alignment: int) -> Tuple[int, int]:
+    """``(virtual size, RVA span)`` of a section as :meth:`PeHeaders.rva_to_offset` maps it."""
+    virtual = section.virtual_size or section.raw_size
+    span = _align_up(virtual, section_alignment) if section_alignment else virtual
+    return virtual, max(span, virtual)
+
+
 @dataclass(frozen=True)
 class Section:
     name: str
@@ -180,6 +195,8 @@ class PeHeaders:
     dll_characteristics: int
     data_directories: Tuple[Tuple[int, int], ...]
     sections: Tuple[Section, ...]
+    #: RVAs of ``sections`` when they are sorted without overlaps (for bisection); empty otherwise
+    section_starts: Tuple[int, ...] = field(default=(), repr=False, compare=False)
 
     @property
     def pointer_size(self) -> int:
@@ -212,10 +229,13 @@ class PeHeaders:
         if rva < self.size_of_headers:
             return rva
         valid_file_alignment = self.file_alignment >= 0x200 and not self.file_alignment & (self.file_alignment - 1)
-        for section in self.sections:
-            virtual = section.virtual_size or section.raw_size
-            span = _align_up(virtual, self.section_alignment) if self.section_alignment else virtual
-            if section.virtual_address <= rva < section.virtual_address + max(span, virtual):
+        candidates: Iterable[Section] = self.sections
+        if self.section_starts:  # sorted, no overlaps: only the last section starting at or below rva can hold it
+            index = bisect_right(self.section_starts, rva) - 1
+            candidates = self.sections[index:index + 1] if index >= 0 else ()
+        for section in candidates:
+            virtual, extent = _section_extent(section, self.section_alignment)
+            if section.virtual_address <= rva < section.virtual_address + extent:
                 delta = rva - section.virtual_address
                 raw = _align_up(section.raw_size, self.file_alignment) if valid_file_alignment else section.raw_size
                 backed = min(raw, _align_up(virtual, self.section_alignment) if self.section_alignment else virtual)
@@ -340,6 +360,8 @@ class DebugEntry:
 class ExceptionTable:
     offset: int
     count: int
+    #: True when the directory held more than :data:`MAX_EXCEPTION_ENTRIES` readable entries
+    truncated: bool = False
 
 
 @dataclass(frozen=True)
@@ -440,7 +462,7 @@ def parse_headers(data: ImageInput) -> PeHeaders:
         at = optional + directories_at + 8 * index
         directories.append((reader.u32(at, "data directory"), reader.u32(at + 4, "data directory")))
     table = optional + optional_size
-    reader.require(table, 40 * count, "section table")
+    reader.require(table, 40 * count, f"section table of {count} sections")
     sections = []
     for index in range(count):
         at = table + 40 * index
@@ -453,9 +475,17 @@ def parse_headers(data: ImageInput) -> PeHeaders:
             characteristics=reader.u32(at + 36),
             header_offset=at,
         ))
+    # sorted without overlaps (what the loader requires): RVA lookups bisect instead of scanning every section
+    starts: Tuple[int, ...] = ()
+    if all(sections[i].virtual_address + _section_extent(sections[i], section_alignment)[1]
+           <= sections[i + 1].virtual_address for i in range(count - 1)):
+        starts = tuple(section.virtual_address for section in sections)
+    elif count > _UNSORTED_SECTIONS:
+        raise ParseError(f"{count} sections that are not sorted by RVA without overlaps; at most "
+                         f"{_UNSORTED_SECTIONS} unsorted sections are allowed")
     return PeHeaders(nt, bitness, machine, count, stamp, characteristics, optional, optional_size, table, entry,
                      image_base, section_alignment, file_alignment, size_of_image, size_of_headers, subsystem,
-                     dll_characteristics, tuple(directories), tuple(sections))
+                     dll_characteristics, tuple(directories), tuple(sections), starts)
 
 
 def _string_at(reader: ByteReader, headers: PeHeaders, rva: int, mapped: bool) -> Tuple[Optional[str], Optional[int]]:
@@ -742,15 +772,13 @@ def parse_exceptions(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> O
     if found is None:
         return None
     offset, _rva, size = found
-    # partially readable (a dump with a gap): keep exactly the readable prefix (has() is monotone in length)
-    low, high = 0, size // 12
-    while low < high:
-        mid = (low + high + 1) // 2
-        if reader.has(offset, 12 * mid):
-            low = mid
-        else:
-            high = mid - 1
-    return ExceptionTable(offset, low)
+    # partially readable (a dump with a gap): keep exactly the readable prefix, found in one linear walk
+    # over at most MAX_EXCEPTION_ENTRIES entries
+    wanted = min(size // 12, MAX_EXCEPTION_ENTRIES + 1)
+    count = reader.readable(offset, 12 * wanted) // 12
+    if count > MAX_EXCEPTION_ENTRIES:
+        return ExceptionTable(offset, MAX_EXCEPTION_ENTRIES, True)
+    return ExceptionTable(offset, count)
 
 
 def parse_relocations(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tuple[RelocationBlock, ...]:

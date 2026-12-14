@@ -110,3 +110,8 @@ def test_layout_tables_keep_code_spans_unescaped():
     assert R.layout_markdown(layout) == (
         "# S\n\n`struct S`: 0x210 bytes, aligned to 8.\n\n| Offset | Size | Member | Type |\n|---|---|---|---|\n"
         "| 0x0000 | 0x208 | Name | `wchar16[260]` |\n| 0x0208 | 0x8 | P | `uint8_t* __ptr64` |\n")
+
+
+def test_summary_title_from_the_analysed_file_is_escaped():
+    text = R.summary_markdown("NT Types: FS/GS accesses in [x](http://e)<img src=x>", [("Found", 1)])
+    assert text.splitlines()[0] == "# NT Types: FS/GS accesses in \\[x\\](http://e)\\<img src=x\\>"

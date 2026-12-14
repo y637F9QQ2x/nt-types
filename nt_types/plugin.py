@@ -412,6 +412,10 @@ class PrototypeTask(bn.BackgroundTaskThread):
             _task_failed("Apply ntdll Prototypes")
 
 
+#: Access lines written to the log by one AccessTask run (the rest are counted).
+_MAX_LOGGED_ACCESSES = 500
+
+
 class AccessTask(bn.BackgroundTaskThread):
     """Annotate FS/GS (TEB or KPCR) accesses in some or all functions of a view."""
 
@@ -444,8 +448,11 @@ class AccessTask(bn.BackgroundTaskThread):
             structure = "TEB" if mode == "user" else "KPCR"
             adapter.log("info", f"{self.title}: {summary.found} {structure} accesses ({summary.pointers} pointer "
                                 f"loads) in {summary.functions} functions; {summary.typed} variables typed")
-            if summary.details:
-                adapter.log("info", "FS/GS accesses:\n" + "\n".join(summary.details))
+            if summary.details:  # bounded: a large SEH-heavy binary has hundreds of thousands of accesses
+                shown = summary.details[:_MAX_LOGGED_ACCESSES]
+                more = len(summary.details) - len(shown)
+                adapter.log("info", "FS/GS accesses:\n" + "\n".join(shown)
+                            + (f"\n... {more} more" if more else ""))
             notes = [f"FS/GS point at the {structure} ({'user' if mode == 'user' else 'kernel'} mode).",
                      _layout_note(self.options)]
             if summary.build_dependent:

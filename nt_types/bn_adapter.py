@@ -862,6 +862,26 @@ def _constant(il) -> Optional[int]:
     return None
 
 
+def _slot_address(il) -> Optional[int]:
+    """The address a ``[slot]`` operand loads from, ``None`` unless it is known.
+
+    A constant (pointer) operation qualifies; any other expression (``esi+0x10``,
+    ``ebp-0x10``, ``table+eax*4``) only when data flow gives it a constant value.
+    Its ``value`` is otherwise 0 (undetermined) or a stack offset, not an address.
+    """
+    if il is None:
+        return None
+    name = _operation_name(il)
+    if not name or any(k in name for k in ("CONST", "IMPORT", "EXTERN")):
+        return _constant(il)
+    value = getattr(il, "value", None)
+    kind = getattr(getattr(value, "type", None), "name", None)
+    number = getattr(value, "value", None)
+    if kind in ("ConstantValue", "ConstantPointerValue") and isinstance(number, int) and not isinstance(number, bool):
+        return number
+    return None
+
+
 def _call_target(func, address: int) -> Optional[Tuple[str, int]]:
     """``("function", target)`` for a direct call/jump at ``address``, ``("slot", address)`` for one through memory."""
     getter = getattr(func, "get_low_level_il_at", None)
@@ -876,7 +896,7 @@ def _call_target(func, address: int) -> Optional[Tuple[str, int]]:
     dest = getattr(il, "dest", None)
     name = _operation_name(dest)
     if "LOAD" in name:
-        slot = _constant(getattr(dest, "src", None))
+        slot = _slot_address(getattr(dest, "src", None))
         return ("slot", slot) if slot is not None else None
     target = _constant(dest) if "CONST" in name else None
     return ("function", target) if target is not None else None
@@ -1007,6 +1027,14 @@ def _callee_name(bv, func, dest) -> Optional[str]:
     return str(getattr(sym, "name", "")) if sym is not None else None
 
 
+def _read_or_empty(bv, address: int, length: int) -> bytes:
+    """``bv.read`` that yields ``b""`` where Binary Ninja raises (a negative or otherwise invalid address)."""
+    try:
+        return bytes(bv.read(address, length) or b"")
+    except Exception:
+        return b""
+
+
 def _string_at(bv, address: int) -> Optional[str]:
     getter = getattr(bv, "get_string_at", None)
     if callable(getter):
@@ -1017,7 +1045,7 @@ def _string_at(bv, address: int) -> Optional[str]:
                 return value
         except Exception:
             pass
-    raw = bytes(bv.read(address, 256) or b"")
+    raw = _read_or_empty(bv, address, 256)
     end = raw.find(b"\x00")
     if end <= 0:
         return None
@@ -1029,7 +1057,7 @@ def _string_at(bv, address: int) -> Optional[str]:
 
 def _ansi_string_name(bv, address: int, bitness: int) -> Optional[str]:
     """The text of a constant ``ANSI_STRING`` (``LdrGetProcedureAddress``'s name argument)."""
-    raw = bytes(bv.read(address, 16) or b"")
+    raw = _read_or_empty(bv, address, 16)
     if len(raw) < (16 if bitness == 64 else 8):
         return None
     length = int.from_bytes(raw[0:2], "little")
@@ -1136,10 +1164,16 @@ def _resolver_calls(bv, functions: Sequence[object]) -> Iterator[Tuple[object, o
     refs = getattr(bv, "get_code_refs", None)
     if callable(refs):
         wanted = {id(f) for f in functions}
+        # Binary Ninja makes a new Function object for every reference: match by start address first, so
+        # each reference compares with the few functions there instead of scanning them all
+        by_start: Dict[object, List[object]] = {}
+        for f in functions:
+            by_start.setdefault(getattr(f, "start", None), []).append(f)
         for address in _resolver_addresses(bv):
             for ref in list(refs(address) or []):
                 func = getattr(ref, "function", None)
-                if func is None or (id(func) not in wanted and func not in functions):
+                if func is None or (id(func) not in wanted
+                                    and not any(func == f for f in by_start.get(getattr(func, "start", None), ()))):
                     continue
                 llil = func.get_low_level_il_at(ref.address)
                 il = getattr(llil, "mlil", None) if llil is not None else None
@@ -1178,6 +1212,7 @@ def _type_resolver_call(bv, func, il, following: Sequence[object], bitness: int,
     pointer = _pointer_constant(params[position]) if len(params) > position else None
     if pointer is None:
         return
+    pointer &= (1 << bitness) - 1  # MLIL sign-extends constants: an upper-half address arrives negative
     export = _string_at(bv, pointer) if callee == "GetProcAddress" else _ansi_string_name(bv, pointer, bitness)
     canonical = prototypes.resolve(export or "")
     if canonical is None:
@@ -1482,8 +1517,12 @@ def annotate_accesses(bv, functions: Sequence[object], *, comments: bool = True,
                     continue
                 try:
                     if bitness not in types_ready:
+                        types_ready[bitness] = False  # a failed import is not retried for every later access
                         import_types(bv, _structure_types(bitness, mode), bitness=bitness, build=build)
                         types_ready[bitness] = True
+                    if not types_ready[bitness]:
+                        summary.errors += 1
+                        continue
                     state = _type_variable(bv, func, address, reference, overwrite)
                 except Exception as exc:
                     summary.errors += 1
@@ -1794,7 +1833,7 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
         for entry in entries:
             if entry.codeview is not None:
                 name, text = headers.truncated_definition("CV_INFO_PDB70", 0x18)
-                if text is not None:
+                if text is not None and text not in extra_types:  # several CodeView entries share one definition
                     extra_types.append(text)
                     bases.append("CV_INFO_PDB70")
                 place(entry.codeview.offset, f"struct {name}", "CodeView RSDS record")
@@ -1805,6 +1844,8 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
     def exceptions() -> None:
         table = pe.parse_exceptions(source, image, mapped=mapped)
         if table is not None and table.count:
+            if table.truncated:
+                summary.warnings.append(f"exception directory: only the first {table.count} entries are typed")
             place(table.offset, f"struct IMAGE_RUNTIME_FUNCTION_ENTRY[{table.count}]",
                   f"IMAGE_RUNTIME_FUNCTION_ENTRY[{table.count}]")
 
@@ -1867,8 +1908,11 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
     with _undo_group(bv):
         import_types(bv, needed, bitness=bits, build=build)
         if extra_types:
-            result = bv.parse_types_from_string("\n\n".join(extra_types))
-            _define(bv, [(str(n), t) for n, t in result.types.items()])
+            try:
+                result = bv.parse_types_from_string("\n\n".join(extra_types))
+                _define(bv, [(str(n), t) for n, t in result.types.items()])
+            except Exception as exc:  # the placements that need these types fail one by one below
+                summary.warnings.append(f"truncated header types not defined: {exc}")
         for index, (where, text, label) in enumerate(placements):
             if index % _PE_POLL == 0:
                 if cancelled():

@@ -150,11 +150,11 @@ def summary_markdown(title: str, counts: Sequence[Tuple[str, int]], details: Ite
                      max_details: int = 200, notes: Sequence[str] = ()) -> str:
     """Report of a run: a count table, ``notes`` (one paragraph each) and up to ``max_details`` detail lines.
 
-    Count labels and detail lines are escaped (:func:`escape_markdown`): they
-    hold names taken from the analysed file.  Notes are written by the caller,
-    which escapes any such name in them itself.
+    The title, count labels and detail lines are escaped (:func:`escape_markdown`):
+    they hold names taken from the analysed file (a file or function name).
+    Notes are written by the caller, which escapes any such name in them itself.
     """
-    lines = [f"# {title}", "", "| | Count |", "|---|---|"]
+    lines = [f"# {escape_markdown(title)}", "", "| | Count |", "|---|---|"]
     lines.extend(f"| {_text_cell(label)} | {value} |" for label, value in counts)
     for note in notes:
         lines += ["", note.replace("\r", " ").replace("\n", " ")]

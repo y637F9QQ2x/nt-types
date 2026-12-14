@@ -399,3 +399,82 @@ def test_source_reader_edge_cases(monkeypatch):
     assert many.u8(0) == 0 and many.u8(3 * page) == 0 and many.u8(page) == 0
     assert SourceReader(lambda o, n: None, 8).has(0, 1) is False
     assert not reader.has(-1, 1) and not reader.has(0, -1)
+
+
+# --------------------------------------------------------------------------- hostile sizes and section counts
+
+
+class _CountingZeros:
+    """A memory image followed by zero-filled pages (a section with a huge VirtualSize), counting reads."""
+
+    def __init__(self, data):
+        self.data, self.calls = data, 0
+
+    def __call__(self, offset, length):
+        self.calls += 1
+        return (self.data[offset:offset + length] + bytes(length))[:length]
+
+
+def test_a_huge_exception_directory_is_walked_once_and_capped():
+    span = 64 * 1024 * 1024
+    built = synth.build_pe(64, directories=lambda put, base: {
+        pe.DIRECTORY_EXCEPTION: (put(struct.pack("<III", 0x1000, 0x1010, 0x1000)), span)})
+    headers = pe.parse_headers(built.image)
+    source = _CountingZeros(built.image)
+    table = pe.parse_exceptions(SourceReader(source, span), headers, mapped=True)
+    assert table.count == pe.MAX_EXCEPTION_ENTRIES and table.truncated
+    pages = 12 * (pe.MAX_EXCEPTION_ENTRIES + 1) // SourceReader.PAGE + 2
+    assert source.calls <= pages  # one linear walk over the capped span (a bisection re-reads it ~20 times)
+    small = pe.parse_exceptions(built.image, headers, mapped=True)  # the bytes end first: their prefix is kept
+    assert small.count == (len(built.image) - small.offset) // 12 and not small.truncated
+
+
+def test_readable_prefix_of_both_readers():
+    assert SourceReader(lambda o, n: bytes(n), 100).readable(10, 50) == 50
+    assert SourceReader(lambda o, n: bytes(n), 100).readable(90, 50) == 10
+    for bad in ((-1, 4), (0, 0), (100, 4)):
+        assert SourceReader(lambda o, n: bytes(n), 100).readable(*bad) == 0
+    gap = 0x1800  # the page at 0x1000 ends early
+    gapped = SourceReader(lambda o, n: bytes(max(0, min(n, gap - o))), 0x4000)
+    assert gapped.readable(0x10, 0x3000) == gap - 0x10 and gapped.readable(0x1900, 0x10) == 0
+    assert gapped.readable(0x10, 0x100) == 0x100
+    from nt_types.core.reader import ByteReader
+    plain = ByteReader(bytes(100))
+    assert plain.readable(90, 50) == 10 and plain.readable(100, 1) == 0 and plain.readable(-1, 1) == 0
+
+
+def _many_sections(count):
+    return [synth.SectionSpec(f"s{i}", bytes([0xC3]), 0x60000020) for i in range(count)]
+
+
+def test_more_than_96_sections_parse_and_classify():
+    built = synth.build_pe(64, sections=_many_sections(97), imports=[("ntoskrnl.exe", ["IoCreateDevice"])],
+                           subsystem=1)
+    headers = pe.parse_headers(built.file)
+    assert len(headers.sections) == 98 and headers.section_starts  # 97 + the .rdata of the imports
+    imports = pe.parse_imports(built.file, headers, mapped=False)
+    assert pe.image_kind(headers, imports) == "kernel"  # was ParseError -> "user"
+    for section in headers.sections:  # bisection finds the same file offsets as a scan
+        assert headers.rva_to_offset(section.virtual_address, mapped=False) == section.raw_offset
+        assert headers.rva_to_offset(section.virtual_address + 0x200, mapped=False) is None  # past the raw data
+    last = headers.sections[-1]
+    assert headers.rva_to_offset(last.virtual_address + 0x1000, mapped=False) is None  # beyond every section
+
+
+def _swap_section_rvas(built, first, second):
+    data = bytearray(built.file)
+    headers = pe.parse_headers(built.file)
+    a, b = headers.sections[first].header_offset + 12, headers.sections[second].header_offset + 12
+    data[a:a + 4], data[b:b + 4] = data[b:b + 4], data[a:a + 4]
+    return bytes(data)
+
+
+def test_unsorted_sections_are_scanned_only_up_to_96():
+    small = synth.build_pe(64, sections=_many_sections(4))
+    unsorted = pe.parse_headers(_swap_section_rvas(small, 1, 2))
+    assert unsorted.section_starts == () and len(unsorted.sections) == 4  # the scan still maps every section
+    for section in unsorted.sections:
+        assert unsorted.rva_to_offset(section.virtual_address, mapped=False) == section.raw_offset
+    big = synth.build_pe(64, sections=_many_sections(97))
+    with pytest.raises(ParseError, match="not sorted"):
+        pe.parse_headers(_swap_section_rvas(big, 10, 20))

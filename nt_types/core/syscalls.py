@@ -211,13 +211,16 @@ def _gate(code: bytes, start: int, bitness: int) -> Optional[str]:
     window = code[start:start + _WINDOW]
     if bitness == 64:
         return "syscall" if b"\x0f\x05" in window else None
-    if b"\x0f\x34" in window:
+    # anchored to the instruction that sets edx up for the gate, so a 0F 34 / CD 2E / BA byte inside
+    # another instruction's ModRM, displacement or immediate does not count
+    if b"\x8b\xd4\x0f\x34" in window or b"\x89\xe2\x0f\x34" in window:  # mov edx, esp; sysenter
         return "sysenter"
-    if b"\xcd\x2e" in window:
+    if any(window[i:i + 3] == b"\x8d\x54\x24" and window[i + 4:i + 6] == b"\xcd\x2e"
+           for i in range(len(window) - 5)):  # lea edx, [esp+N]; int 2Eh
         return "int 2e"
     if b"\x64\xff\x15\xc0\x00\x00\x00" in window:
         return "wow64 (fs:[0C0h])"
-    if b"\xff\xd2" in window and b"\xba" in window[:8]:
+    if window[:1] == b"\xba" and window[5:7] == b"\xff\xd2":  # mov edx, imm32; call edx
         return "wow64 (call edx)"
     if b"\xff\x12" in window and b"\xba\x00\x03\xfe\x7f" in window:
         return "KiFastSystemCall"

@@ -1,5 +1,6 @@
 """Binary Ninja glue: Windows build layouts, the manual prototype path, resolver results and PE symbols."""
 
+import re
 import struct
 from types import SimpleNamespace
 
@@ -384,3 +385,146 @@ def _export_address_table(built, image):
     from nt_types.core.pe import parse_exports
     reader = SourceReader(lambda o, n: built.file[o:o + n], len(built.file))
     return parse_exports(reader, image, mapped=False).address_table  # a file offset in the file layout
+
+
+# --------------------------------------------------------------------------- review regressions
+
+
+def _two_codeview_entries(put, base):
+    rsds = struct.pack("<I", 0x53445352) + bytes(16) + struct.pack("<I", 1) + b"x.pdb\x00"
+    rsds_rva = put(rsds)
+    entry = struct.pack("<IIHHIIII", 0, 0, 0, 0, 2, len(rsds), rsds_rva, 0)
+    return {6: (put(entry * 2), 2 * len(entry))}  # two CODEVIEW entries naming one RSDS record
+
+
+def test_codeview_entries_share_one_truncated_definition():
+    built = synth.build_pe(64, directories=_two_codeview_entries)
+    view = bn.BinaryView(built.image, start=0x400000, view_type="Mapped")
+    real = view.parse_types_from_string
+
+    def strict(text, *args, **kwargs):  # a C parser rejects a structure defined twice
+        names = re.findall(r"struct (\w+)\s*\{", text)
+        twice = sorted({name for name in names if names.count(name) > 1})
+        if twice:
+            raise SyntaxError(f"redefinition of '{twice[0]}'")
+        return real(text, *args, **kwargs)
+
+    view.parse_types_from_string = strict
+    summary = A.apply_pe_headers(view, 0x400000, mapped=True, symbols=False)
+    assert sum("CodeView RSDS record" in entry for entry in summary.defined) == 2
+    assert "CV_INFO_PDB70_18" in view.types
+
+
+def test_a_rejected_truncated_definition_does_not_undo_the_other_headers():
+    built = synth.build_pe(64, directories=_two_codeview_entries)
+    view = bn.BinaryView(built.image, start=0x400000, view_type="Mapped")
+    real = view.parse_types_from_string
+
+    def rejected(text, *args, **kwargs):  # the bundle parses; the truncated CodeView definition does not
+        if "CV_INFO_PDB70_18" in text:
+            raise SyntaxError("rejected")
+        return real(text, *args, **kwargs)
+
+    view.parse_types_from_string = rejected
+    summary = A.apply_pe_headers(view, 0x400000, mapped=True, symbols=False)
+    assert any(w.startswith("truncated header types not defined: rejected") for w in summary.warnings)
+    assert any(entry.endswith(" IMAGE_DOS_HEADER") for entry in summary.defined)
+
+
+def test_a_call_through_a_computed_slot_is_not_a_data_pointer():
+    view = _view()
+    caller = view.add_fake_function(0x1000, [(0x1000, b"\x90"), (0x1001, b"\xff\x56\x10"), (0x1004, b"\xc3")])
+
+    def call_through(value):
+        return _op("LLIL_CALL", dest=_op("LLIL_LOAD", src=_op("LLIL_ADD", value=value)))
+
+    undetermined = SimpleNamespace(type=SimpleNamespace(name="UndeterminedValue"), value=0)  # call [esi+10h]
+    caller.llil[0x1001] = call_through(undetermined)
+    with pytest.raises(ValueError, match="the cursor is inside"):
+        A.apply_prototype_at(view, 0x1001, "NtClose", 64)
+    assert 0 not in view.data_vars
+    stack = SimpleNamespace(type=SimpleNamespace(name="StackFrameOffset"), value=-0x14)  # call [ebp-10h]
+    caller.llil[0x1001] = call_through(stack)
+    assert A._call_target(caller, 0x1001) is None
+    known = SimpleNamespace(type=SimpleNamespace(name="ConstantPointerValue"), value=0x10C8)  # data flow knows it
+    caller.llil[0x1001] = call_through(known)
+    assert A._call_target(caller, 0x1001) == ("slot", 0x10C8)
+    caller.llil[0x1001] = _op("LLIL_CALL", dest=_op("LLIL_LOAD", src=_op("LLIL_CONST_PTR", constant=0x10D0)))
+    assert A._call_target(caller, 0x1001) == ("slot", 0x10D0)
+
+
+def test_an_upper_half_ansi_string_is_read_at_its_unsigned_address():
+    high = 0xFFFF800000000000
+    view = bn.BinaryView(b"\x00" * 0x100, start=high, arch="x86_64")
+    real_read = view.read
+
+    def read(addr, length):  # BinaryView.read in Binary Ninja 6.0 rejects a negative address
+        if addr < 0 or length < 0:
+            raise ValueError("length and address must both be positive")
+        return real_read(addr, length)
+
+    view.read = read
+    resolver = view.add_fake_function(high + 0x80, [(high + 0x80, b"\xc3")], name="LdrGetProcedureAddressEx",
+                                      user_name=True)
+    view._write(high + 0x60, b"NtClose\x00")
+    view._write(high + 0x40, struct.pack("<HHIQ", 7, 8, 0, high + 0x60))
+    func = view.add_fake_function(high, [(high, b"\x90" * 4)], name="caller", user_name=True)
+    local = bn.Variable("var_18")
+    signed = high + 0x40 - (1 << 64)  # MLIL sign-extends the constant
+    call = _op("MLIL_CALL", address=high, dest=_op("MLIL_CONST_PTR", constant=resolver.start),
+               params=[_op("MLIL_VAR"), _op("MLIL_CONST_PTR", constant=signed), _op("MLIL_CONST", constant=0),
+                       _op("MLIL_ADDRESS_OF", src=local), _op("MLIL_CONST", constant=0)],
+               output=[bn.Variable("status")])
+    func.mlil = SimpleNamespace(instructions=[call])
+    resolved = A.type_resolved_pointers(view, [func], 64)
+    assert (resolved.calls, resolved.typed) == (1, 1)
+    assert "NtClose" in func.user_vars["var_18"][0].target.text
+
+
+def test_resolver_references_match_functions_without_scanning_them_all():
+    compares = []
+
+    class Fn:
+        __hash__ = None
+
+        def __init__(self, start, name="sub"):
+            self.start, self.name = start, name
+
+        def __eq__(self, other):
+            compares.append(1)
+            return isinstance(other, Fn) and other.start == self.start
+
+        def get_low_level_il_at(self, address):
+            return None
+
+    functions = [Fn(0x10000 + i) for i in range(2000)] + [Fn(0x9000, "GetProcAddress")]
+    refs = [SimpleNamespace(function=Fn(0x10000 + 1999 - i % 50), address=0) for i in range(200)]
+    refs.append(SimpleNamespace(function=Fn(0x5000), address=0))  # not a wanted function
+    view = SimpleNamespace(get_code_refs=lambda address: refs if address == 0x9000 else [], functions=functions)
+    assert list(A._resolver_calls(view, functions)) == []
+    assert len(compares) <= 2 * len(refs)  # one comparison per reference, not one per function
+
+
+def test_a_failed_structure_import_is_not_retried_for_every_access(monkeypatch):
+    view = _view()
+    funcs = [view.add_fake_function(0x1000 + 0x10 * i, [(0x1000 + 0x10 * i, PEB64_LOAD)]) for i in range(3)]
+    calls = []
+
+    def failing(*args, **kwargs):
+        calls.append(args)
+        raise RuntimeError("Binary Ninja rejected the bundle")
+
+    monkeypatch.setattr(A, "import_types", failing)
+    summary = A.annotate_accesses(view, funcs)
+    assert len(calls) == 1
+    assert (summary.pointers, summary.errors, summary.typed) == (3, 3, 0)
+
+
+def test_the_access_log_is_bounded(monkeypatch):
+    lines = [f"{0x1000 + i:#x} f: read PEB64*" for i in range(P._MAX_LOGGED_ACCESSES + 100)]
+    monkeypatch.setattr(A, "annotate_accesses",
+                        lambda *args, **kwargs: A.AccessSummary(functions=1, found=len(lines), details=lines))
+    P.AccessTask(_view(), [], "FS/GS accesses in test").run()
+    logged = [text for _level, text, _logger in bn.LOG if text.startswith("FS/GS accesses:")]
+    assert len(logged) == 1 and logged[0].count("\n") == P._MAX_LOGGED_ACCESSES + 1
+    assert logged[0].endswith("\n... 100 more")

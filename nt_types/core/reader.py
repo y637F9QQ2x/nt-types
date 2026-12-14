@@ -41,6 +41,12 @@ class ByteReader:
         """True when ``length`` bytes starting at ``offset`` are inside the buffer."""
         return 0 <= offset and 0 <= length and offset <= self.size - length
 
+    def readable(self, offset: int, length: int) -> int:
+        """How many of the ``length`` bytes at ``offset`` are readable without a gap (the readable prefix)."""
+        if offset < 0 or length <= 0 or offset >= self.size:
+            return 0
+        return min(length, self.size - offset)
+
     def require(self, offset: int, length: int, what: str = "field") -> None:
         if not self.has(offset, length):
             raise ParseError(f"{what} at {offset:#x} (+{length:#x}) is outside the {self.size:#x}-byte input")
@@ -138,6 +144,21 @@ class SourceReader(ByteReader):
                 return False
             position = (index + 1) * self.PAGE
         return True
+
+    def readable(self, offset: int, length: int) -> int:
+        # one linear page walk (each page read once), stopping at the first short page
+        if offset < 0 or length <= 0 or offset >= self.size:
+            return 0
+        end = offset + min(length, self.size - offset)
+        position = offset
+        while position < end:
+            index = position // self.PAGE
+            page = self._page(index)
+            page_end = index * self.PAGE + len(page)
+            if page_end < min((index + 1) * self.PAGE, end):
+                return max(page_end, position) - offset
+            position = (index + 1) * self.PAGE
+        return end - offset
 
     def require(self, offset: int, length: int, what: str = "field") -> None:
         if not (0 <= offset and 0 <= length and offset <= self.size - length):
