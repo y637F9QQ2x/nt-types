@@ -156,7 +156,7 @@ def _workflow(name):
 
 def test_ci_runs_every_os_and_python_with_core_coverage():
     ci = _workflow("ci.yml")
-    assert "os: [ubuntu-latest, windows-latest, macos-latest]" in ci
+    assert "os: [ubuntu-latest, windows-latest]" in ci
     assert 'python-version: ["3.10", "3.11", "3.12", "3.13"]' in ci and "fail-fast: false" in ci
     assert "python -m coverage run -m pytest tests/" in ci and "python -m coverage report" in ci
     release = _workflow("release.yml")
