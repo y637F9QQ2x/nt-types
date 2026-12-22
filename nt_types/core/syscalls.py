@@ -19,7 +19,13 @@ from typing import Mapping, Optional
 from .detector import arch_bitness
 from .reader import BytesLike
 
-__all__ = ["SERVICE_NAMES_24H2", "SyscallStub", "TABLES", "find_syscall_stub", "service_name"]
+__all__ = ["SERVICE_NAMES_24H2", "SyscallStub", "TABLES", "WIN32K_FIRST", "WIN32K_LAST", "find_syscall_stub",
+           "is_win32k_service", "service_name"]
+
+#: Service numbers 0x1000-0x1FFF index the second (win32k, "shadow") service table: the ``NtUser*`` and
+#: ``NtGdi*`` services of win32u.dll, which the ntdll tables here do not name.
+WIN32K_FIRST = 0x1000
+WIN32K_LAST = 0x1FFF
 
 #: How far after ``mov eax, N`` the system-call instruction may be.
 _WINDOW = 24
@@ -205,6 +211,11 @@ def service_name(number: int, table: str) -> Optional[str]:
     if table not in TABLES:
         raise ValueError(f"unknown system-call table {table!r}; expected none or one of {', '.join(TABLES)}")
     return TABLES[table].get(number)
+
+
+def is_win32k_service(number: int) -> bool:
+    """True when ``number`` indexes the win32k service table (``NtUser*``/``NtGdi*``), not the ntdll one."""
+    return WIN32K_FIRST <= number <= WIN32K_LAST
 
 
 def _gate(code: bytes, start: int, bitness: int) -> Optional[str]:

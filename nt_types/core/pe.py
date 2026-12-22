@@ -50,6 +50,7 @@ __all__ = [
     "DIRECTORY_TLS",
     "DebugEntry",
     "DelayImport",
+    "EXCEPTION_ENTRY_SIZES",
     "Entries",
     "ExceptionTable",
     "Export",
@@ -138,6 +139,9 @@ KERNEL_MODULES = frozenset({"ntoskrnl.exe", "ntkrnlpa.exe", "ntkrnlmp.exe", "ntk
 _MAGIC: Mapping[int, int] = MappingProxyType({0x10B: 32, 0x20B: 64})
 _DIRECTORIES_AT: Mapping[int, int] = MappingProxyType({32: 0x60, 64: 0x70})
 _MACHINE_AMD64 = 0x8664
+#: ``.pdata`` entry size per machine: x64 ``RUNTIME_FUNCTION`` (12 bytes), ARM64 and ARM64EC
+#: ``IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY`` (8 bytes).  Other machines are not typed.
+EXCEPTION_ENTRY_SIZES: Mapping[int, int] = MappingProxyType({_MACHINE_AMD64: 12, 0xAA64: 8, 0xA641: 8})
 _RSDS = 0x53445352
 _DEBUG_TYPE_CODEVIEW = 2
 
@@ -390,6 +394,8 @@ class ExceptionTable:
     truncated: bool = False
     #: entries the directory ``Size`` declares (more than ``count`` when part of it is unreadable or capped)
     declared: int = 0
+    #: bytes per entry: 12 (x64 ``IMAGE_RUNTIME_FUNCTION_ENTRY``) or 8 (``IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY``)
+    entry_size: int = 12
 
 
 @dataclass(frozen=True)
@@ -839,7 +845,9 @@ def parse_debug(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tuple[
 
 
 def parse_exceptions(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Optional[ExceptionTable]:
-    """The x64 ``.pdata`` table of 12-byte ``RUNTIME_FUNCTION`` entries (``None`` for other machines).
+    """The ``.pdata`` table: 12-byte x64 ``RUNTIME_FUNCTION`` entries, or 8-byte
+    ``IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY`` entries for ARM64 and ARM64EC (``None`` for other machines,
+    see :data:`EXCEPTION_ENTRY_SIZES`).
 
     ``declared`` is the number of entries the directory ``Size`` gives;
     ``count`` is smaller when part of the table is unreadable (a dump with a
@@ -847,19 +855,20 @@ def parse_exceptions(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> O
     (``truncated``).
     """
     reader = _reader(data)
-    if headers.machine != _MACHINE_AMD64:
+    width = EXCEPTION_ENTRY_SIZES.get(headers.machine)
+    if width is None:
         return None
-    found = _directory(reader, headers, DIRECTORY_EXCEPTION, mapped, "exception directory", 12)
+    found = _directory(reader, headers, DIRECTORY_EXCEPTION, mapped, "exception directory", width)
     if found is None:
         return None
     offset, _rva, size = found
     # partially readable (a dump with a gap): keep exactly the readable prefix, found in one linear walk
     # over at most MAX_EXCEPTION_ENTRIES entries
-    wanted = min(size // 12, MAX_EXCEPTION_ENTRIES + 1)
-    count = reader.readable(offset, 12 * wanted) // 12
+    wanted = min(size // width, MAX_EXCEPTION_ENTRIES + 1)
+    count = reader.readable(offset, width * wanted) // width
     if count > MAX_EXCEPTION_ENTRIES:
-        return ExceptionTable(offset, MAX_EXCEPTION_ENTRIES, True, size // 12)
-    return ExceptionTable(offset, count, False, size // 12)
+        return ExceptionTable(offset, MAX_EXCEPTION_ENTRIES, True, size // width, width)
+    return ExceptionTable(offset, count, False, size // width, width)
 
 
 def parse_relocations(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tuple[RelocationBlock, ...]:

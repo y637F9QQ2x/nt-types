@@ -2380,6 +2380,27 @@ struct IMAGE_RUNTIME_FUNCTION_ENTRY
     };
 };""")
 
+# winnt.h (Windows SDK 10.0.26100): the .pdata entry of ARM64 and ARM64EC images.
+_define("IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY", text="""
+struct IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY
+{
+    uint32_t BeginAddress;                                  // 0x00
+    union
+    {
+        uint32_t UnwindData;                                // 0x04
+        struct
+        {
+            uint32_t Flag : 2;
+            uint32_t FunctionLength : 11;
+            uint32_t RegF : 3;
+            uint32_t RegI : 4;
+            uint32_t H : 1;
+            uint32_t CR : 2;
+            uint32_t FrameSize : 9;
+        };
+    };
+};""")
+
 _define("IMAGE_RESOURCE_DATA_ENTRY", text="""
 struct IMAGE_RESOURCE_DATA_ENTRY
 {

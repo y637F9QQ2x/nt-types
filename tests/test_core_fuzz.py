@@ -281,6 +281,32 @@ def test_fuzz_pe_directory_parsers():
     assert survived > 100
 
 
+
+def test_fuzz_arm64_exception_directory():
+    """ARM64 and ARM64EC images: the 8-byte .pdata entries next to the other directories."""
+    rng = random.Random(64)
+    images = []
+    for machine in (0xAA64, 0xA641):
+        blob = b"".join(rng.randbytes(8) for _ in range(6))
+        built = synth.build_pe(64, machine=machine, imports=[("ntdll.dll", ["NtClose"])],
+                               directories=lambda put, base: {pe.DIRECTORY_EXCEPTION: (put(blob), len(blob))})
+        images += [(built.file, False), (built.image, True)]
+    survived = typed = 0
+    for _ in range(ITERATIONS):
+        data, mapped = rng.choice(images)
+        mutated = synth.mutate(rng, data, max_edits=6)
+        try:
+            headers = pe.parse_headers(mutated)
+            table = pe.parse_exceptions(mutated, headers, mapped=mapped)
+        except ParseError:
+            continue
+        survived += 1
+        if table is not None:
+            typed += 1
+            assert table.entry_size == pe.EXCEPTION_ENTRY_SIZES[headers.machine]
+            assert 0 <= table.count <= pe.MAX_EXCEPTION_ENTRIES and table.count <= max(table.declared, 0)
+    assert survived > 100 and typed > 50
+
 def test_fuzz_detector_simd_vex_and_lock_prefixes():
     rng = random.Random(7)
     heads = [b"\x64", b"\x65", b"\xf0\x64", b"\x64\xf3", b"\x65\x66", b"\x65\xc5", b"\x65\xc4", b"\x64\xf2\xf0",

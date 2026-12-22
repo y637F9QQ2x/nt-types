@@ -11,7 +11,9 @@ is listed there, or copy (or clone) this repository into the Binary Ninja user
 plugin directory (`Plugins > Open Plugin Folder...`) and restart Binary Ninja.
 It needs Binary Ninja build 10601 or later with Python 3 and no other packages.
 
-## Typical workflow
+## Usage
+
+All commands are in the `Plugins > NT Types` menu. A typical workflow:
 
 1. **Apply ntdll Prototypes**: types every function and import that has the name
    of an ntdll export, the results of `GetProcAddress`/`LdrGetProcedureAddress`
@@ -43,8 +45,9 @@ creates the import and export symbols the prototype pass works from.
   `SECURITY_DESCRIPTOR`, `TOKEN_GROUPS`, ..., named `PEB32`, `PEB64`, ...;
   `KUSER_SHARED_DATA`, `API_SET_NAMESPACE`, `SID`, `ACL`, `TOKEN_PRIVILEGES`,
   `FILE_BASIC_INFORMATION`, `OSVERSIONINFOEXW`, and the PE structures (`IMAGE_*`
-  headers, thunks, TLS, load configuration, debug and CodeView, exception,
-  relocation, resource, delay-load, bound-import, CLR and certificate entries).
+  headers, thunks, TLS, load configuration, debug and CodeView, exception
+  (x64, and ARM64/ARM64EC `IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY`), relocation,
+  resource, delay-load, bound-import, CLR and certificate entries).
   PEB/TEB pointer members point at the real structures (`FastPebLock`,
   `LoaderLock`, `ApiSetMap`, `TlsBitmap`, `ExceptionList`, `ActiveFrame`,
   `DdagNode`, ...). Layouts follow Windows 11 24H2 (10.0.26100.9818); the test
@@ -116,9 +119,12 @@ creates the import and export symbols the prototype pass works from.
   stubs) are commented and tagged with their service number, and with the
   Windows 11 24H2 name when `nt_types.syscallTable` is `24h2`, whatever the
   stub is called (SysWhispers-style stubs named `NtAllocateVirtualMemory` are
-  flagged too). In ntdll.dll itself (recognised by its file name or the DLL
-  name of its export directory) the stubs are its own exports and are left
-  alone.
+  flagged too). A service number of 0x1000 to 0x1FFF indexes the win32k
+  table (`NtUser*`/`NtGdi*`), which is not named; the comment says so. When
+  `nt_types.windowsBuild` is not 24H2, the report notes that the 24H2 names
+  may not fit that build. In ntdll.dll itself (recognised by its file name or
+  the DLL name of its export directory) the stubs are its own exports and are
+  left alone.
 - **Resolved pointers.** The variable that receives a `GetProcAddress` result,
   the variable or global whose address is the `ProcedureAddress` argument of
   `LdrGetProcedureAddress`/`LdrGetProcedureAddressEx`/`LdrGetProcedureAddressForCaller`,
@@ -126,7 +132,10 @@ creates the import and export symbols the prototype pass works from.
   global is named `p<Export>` unless it has a name). Variables you typed are
   kept unless `nt_types.overwriteVariables` is set, globals with a
   function-pointer type unless `nt_types.overwritePrototypes` is set; a re-run
-  counts what is already typed as up to date.
+  counts what is already typed as up to date. Resolver calls that are not
+  typed are counted in the report with a line each: a name that is not a
+  constant string (a stack string or a computed name), a name given by
+  ordinal, or an export without a bundled prototype.
 - **KUSER_SHARED_DATA** is mapped and typed at `0x7FFE0000` (user mode) or its
   kernel-mode address. The added segment is a zero-filled placeholder: the
   values it shows are not real.
@@ -136,7 +145,9 @@ creates the import and export symbols the prototype pass works from.
   typed, the name strings included; import address table slots, exports and
   TLS callbacks get symbols (in the file layout at their file offsets).
 - Each command is one undo step and shows a report (or a message for one-line
-  results); **Remove PEB/TEB Annotations** strips the plugin's comment lines and
+  results). The prototype report lists refusals, kept types and untyped
+  results before the typed ones; when it has more than 200 detail lines it
+  shows the first 200 and writes all of them to the log; **Remove PEB/TEB Annotations** strips the plugin's comment lines and
   tags from functions again (the note on the KUSER_SHARED_DATA placeholder
   segment stays).
 

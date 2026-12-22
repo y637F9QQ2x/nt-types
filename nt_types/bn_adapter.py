@@ -1004,6 +1004,14 @@ class ResolvedPointerSummary:
     details: List[str] = field(default_factory=list)
     kept_details: List[str] = field(default_factory=list)
     cancelled: bool = False
+    #: stubs named from the selected system-call table (``stubs`` counts every stub)
+    named_stubs: int = 0
+    #: resolver calls seen but not typed: the name is not a constant string, an ordinal, or an export
+    #: without a bundled prototype (each also gets a line in ``unresolved_details``)
+    nonconstant_names: int = 0
+    ordinal_names: int = 0
+    unknown_exports: int = 0
+    unresolved_details: List[str] = field(default_factory=list)
 
 
 def _pointer_constant(il) -> Optional[int]:
@@ -1211,16 +1219,32 @@ def _type_resolver_call(bv, func, il, following: Sequence[object], bitness: int,
         return
     params = list(getattr(il, "params", None) or [])
     position = _RESOLVERS[callee]
+    address = getattr(il, "address", 0)
+    # a wrapper or thunk named like the resolver forwards its own argument: not a call site to report
+    forwarder = _resolver_name(str(getattr(func, "name", "") or "")) is not None
     pointer = _pointer_constant(params[position]) if len(params) > position else None
     if pointer is None:
+        if not forwarder:
+            _unresolved(summary, "nonconstant_names", f"{address:#x} {callee}: the name argument is not a constant "
+                                                      "(a stack string or a computed name); not typed")
         return
     pointer &= (1 << bitness) - 1  # MLIL sign-extends constants: an upper-half address arrives negative
+    if callee != "GetProcAddress" and pointer == 0:  # Name NULL: the Ordinal argument names the export
+        _unresolved(summary, "ordinal_names", f"{address:#x} {callee}: by ordinal; not typed")
+        return
     export = _string_at(bv, pointer) if callee == "GetProcAddress" else _ansi_string_name(bv, pointer, bitness)
     canonical = prototypes.resolve(export or "")
     if canonical is None:
+        if export:
+            _unresolved(summary, "unknown_exports", f"{address:#x} {callee}(\"{export}\"): no bundled prototype; "
+                                                    "not typed")
+        elif callee == "GetProcAddress" and pointer < 0x10000:  # a high word of zero makes it an ordinal
+            _unresolved(summary, "ordinal_names", f"{address:#x} {callee}: by ordinal {pointer}; not typed")
+        elif not forwarder:
+            _unresolved(summary, "nonconstant_names", f"{address:#x} {callee}: the name at {pointer:#x} is not "
+                                                      "readable; not typed")
         return
     summary.calls += 1
-    address = getattr(il, "address", 0)
     label = f"{address:#x} {callee}(\"{export}\")"
     try:
         other = _other_bitness_only(canonical, bitness)
@@ -1251,6 +1275,12 @@ def _type_resolver_call(bv, func, il, following: Sequence[object], bitness: int,
             break
     except Exception as exc:  # keep going: one bad call site must not stop the scan
         log("warn", f"cannot type the result of {callee} at {address:#x}: {exc}")
+
+
+def _unresolved(summary: ResolvedPointerSummary, counter: str, line: str) -> None:
+    """Count a resolver call that is seen but not typed, with a detail line saying why."""
+    setattr(summary, counter, getattr(summary, counter) + 1)
+    summary.unresolved_details.append(line)
 
 
 def _type_output_argument(bv, func, params: Sequence[object], position: int, pointer_type, canonical: str,
@@ -1309,8 +1339,15 @@ def _comment_syscall_stub(bv, func, table: str, tags: bool, summary: ResolvedPoi
     if stub is None:
         return
     name = syscalls.service_name(stub.number, table)
-    known = f" ({name} in Windows 11 24H2 numbering)" if name else (
-        "" if table != "none" else " (set nt_types.syscallTable to name it)")
+    if name:
+        known = f" ({name} in Windows 11 24H2 numbering)"
+        summary.named_stubs += 1
+    elif table == "none":
+        known = " (set nt_types.syscallTable to name it)"
+    elif syscalls.is_win32k_service(stub.number):
+        known = " (win32k service table, not named)"
+    else:
+        known = ""
     line = f"{COMMENT_PREFIX} direct system call {stub.number:#x} via {stub.gate}{known}"
     func.set_comment_at(func.start, merge_comment(func.get_comment_at(func.start), line))
     if tags:
@@ -1875,13 +1912,19 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
 
     def exceptions() -> None:
         table = pe.parse_exceptions(source, image, mapped=mapped)
-        if table is not None and table.count:
+        if table is None:
+            rva, size = image.directory(pe.DIRECTORY_EXCEPTION)
+            if rva and size and image.machine not in pe.EXCEPTION_ENTRY_SIZES:
+                summary.warnings.append(f"exception directory: machine {image.machine:#x} entries not typed "
+                                        f"({size:#x} bytes)")
+            return
+        if table.count:
             if table.truncated or table.declared > table.count:
                 summary.warnings.append(f"exception directory: declares {table.declared} entries; only the first "
                                         f"{table.count} are typed" + ("" if table.truncated else
                                                                       " (the rest are not readable)"))
-            place(table.offset, f"struct IMAGE_RUNTIME_FUNCTION_ENTRY[{table.count}]",
-                  f"IMAGE_RUNTIME_FUNCTION_ENTRY[{table.count}]")
+            entry = "IMAGE_RUNTIME_FUNCTION_ENTRY" if table.entry_size == 12 else "IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY"
+            place(table.offset, f"struct {entry}[{table.count}]", f"{entry}[{table.count}]")
 
     def relocations() -> None:
         blocks = pe.parse_relocations(source, image, mapped=mapped)

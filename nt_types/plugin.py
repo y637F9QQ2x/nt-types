@@ -337,6 +337,19 @@ _NOTHING_FOUND = ("No function or import with the name of a bundled ntdll export
                   "Address...' first to create the import symbols.")
 
 
+#: Detail lines shown in a prototype report (the rest are counted there and logged in full).
+_MAX_REPORT_DETAILS = 200
+#: Detail-line text that marks a problem: a refusal, a kept type, an error or a result left untyped.
+_PROBLEM_MARKERS = (": skipped (", ": kept", ": error:", "not typed")
+
+
+def _problems_first(details: Sequence[str]) -> List[str]:
+    """``details`` with refusals, kept types, errors and untyped results first (each group in its own order)."""
+    problems = [line for line in details if any(marker in line for marker in _PROBLEM_MARKERS)]
+    routine = [line for line in details if not any(marker in line for marker in _PROBLEM_MARKERS)]
+    return problems + routine
+
+
 class PrototypeTask(bn.BackgroundTaskThread):
     """Apply ntdll prototypes to every matching function and import of a view."""
 
@@ -398,15 +411,38 @@ class PrototypeTask(bn.BackgroundTaskThread):
             if summary.replaced_platform_types:
                 notes.append("Some platform types were smaller than the bundled ones and were replaced: "
                              + "; ".join(summary.replaced_platform_types) + ".")
+            if resolved.nonconstant_names or resolved.ordinal_names:
+                notes.append("Some GetProcAddress/LdrGetProcedureAddress calls name the export with a value that "
+                             "is not a constant string (a stack string, a computed or decrypted name) or by "
+                             "ordinal, so they are not typed here (listed below); API Typer or 'Apply Prototype at "
+                             "Address...' can type such results.")
+            if self.options.syscall_table == "24h2" and self.options.windows_build != builds.DEFAULT_BUILD \
+                    and resolved.named_stubs:
+                notes.append(f"{resolved.named_stubs} direct system calls are named with Windows 11 24H2 service "
+                             "numbers (nt_types.syscallTable), but nt_types.windowsBuild is "
+                             f"{builds.build(self.options.windows_build).label}: service numbers differ between "
+                             "builds, so these names may be wrong for that build.")
+            counts = [("Functions typed", summary.functions), ("Imports typed", summary.imports),
+                      ("Already up to date", up_to_date), ("Existing types kept", kept),
+                      ("Skipped", summary.skipped),
+                      ("GetProcAddress/LdrGetProcedureAddress results typed", resolved.typed + resolved.globals),
+                      ("Direct system calls", resolved.stubs), ("Errors", summary.errors),
+                      ("Support types defined", len(summary.support_types))]
+            for label, value in (("Resolver calls with a non-constant name", resolved.nonconstant_names),
+                                 ("Resolver calls by ordinal", resolved.ordinal_names),
+                                 ("Resolver calls for an export without a bundled prototype",
+                                  resolved.unknown_exports)):
+                if value:
+                    counts.append((label, value))
+            details = _problems_first(summary.details + summary.kept_details + resolved.details
+                                      + resolved.kept_details + resolved.unresolved_details)
+            if len(details) > _MAX_REPORT_DETAILS:  # the report shows the first lines: the log keeps them all
+                adapter.log("info", f"Apply ntdll Prototypes, all {len(details)} details:\n" + "\n".join(details))
+                notes.append(f"The report lists the first {_MAX_REPORT_DETAILS} of {len(details)} details, problems "
+                             "first; the log has all of them.")
             text = summary_markdown(
                 f"{MENU}: prototypes in {_view_title(self.bv)}" + (" (cancelled)" if cancelled else ""),
-                [("Functions typed", summary.functions), ("Imports typed", summary.imports),
-                 ("Already up to date", up_to_date), ("Existing types kept", kept),
-                 ("Skipped", summary.skipped),
-                 ("GetProcAddress/LdrGetProcedureAddress results typed", resolved.typed + resolved.globals),
-                 ("Direct system calls", resolved.stubs), ("Errors", summary.errors),
-                 ("Support types defined", len(summary.support_types))],
-                summary.details + summary.kept_details + resolved.details + resolved.kept_details, notes=notes)
+                counts, details, max_details=_MAX_REPORT_DETAILS, notes=notes)
             _report(self.bv, self.options, f"{MENU}: prototypes", text)
         except Exception:
             _task_failed("Apply ntdll Prototypes")

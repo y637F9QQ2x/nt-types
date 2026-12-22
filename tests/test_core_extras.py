@@ -280,3 +280,26 @@ def test_parsers_accept_a_source_reader_and_bytes_alike():
     assert pe.parse_imports(reader, headers, mapped=False) == pe.parse_imports(built.file, headers, mapped=False)
     zero = dataclasses.replace(headers, section_alignment=0)
     assert zero.rva_to_offset(headers.sections[0].virtual_address, mapped=False) is not None
+
+
+def test_win32k_service_numbers():
+    assert S.is_win32k_service(0x1000) and S.is_win32k_service(0x1FFF) and S.is_win32k_service(0x10A5)
+    assert not S.is_win32k_service(0x0FFF) and not S.is_win32k_service(0x2000) and not S.is_win32k_service(0)
+    assert (S.WIN32K_FIRST, S.WIN32K_LAST) == (0x1000, 0x1FFF)
+    assert S.service_name(0x1000, "24h2") is None  # the ntdll table does not name win32k services
+    stub = S.find_syscall_stub(bytes.fromhex("4c8bd1b8a5100000") + b"\x0f\x05\xc3", "x64")
+    assert stub is not None and stub.number == 0x10A5 and S.is_win32k_service(stub.number)
+
+
+def test_arm64_runtime_function_entry_layout():
+    table = TypeTable.from_text(H.bundle(["IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY"]))
+    layout = table.layout("IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY", 64)
+    assert layout.size == 8 and layout.align == 4
+    assert table.resolve("IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY", "BeginAddress", 64).offset == 0
+    assert table.resolve("IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY", "UnwindData", 64).offset == 4
+    # winnt.h: Flag:2 FunctionLength:11 RegF:3 RegI:4 H:1 CR:2 FrameSize:9 in one 32-bit unit at 4
+    expected = {"Flag": (0, 2), "FunctionLength": (2, 11), "RegF": (13, 3), "RegI": (16, 4), "H": (20, 1),
+                "CR": (21, 2), "FrameSize": (23, 9)}
+    for name, (bit, width) in expected.items():
+        found = table.resolve("IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY", name, 64)
+        assert (found.offset, found.member.bit_offset, found.member.bit_width) == (4, bit, width), name

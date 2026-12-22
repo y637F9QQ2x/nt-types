@@ -674,3 +674,54 @@ def test_sections_win_over_an_oversized_size_of_headers():
     assert wide.rva_to_offset(0x10, mapped=False) == 0x10  # below every section: the headers
     gap = text.virtual_address + 0xF00  # past .text's raw data but below SizeOfHeaders: not file-backed
     assert wide.rva_to_offset(gap, mapped=False) is None
+
+
+# --------------------------------------------------------------------------- ARM64 / ARM64EC .pdata
+
+
+def _pdata_pe(machine, entries, declared=None):
+    blob = b"".join(struct.pack("<II", 0x1000 + 0x10 * i, 0x00200001 | (i << 2)) for i in range(entries))
+    size = declared if declared is not None else len(blob)
+    return synth.build_pe(64, machine=machine,
+                          directories=lambda put, base: {pe.DIRECTORY_EXCEPTION: (put(blob or bytes(8)), size)})
+
+
+@pytest.mark.parametrize("machine", [0xAA64, 0xA641])
+@pytest.mark.parametrize("mapped", [False, True])
+def test_arm64_exception_table_has_8_byte_entries(machine, mapped):
+    built = _pdata_pe(machine, 5)
+    data = built.image if mapped else built.file
+    table = pe.parse_exceptions(data, pe.parse_headers(data), mapped=mapped)
+    assert (table.count, table.declared, table.entry_size, table.truncated) == (5, 5, 8, False)
+    assert pe.EXCEPTION_ENTRY_SIZES[machine] == 8
+
+
+def test_arm64_exception_table_with_an_unreadable_tail_and_the_cap(monkeypatch):
+    built = _pdata_pe(0xAA64, 4, declared=8 * 64)  # the directory claims more than there is
+    image = bytes(built.image)
+    headers = pe.parse_headers(image)
+    rva = headers.directory(pe.DIRECTORY_EXCEPTION)[0]
+    cut = pe.parse_exceptions(image[:rva + 8 * 4], headers, mapped=True)
+    assert cut.count == 4 and cut.declared == 64 and not cut.truncated and cut.entry_size == 8
+    monkeypatch.setattr(pe, "MAX_EXCEPTION_ENTRIES", 2)
+    five = _pdata_pe(0xAA64, 5).image
+    capped = pe.parse_exceptions(five, pe.parse_headers(five), mapped=True)
+    assert (capped.count, capped.truncated, capped.declared, capped.entry_size) == (2, True, 5, 8)
+
+
+def test_x64_exception_table_keeps_12_byte_entries_and_other_machines_none():
+    x64 = synth.build_pe(64, directories=lambda put, base: {pe.DIRECTORY_EXCEPTION: (put(bytes(24)), 24)})
+    table = pe.parse_exceptions(x64.file, pe.parse_headers(x64.file), mapped=False)
+    assert (table.count, table.entry_size) == (2, 12)
+    assert pe.ExceptionTable(0, 1).entry_size == 12  # the default keeps the x64 shape
+    for machine in (0x1C4, 0x14C, 0x200):  # ARMNT, i386, IA64: not typed
+        other = _pdata_pe(machine, 2)
+        assert pe.parse_exceptions(other.file, pe.parse_headers(other.file), mapped=False) is None
+
+
+def test_arm64_exception_directory_not_backed_by_the_input():
+    built = _pdata_pe(0xAA64, 2)
+    headers = pe.parse_headers(built.file)
+    rva = headers.directory(pe.DIRECTORY_EXCEPTION)[0]
+    with pytest.raises(ParseError):
+        pe.parse_exceptions(built.file[:headers.rva_to_offset(rva, mapped=False) + 4], headers, mapped=False)
