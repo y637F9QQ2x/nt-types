@@ -50,6 +50,7 @@ __all__ = [
     "DIRECTORY_TLS",
     "DebugEntry",
     "DelayImport",
+    "Entries",
     "ExceptionTable",
     "Export",
     "ExportDirectory",
@@ -144,6 +145,26 @@ _DEBUG_TYPE_CODEVIEW = 2
 ImageInput = Union[bytes, bytearray, memoryview, SourceReader]
 
 
+class Entries(tuple):
+    """Directory entries (a tuple) and how their walk ended.
+
+    ``truncated`` is True when a cap of this module, not the end of the
+    directory, stopped the walk: more entries exist than are listed (report
+    "at least N").  ``terminated`` is True when the walk ended at the
+    directory's zero terminator (False when a cap or an unreadable entry
+    stopped it first, so no terminator was seen).
+    """
+
+    truncated: bool
+    terminated: bool
+
+    def __new__(cls, items: Iterable = (), truncated: bool = False, terminated: bool = True) -> "Entries":
+        self = super().__new__(cls, items)
+        self.truncated = truncated
+        self.terminated = terminated
+        return self
+
+
 def _reader(data: ImageInput) -> ByteReader:
     if isinstance(data, SourceReader):
         return data
@@ -221,12 +242,12 @@ class PeHeaders:
         first ``min(SizeOfRawData rounded up to FileAlignment, VirtualSize
         rounded up to SectionAlignment)`` come from the file at
         ``PointerToRawData`` rounded down to 0x200; the rest is zero-filled.
+        An RVA below ``SizeOfHeaders`` maps to the same file offset only when
+        no section holds it.
         """
         if rva < 0:
             return None
         if mapped:
-            return rva
-        if rva < self.size_of_headers:
             return rva
         valid_file_alignment = self.file_alignment >= 0x200 and not self.file_alignment & (self.file_alignment - 1)
         candidates: Iterable[Section] = self.sections
@@ -243,6 +264,9 @@ class PeHeaders:
                     return None
                 start = section.raw_offset & ~0x1FF if valid_file_alignment else section.raw_offset
                 return start + delta
+        # the headers back only the RVAs no section holds (sections overlay a SizeOfHeaders that reaches into them)
+        if rva < self.size_of_headers:
+            return rva
         return None
 
     def va_to_rva(self, va: int) -> Optional[int]:
@@ -273,6 +297,8 @@ class ExportDirectory:
     name_table: Optional[int] = None
     ordinal_table: Optional[int] = None
     dll_name_offset: Optional[int] = None
+    #: name-table entries that name no export: their string is unreadable or their ordinal index is out of range
+    skipped_names: int = 0
 
     def by_name(self, name: str) -> Optional[Export]:
         return next((e for e in self.exports if e.name == name), None)
@@ -362,6 +388,8 @@ class ExceptionTable:
     count: int
     #: True when the directory held more than :data:`MAX_EXCEPTION_ENTRIES` readable entries
     truncated: bool = False
+    #: entries the directory ``Size`` declares (more than ``count`` when part of it is unreadable or capped)
+    declared: int = 0
 
 
 @dataclass(frozen=True)
@@ -389,6 +417,9 @@ class ResourceTree:
     directories: Tuple[Tuple[int, int], ...]  # (offset, entry count)
     strings: Tuple[Tuple[int, int, str], ...]  # (offset, length in characters, text)
     data: Tuple[ResourceData, ...]
+    #: entries left out: unreadable directories, entry arrays and data entries, and subtrees below
+    #: :data:`MAX_RESOURCE_DEPTH` (each unreadable entry array counts its declared entries)
+    skipped: int = 0
 
 
 @dataclass(frozen=True)
@@ -514,7 +545,10 @@ def parse_exports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Opti
     """The export directory, or ``None`` when the image has none.
 
     Table bounds are checked strictly; a single unreadable name or a name
-    whose ordinal index is out of range is skipped.
+    whose ordinal index is out of range is skipped and counted in
+    ``skipped_names``.  Every name of an ordinal that several names share
+    is kept: each further name is one more :class:`Export` with the same
+    ordinal, right after the first.
     """
     reader = _reader(data)
     rva, size = headers.directory(DIRECTORY_EXPORT)
@@ -537,7 +571,8 @@ def parse_exports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Opti
         assert table is not None
         reader.require(table, 4 * functions, "export address table")
         rvas = [reader.u32(table + 4 * i) for i in range(functions)]
-    named: Dict[int, Tuple[str, int]] = {}
+    named: Dict[int, List[Tuple[str, int]]] = {}
+    skipped = 0
     name_table = ordinal_table = None
     if names:
         name_table = headers.rva_to_offset(reader.u32(offset + 0x20), mapped=mapped)
@@ -548,11 +583,14 @@ def parse_exports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Opti
         reader.require(ordinal_table, 2 * names, "export ordinal table")
         for i in range(names):
             index = reader.u16(ordinal_table + 2 * i)
-            if index >= functions or index in named:
+            if index >= functions:
+                skipped += 1
                 continue
             name, name_offset = _string_at(reader, headers, reader.u32(name_table + 4 * i), mapped)
             if name is not None and name_offset is not None:
-                named[index] = (name, name_offset)
+                named.setdefault(index, []).append((name, name_offset))
+            else:
+                skipped += 1
     exports = []
     for index, function_rva in enumerate(rvas):
         if function_rva == 0 and index not in named:
@@ -560,39 +598,53 @@ def parse_exports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Opti
         forwarder = forwarder_offset = None
         if rva <= function_rva < rva + size:
             forwarder, forwarder_offset = _string_at(reader, headers, function_rva, mapped)
-        name, name_offset = named.get(index, (None, None))
-        exports.append(Export((base + index) & 0xFFFFFFFF, function_rva, name, forwarder, name_offset,
-                              forwarder_offset))
+        for name, name_offset in named.get(index) or [(None, None)]:
+            exports.append(Export((base + index) & 0xFFFFFFFF, function_rva, name, forwarder, name_offset,
+                                  forwarder_offset))
     dll_name, dll_name_offset = _string_at(reader, headers, reader.u32(offset + 0x0C), mapped)
     return ExportDirectory(offset, dll_name, base, functions, tuple(exports), names, table if functions else None,
-                           name_table, ordinal_table, dll_name_offset)
+                           name_table, ordinal_table, dll_name_offset, skipped)
 
 
 def _thunks(reader: ByteReader, headers: PeHeaders, lookup_rva: int, slot_rva: int, mapped: bool,
-            budget: List[int]) -> Tuple[ImportThunk, ...]:
+            budget: List[int], va_based: bool = False) -> Entries:
     """Walk a lookup table (INT) beside its IAT; stops at the terminator or the first unreadable entry.
 
     ``budget[0]`` is how many more thunks the whole directory may yield (its
     descriptors may all share one table); :class:`ParseError` when it runs out.
+    The result is ``truncated`` when :data:`MAX_THUNKS` entries were read and
+    the next one is not the terminator, and ``terminated`` when the walk
+    ended at the terminator.  With ``va_based`` (an old-format delay-load
+    table) an entry that names a function is the VA of its
+    ``IMAGE_IMPORT_BY_NAME``, not an RVA.
     """
     word = headers.pointer_size
     ordinal_flag = 1 << (headers.bitness - 1)
+    # bits an ordinal entry leaves clear: in a VA-based table an entry with any of them set is a VA
+    not_ordinal = (ordinal_flag - 1) & ~0xFFFF
     result: List[ImportThunk] = []
-    for index in range(MAX_THUNKS):
+
+    def entry(index: int) -> Tuple[Optional[int], Optional[int]]:
         lookup = headers.rva_to_offset(lookup_rva + word * index, mapped=mapped)
         if lookup is None or not reader.has(lookup, word):
-            break
-        value = reader.uint(lookup, word)
+            return None, None
+        return lookup, reader.uint(lookup, word)
+
+    for index in range(MAX_THUNKS):
+        lookup, value = entry(index)
+        if lookup is None or value is None:
+            return Entries(result, terminated=False)
         if value == 0:
-            break
+            return Entries(result)
         if budget[0] <= 0:
             raise ParseError(f"more than {MAX_TOTAL_THUNKS} imported functions")
         budget[0] -= 1
         slot = headers.rva_to_offset(slot_rva + word * index, mapped=mapped)
-        if value & ordinal_flag:
+        if value & ordinal_flag and not (va_based and value & not_ordinal):
             result.append(ImportThunk(slot_rva + word * index, slot, lookup, ordinal=value & 0xFFFF))
             continue
-        hint_name = headers.rva_to_offset(value & 0x7FFFFFFF, mapped=mapped)
+        name_rva = headers.va_to_rva(value) if va_based else value & 0x7FFFFFFF
+        hint_name = None if name_rva is None else headers.rva_to_offset(name_rva, mapped=mapped)
         name = hint = None
         if hint_name is not None and reader.has(hint_name, 2):
             hint = reader.u16(hint_name)
@@ -602,7 +654,10 @@ def _thunks(reader: ByteReader, headers: PeHeaders, lookup_rva: int, slot_rva: i
                 name = None
         result.append(ImportThunk(slot_rva + word * index, slot, lookup, name, None, hint,
                                   hint_name if name is not None else None))
-    return tuple(result)
+    lookup, value = entry(MAX_THUNKS)
+    if value == 0:  # the cap ends exactly at the terminator: nothing is missing
+        return Entries(result)
+    return Entries(result, truncated=lookup is not None, terminated=False)
 
 
 def parse_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool,
@@ -645,7 +700,9 @@ def parse_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool,
 def parse_delay_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tuple[DelayImport, ...]:
     """Delay-load descriptors (``IMAGE_DELAYLOAD_DESCRIPTOR``) with their thunks; ``()`` without the directory.
 
-    At most :data:`MAX_TOTAL_THUNKS` thunks are read in all.
+    At most :data:`MAX_TOTAL_THUNKS` thunks are read in all.  The result is
+    ``truncated`` when :data:`MAX_IMPORT_DESCRIPTORS` descriptors were read
+    and the next one is not the terminator.
     """
     reader = _reader(data)
     found = _directory(reader, headers, DIRECTORY_DELAY_IMPORT, mapped, "delay import directory", 32)
@@ -654,13 +711,15 @@ def parse_delay_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -
     offset = found[0]
     result: List[DelayImport] = []
     budget = [MAX_TOTAL_THUNKS]
-    for index in range(MAX_IMPORT_DESCRIPTORS):
+    for index in range(MAX_IMPORT_DESCRIPTORS + 1):
         at = offset + 32 * index
         if not reader.has(at, 32):
-            break
+            return Entries(result, terminated=False)
         raw = reader.bytes_at(at, 32)
         if raw == bytes(32):
             break
+        if index == MAX_IMPORT_DESCRIPTORS:
+            return Entries(result, truncated=True, terminated=False)
         attributes = reader.u32(at)
         rva_based = bool(attributes & 1)
 
@@ -672,13 +731,18 @@ def parse_delay_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -
 
         name_rva, handle, iat, int_rva = (to_rva(reader.u32(at + 4 * i)) for i in (1, 2, 3, 4))
         dll_name, name_offset = _string_at(reader, headers, name_rva, mapped)
-        thunks = _thunks(reader, headers, int_rva, iat, mapped, budget) if int_rva and iat else ()
+        thunks = _thunks(reader, headers, int_rva, iat, mapped, budget, not rva_based) if int_rva and iat else ()
         result.append(DelayImport(at, dll_name, rva_based, iat, int_rva, handle, name_offset, thunks))
-    return tuple(result)
+    return Entries(result)
 
 
 def parse_tls(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Optional[TlsDirectory]:
-    """``IMAGE_TLS_DIRECTORY`` and its callback array (VAs; read up to the terminator or an unreadable entry)."""
+    """``IMAGE_TLS_DIRECTORY`` and its callback array (VAs; read up to the terminator or an unreadable entry).
+
+    ``callbacks`` is an :class:`Entries`: ``truncated`` when
+    :data:`MAX_TLS_CALLBACKS` callbacks were read and the next one is not the
+    terminator, ``terminated`` when the array ended at its terminator.
+    """
     reader = _reader(data)
     word = headers.pointer_size
     found = _directory(reader, headers, DIRECTORY_TLS, mapped, "TLS directory", 4 * word + 8)
@@ -689,16 +753,22 @@ def parse_tls(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Optional
     callbacks_rva = headers.va_to_rva(callbacks) if callbacks else None
     callbacks_offset = None if callbacks_rva is None else headers.rva_to_offset(callbacks_rva, mapped=mapped)
     entries: List[int] = []
+    walked = Entries()
     if callbacks_offset is not None:
-        for i in range(MAX_TLS_CALLBACKS):
+        for i in range(MAX_TLS_CALLBACKS + 1):
             at = callbacks_offset + word * i
             if not reader.has(at, word):
+                walked = Entries(entries, terminated=False)
                 break
             value = reader.uint(at, word)
             if value == 0:
+                walked = Entries(entries)
+                break
+            if i == MAX_TLS_CALLBACKS:
+                walked = Entries(entries, truncated=True, terminated=False)
                 break
             entries.append(value)
-    return TlsDirectory(offset, start, end, index, callbacks, callbacks_offset, tuple(entries))
+    return TlsDirectory(offset, start, end, index, callbacks, callbacks_offset, walked)
 
 
 #: Load-configuration fields read by :func:`parse_load_config`: name -> (32-bit offset, 64-bit offset, size by bitness).
@@ -733,13 +803,18 @@ def parse_load_config(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> 
 
 
 def parse_debug(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tuple[DebugEntry, ...]:
-    """``IMAGE_DEBUG_DIRECTORY`` entries, with the CodeView (RSDS) record of the PDB when there is one."""
+    """``IMAGE_DEBUG_DIRECTORY`` entries, with the CodeView (RSDS) record of the PDB when there is one.
+
+    The result is ``truncated`` when the directory ``Size`` declares more than
+    :data:`MAX_DEBUG_ENTRIES` entries.
+    """
     reader = _reader(data)
     found = _directory(reader, headers, DIRECTORY_DEBUG, mapped, "debug directory", 28)
     if found is None:
         return ()
     offset, _rva, size = found
     entries: List[DebugEntry] = []
+    truncated = size // 28 > MAX_DEBUG_ENTRIES
     for index in range(min(max(size // 28, 1), MAX_DEBUG_ENTRIES)):
         at = offset + 28 * index
         if not reader.has(at, 28):
@@ -760,11 +835,17 @@ def parse_debug(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tuple[
                 pdb = ""
             codeview = CodeView(data_offset, guid, reader.u32(data_offset + 20), pdb)
         entries.append(DebugEntry(at, kind, data_size, data_rva, pointer, data_offset, codeview))
-    return tuple(entries)
+    return Entries(entries, truncated=truncated and len(entries) == MAX_DEBUG_ENTRIES)
 
 
 def parse_exceptions(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Optional[ExceptionTable]:
-    """The x64 ``.pdata`` table of 12-byte ``RUNTIME_FUNCTION`` entries (``None`` for other machines)."""
+    """The x64 ``.pdata`` table of 12-byte ``RUNTIME_FUNCTION`` entries (``None`` for other machines).
+
+    ``declared`` is the number of entries the directory ``Size`` gives;
+    ``count`` is smaller when part of the table is unreadable (a dump with a
+    gap) or the table holds more than :data:`MAX_EXCEPTION_ENTRIES` entries
+    (``truncated``).
+    """
     reader = _reader(data)
     if headers.machine != _MACHINE_AMD64:
         return None
@@ -777,12 +858,16 @@ def parse_exceptions(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> O
     wanted = min(size // 12, MAX_EXCEPTION_ENTRIES + 1)
     count = reader.readable(offset, 12 * wanted) // 12
     if count > MAX_EXCEPTION_ENTRIES:
-        return ExceptionTable(offset, MAX_EXCEPTION_ENTRIES, True)
-    return ExceptionTable(offset, count)
+        return ExceptionTable(offset, MAX_EXCEPTION_ENTRIES, True, size // 12)
+    return ExceptionTable(offset, count, False, size // 12)
 
 
 def parse_relocations(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tuple[RelocationBlock, ...]:
-    """``IMAGE_BASE_RELOCATION`` blocks; stops at the directory end or the first malformed block."""
+    """``IMAGE_BASE_RELOCATION`` blocks; stops at the directory end or the first malformed block.
+
+    The result is ``truncated`` when :data:`MAX_RELOCATION_BLOCKS` blocks were
+    read and another well-formed block follows.
+    """
     reader = _reader(data)
     found = _directory(reader, headers, DIRECTORY_BASERELOC, mapped, "base relocation directory", 8)
     if found is None:
@@ -790,16 +875,18 @@ def parse_relocations(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> 
     offset, _rva, size = found
     blocks: List[RelocationBlock] = []
     position = 0
-    while position + 8 <= size and len(blocks) < MAX_RELOCATION_BLOCKS:
+    while position + 8 <= size:
         at = offset + position
         if not reader.has(at, 8):
             break
         page, block_size = reader.u32(at), reader.u32(at + 4)
         if block_size < 8 or block_size % 2 or position + block_size > size or not reader.has(at, block_size):
             break
+        if len(blocks) == MAX_RELOCATION_BLOCKS:  # one more well-formed block: the cap leaves some out
+            return Entries(blocks, truncated=True, terminated=False)
         blocks.append(RelocationBlock(at, page, block_size))
         position += block_size
-    return tuple(blocks)
+    return Entries(blocks)
 
 
 def parse_resources(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Optional[ResourceTree]:
@@ -807,6 +894,8 @@ def parse_resources(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Op
 
     Each name string is decoded once, however many entries name it, and the
     strings hold at most :data:`MAX_RESOURCE_STRING_CHARS` characters in all.
+    What cannot be read, and subtrees deeper than :data:`MAX_RESOURCE_DEPTH`,
+    are left out and counted in ``skipped``.
     """
     reader = _reader(data)
     found = _directory(reader, headers, DIRECTORY_RESOURCE, mapped, "resource directory", 16)
@@ -821,9 +910,13 @@ def parse_resources(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Op
     chars = 0
     pending: List[Tuple[int, int, Tuple[Union[int, str], ...]]] = [(base, 0, ())]
     nodes = 0
+    skipped = 0
     while pending:
         at, depth, path = pending.pop()
-        if at in visited or depth > MAX_RESOURCE_DEPTH or not reader.has(at, 16):
+        if at in visited:
+            continue
+        if depth > MAX_RESOURCE_DEPTH or not reader.has(at, 16):
+            skipped += 1
             continue
         visited.add(at)
         count = reader.u16(at + 12) + reader.u16(at + 14)
@@ -831,6 +924,7 @@ def parse_resources(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Op
         if nodes > MAX_RESOURCE_NODES:
             raise ParseError(f"resource tree has more than {MAX_RESOURCE_NODES} nodes")
         if not reader.has(at + 16, 8 * count):
+            skipped += count
             count = 0
         directories.append((at, count))
         for index in range(count):
@@ -854,12 +948,16 @@ def parse_resources(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Op
             child = base + (target & 0x7FFFFFFF)
             if target & 0x80000000:
                 pending.append((child, depth + 1, path + (key,)))
-            elif reader.has(child, 16) and child not in visited:
+            elif child not in visited:
+                if not reader.has(child, 16):
+                    skipped += 1
+                    continue
                 visited.add(child)
                 data_entries.append(ResourceData(child, reader.u32(child), reader.u32(child + 4), path + (key,)))
     directories.sort()
     return ResourceTree(base, tuple(directories), tuple(sorted(strings)), tuple(sorted(data_entries,
-                                                                                       key=lambda d: d.offset)))
+                                                                                       key=lambda d: d.offset)),
+                        skipped)
 
 
 def parse_bound_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tuple[BoundImport, ...]:
@@ -868,7 +966,8 @@ def parse_bound_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -
     Parsing stops at the end of the directory when its ``Size`` is given, and
     a descriptor's forwarder-reference count is cut to the references that fit
     in the directory (in the input without a ``Size``); it is 0 when they
-    cannot be read.
+    cannot be read.  The result is ``truncated`` when
+    :data:`MAX_BOUND_IMPORTS` descriptors were read and another one follows.
     """
     reader = _reader(data)
     found = _directory(reader, headers, DIRECTORY_BOUND_IMPORT, mapped, "bound import directory", 8)
@@ -878,7 +977,7 @@ def parse_bound_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -
     end = base + size if size else None
     result: List[BoundImport] = []
     at = base
-    for _ in range(MAX_BOUND_IMPORTS):
+    for index in range(MAX_BOUND_IMPORTS + 1):
         if end is not None and at + 8 > end:
             break
         if not reader.has(at, 8):
@@ -886,6 +985,8 @@ def parse_bound_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -
         stamp, name_offset, refs = reader.u32(at), reader.u16(at + 4), reader.u16(at + 6)
         if stamp == 0 and name_offset == 0:
             break
+        if index == MAX_BOUND_IMPORTS:
+            return Entries(result, truncated=True, terminated=False)
         limit = ((end if end is not None else reader.size) - at) // 8 - 1
         refs = max(0, min(refs, limit))
         if refs and not reader.has(at + 8, 8 * refs):
@@ -896,7 +997,7 @@ def parse_bound_imports(data: ImageInput, headers: PeHeaders, *, mapped: bool) -
             module = None
         result.append(BoundImport(at, module, refs))
         at += 8 * (1 + refs)
-    return tuple(result)
+    return Entries(result)
 
 
 def parse_clr(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Optional[ClrHeader]:
@@ -911,7 +1012,11 @@ def parse_clr(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Optional
 
 
 def parse_certificates(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tuple[Certificate, ...]:
-    """``WIN_CERTIFICATE`` entries.  The directory holds a file offset, so a memory image has none (``()``)."""
+    """``WIN_CERTIFICATE`` entries.  The directory holds a file offset, so a memory image has none (``()``).
+
+    The result is ``truncated`` when :data:`MAX_CERTIFICATES` entries were
+    read and another well-formed entry follows.
+    """
     reader = _reader(data)
     offset, size = headers.directory(DIRECTORY_SECURITY)
     if offset == 0 or size == 0 or mapped:
@@ -920,16 +1025,18 @@ def parse_certificates(data: ImageInput, headers: PeHeaders, *, mapped: bool) ->
         raise ParseError(f"certificate table at file offset {offset:#x} is not backed by the input")
     result: List[Certificate] = []
     position = 0
-    while position + 8 <= size and len(result) < MAX_CERTIFICATES:
+    while position + 8 <= size:
         at = offset + position
         if not reader.has(at, 8):
             break
         length = reader.u32(at)
         if length < 8 or position + length > size:
             break
+        if len(result) == MAX_CERTIFICATES:  # one more well-formed entry: the cap leaves some out
+            return Entries(result, truncated=True, terminated=False)
         result.append(Certificate(at, length, reader.u16(at + 4), reader.u16(at + 6)))
         position += (length + 7) & ~7
-    return tuple(result)
+    return Entries(result)
 
 
 def _module_names(imports: Iterable[ImportDescriptor]) -> Set[str]:

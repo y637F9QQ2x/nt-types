@@ -195,7 +195,7 @@ def test_manual_apply_refuses_what_the_batch_pass_skips():
     assert "NtClose" in A.apply_prototype_at(view, 0x1010, "NtClose", 32) and unknown.has_user_type
     bn.STATE["ui"] = True  # through the command: an error message, nothing applied
     bn.queue_response("get_text_line_input", "NtClose")
-    assert P._safe(P.apply_prototype_at_address)(view, 0x1000) is None
+    assert P._safe(P.apply_prototype_at_address)(view, 0x1000).result is None
     assert "ret 0x8" in bn.MESSAGES[-1][1] and bn.MESSAGES[-1][3] == bn.MessageBoxIcon.ErrorIcon
     assert "RtlInitUnicodeString" in func.user_type.text  # unchanged
 
@@ -221,7 +221,7 @@ def test_a_call_through_a_named_slot_keeps_the_slot_name():
     caller.llil[0x1001] = _op("LLIL_CALL", dest=_op("LLIL_LOAD", src=SimpleNamespace(constant=0x10C8)))
     view.symbols.append(bn.Symbol(bn.SymbolType.ImportAddressSymbol, 0x10C8, "__imp_MyWrapper"))
     bn.queue_response("get_text_line_input", "NtOpenProcess")
-    text = P.apply_prototype_at_address(view, 0x1001)
+    text = P.apply_prototype_at_address(view, 0x1001).result
     assert view.data_vars[0x10C8].name is None and "kept the name __imp_MyWrapper" in text
 
 

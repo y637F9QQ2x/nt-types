@@ -166,21 +166,21 @@ had finished, and its report or message says so.
 
 `Settings > NT Types`:
 
-| Setting | Default | Meaning |
-|---|---|---|
-| `nt_types.bitness` | `auto` | Structure set defined by Define Native Types: `auto` (the view's address size), `32`, `64` or `both`. |
-| `nt_types.replaceUserTypes` | false | Replace user types that have the same name as a bundled structure. |
-| `nt_types.defineAliases` | true | Define `PEB`, `PPEB`, `TEB`, ... for the view's bitness. |
-| `nt_types.overwritePrototypes` | false | Apply ntdll Prototypes also types functions that have a user type, and imports and resolved-pointer globals that already have a function pointer type. |
-| `nt_types.overwriteVariables` | false | Annotate PEB/TEB Accesses and Apply ntdll Prototypes (resolved-pointer variables) also retype variables that are already typed. |
-| `nt_types.typeVariables` | true | Type the variables that receive pointer loads. |
-| `nt_types.addComments` | true | Comment every FS/GS access. |
-| `nt_types.addTags` | true | Tag every FS/GS access and direct system call. |
-| `nt_types.imageMode` | `auto` | What FS/GS point at: `auto`, `user` (TEB), `kernel` (KPCR) or `none`. |
-| `nt_types.createPeSymbols` | true | Name import slots and exports when typing PE headers. |
-| `nt_types.syscallTable` | `none` | `24h2` also names direct system calls with the Windows 11 24H2 service numbers. |
-| `nt_types.windowsBuild` | `24h2` | The Windows build whose structure layouts are defined and used: `7sp1`, `8.1`, `1507`, `1809`, `22h2` or `24h2`. |
-| `nt_types.showReport` | true | Show a report or message after each command. |
+| Setting | Title | Default | Meaning |
+|---|---|---|---|
+| `nt_types.bitness` | Structure bitness | `auto` | Structure set defined by Define Native Types: `auto` (the view's address size), `32`, `64` or `both`. |
+| `nt_types.replaceUserTypes` | Replace existing user types | false | Replace user types that have the same name as a bundled structure. |
+| `nt_types.defineAliases` | Define PEB/TEB aliases | true | Define `PEB`, `PPEB`, `TEB`, ... for the view's bitness. |
+| `nt_types.overwritePrototypes` | Overwrite existing function types | false | Apply ntdll Prototypes also types functions that have a user type, and imports and resolved-pointer globals that already have a function pointer type. |
+| `nt_types.overwriteVariables` | Overwrite typed variables | false | Annotate PEB/TEB Accesses and Apply ntdll Prototypes (resolved-pointer variables) also retype variables that are already typed. |
+| `nt_types.typeVariables` | Type PEB/TEB pointer variables | true | Type the variables that receive pointer loads. |
+| `nt_types.addComments` | Comment FS/GS accesses | true | Comment every FS/GS access. |
+| `nt_types.addTags` | Tag FS/GS accesses | true | Tag every FS/GS access and direct system call. |
+| `nt_types.imageMode` | Image mode | `auto` | What FS/GS point at: `auto`, `user` (TEB), `kernel` (KPCR) or `none`. |
+| `nt_types.createPeSymbols` | Create symbols from PE headers | true | Name import slots and exports when typing PE headers. |
+| `nt_types.syscallTable` | System call numbering | `none` | `24h2` also names direct system calls with the Windows 11 24H2 service numbers. |
+| `nt_types.windowsBuild` | Windows build | `24h2` | The Windows build whose structure layouts are defined and used: `7sp1`, `8.1`, `1507`, `1809`, `22h2` or `24h2`. |
+| `nt_types.showReport` | Show reports | true | Show a report or message after each command. |
 
 ## Limitations
 
@@ -317,6 +317,7 @@ decoder, the system-call stub detector and the PE parser. The data files in
 | Variable | Effect |
 |---|---|
 | `BN_PYTHON_DIR` | Binary Ninja's `python` directory: `tests/test_api_conformance.py` compares the stub with its sources (the usual install locations are tried without it; the test is skipped when none is found). |
+| `NT_TYPES_PERF` | Set to `1` to also assert the wall-clock bounds of the PE import caps in `tests/test_core_pe.py` (off by default: shared CI runners are too slow for fixed time limits). |
 
 ## License
 

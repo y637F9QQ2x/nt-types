@@ -102,7 +102,7 @@ def test_version(manifest):
     from nt_types import __version__
 
     version = manifest["version"]
-    assert version == "1.1.3" == __version__
+    assert version == "1.1.4" == __version__
     assert VERSION_RE.match(version) and SERVER_VERSION_RE.match(version)
     assert len(version) <= 16
 
@@ -157,6 +157,7 @@ def _workflow(name):
 def test_ci_runs_every_os_and_python_with_core_coverage():
     ci = _workflow("ci.yml")
     assert "os: [ubuntu-latest, windows-latest]" in ci
+    assert "macos" not in ci.lower()  # no macOS job anywhere (matrix, include: entries or another job)
     assert 'python-version: ["3.10", "3.11", "3.12", "3.13"]' in ci and "fail-fast: false" in ci
     assert "python -m coverage run -m pytest tests/" in ci and "python -m coverage report" in ci
     release = _workflow("release.yml")
@@ -233,8 +234,9 @@ def test_readme_documents_every_command_and_setting():
     assert "`Plugins > NT Types`" in readme and "`Settings > NT Types`" in readme
     for _method, name, _description, _action, _check in COMMANDS:
         assert name.replace(" in Current Function", "") in readme, name
-    for name, _props in SETTINGS:
+    for name, props in SETTINGS:
         assert f"`nt_types.{name}`" in readme, name
+        assert f"| `nt_types.{name}` | {props['title']} |" in readme, name  # each key beside its title
 
 
 def test_test_data_files_are_small():

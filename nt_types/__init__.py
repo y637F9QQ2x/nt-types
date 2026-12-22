@@ -1,3 +1,3 @@
 """NT Native Types for Binary Ninja."""
 
-__version__ = "1.1.3"
+__version__ = "1.1.4"

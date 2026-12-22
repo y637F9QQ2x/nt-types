@@ -568,8 +568,36 @@ def _pick_name(bv, address: int, bitness: int) -> Optional[str]:
     return None if picked is None else matches[picked]
 
 
-def apply_prototype_at_address(bv, address: int) -> Optional[str]:
-    """Command: ask for an ntdll export name and apply its prototype at ``address``."""
+class CommandTask(bn.BackgroundTaskThread):
+    """Run the work of a command whose questions were answered on the UI thread (type imports, define, apply).
+
+    ``result`` is what ``action`` returned (``None`` until it finished or when
+    it failed); a failure is logged and shown as an error message.
+    """
+
+    def __init__(self, title: str, what: str, action: Callable[[], object]) -> None:
+        super().__init__(f"{MENU}: {title}", True)
+        self.what = what
+        self.action = action
+        self.result: object = None
+
+    def run(self) -> None:
+        try:
+            self.result = self.action()
+        except Exception as exc:
+            adapter.log("error", f"{self.what} failed: {exc}\n{traceback.format_exc()}")
+            if adapter.ui_enabled():
+                message = str(exc)
+                adapter.run_on_main_thread(lambda: adapter.show_message(MENU, message, error=True))
+
+
+def apply_prototype_at_address(bv, address: int) -> Optional[CommandTask]:
+    """Command: ask for an ntdll export name, then apply its prototype at ``address`` in a background task.
+
+    The questions are asked here (on the UI thread); the type import and the
+    typing run in the returned task, whose ``result`` is the description of
+    what was applied.  ``None`` when the user cancels.
+    """
     bitness = adapter.view_bitness(bv)
     if bitness is None:
         raise ValueError("the view has no 32- or 64-bit address size")
@@ -577,10 +605,16 @@ def apply_prototype_at_address(bv, address: int) -> Optional[str]:
     if not name:
         return None
     options = Options.from_settings(bv)
-    text = adapter.apply_prototype_at(bv, address, name, bitness, build=options.windows_build)
-    adapter.log("info", text)
-    _tell(options, text[:1].upper() + text[1:] + ".")
-    return text
+
+    def apply() -> str:
+        text = adapter.apply_prototype_at(bv, address, name, bitness, build=options.windows_build)
+        adapter.log("info", text)
+        _tell(options, text[:1].upper() + text[1:] + ".", background=True)
+        return text
+
+    task = CommandTask("applying a prototype", "Apply Prototype at Address", apply)
+    task.start()
+    return task
 
 
 def annotate_view(bv) -> AccessTask:
@@ -649,26 +683,36 @@ def remove_function_annotations(bv, func) -> adapter.RemovalSummary:
     return _removed(bv, [func], str(getattr(func, "name", "the function")))
 
 
-def define_shared_data_command(bv) -> int:
-    """Command: map and type KUSER_SHARED_DATA at its user-mode or kernel-mode address."""
+def define_shared_data_command(bv) -> CommandTask:
+    """Command: map and type KUSER_SHARED_DATA at its user-mode or kernel-mode address (a background task).
+
+    The returned task's ``result`` is the address it was typed at.
+    """
     bitness = adapter.view_bitness(bv)
     if bitness is None:
         raise ValueError("the view has no 32- or 64-bit address size")
     options = Options.from_settings(bv)
-    kernel = _kernel_mode(bv, options)
-    result = adapter.define_shared_data(bv, bitness, kernel, options.windows_build)
-    where = "kernel" if kernel else "user"
-    segment = ("A zero-filled placeholder segment was added there: the contents (tick count, version numbers, ...) "
-               "are not available statically, so the zeros it shows are not real values."
-               if result.created_segment else "The existing segment there was reused.")
-    again = " SharedUserData was already defined and has been redefined." if result.redefined else ""
-    label = builds.build(options.windows_build).label
-    text = (f"KUSER_SHARED_DATA ({label} layout) typed as SharedUserData at {result.address:#x} ({where} mode). "
-            f"{segment}{again}")
-    adapter.log("info", text)
-    _tell(options, text)
-    adapter.navigate(bv, result.address)
-    return result.address
+
+    def define() -> int:
+        kernel = _kernel_mode(bv, options)
+        result = adapter.define_shared_data(bv, bitness, kernel, options.windows_build)
+        where = "kernel" if kernel else "user"
+        segment = ("A zero-filled placeholder segment was added there: the contents (tick count, version numbers, "
+                   "...) are not available statically, so the zeros it shows are not real values."
+                   if result.created_segment else "The existing segment there was reused.")
+        again = " SharedUserData was already defined and has been redefined." if result.redefined else ""
+        label = builds.build(options.windows_build).label
+        text = (f"KUSER_SHARED_DATA ({label} layout) typed as SharedUserData at {result.address:#x} ({where} mode). "
+                f"{segment}{again}")
+        adapter.log("info", text)
+        _tell(options, text, background=True)
+        address = result.address
+        adapter.run_on_main_thread(lambda: adapter.navigate(bv, address))
+        return address
+
+    task = CommandTask("defining KUSER_SHARED_DATA", "Define KUSER_SHARED_DATA", define)
+    task.start()
+    return task
 
 
 _LAYOUT_CHOICES = ("Memory image (sections at their RVAs)", "File (sections at their file offsets)")

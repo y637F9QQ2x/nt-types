@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import difflib
 import json
+import threading
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Callable, Dict, Iterator, List, Optional, Sequence, Set, Tuple
@@ -164,7 +165,8 @@ def close_matches(name: str, candidates: Sequence[str], limit: int = 12) -> List
     return ([lowered[f] for f in found] + prefix)[:limit]
 
 
-_UNDO_DEPTH: Dict[int, int] = {}
+#: Nesting depth of :func:`_undo_group` per (thread, view): each thread's outermost group opens its own step.
+_UNDO_DEPTH: Dict[Tuple[int, int], int] = {}
 
 
 def undo_group(bv):
@@ -175,7 +177,7 @@ def undo_group(bv):
 @contextmanager
 def _undo_group(bv) -> Iterator[None]:
     """One undo step for everything inside, however deeply the helpers nest (only the outermost opens one)."""
-    key = id(bv)
+    key = (threading.get_ident(), id(bv))
     depth = _UNDO_DEPTH.get(key, 0)
     transaction = getattr(bv, "undoable_transaction", None)
     _UNDO_DEPTH[key] = depth + 1
@@ -1657,8 +1659,19 @@ def _short(text: object, limit: int = 64) -> str:
     return value if len(value) <= limit else value[:limit - 1] + "…"
 
 
-def _thunk_array(bits: int, count: int) -> str:
-    return f"struct IMAGE_THUNK_DATA{bits}[{count + 1}]"
+def _thunk_array(bits: int, count: int, terminated: bool = True) -> str:
+    """The lookup or address table of ``count`` thunks, with its zero terminator when the walk ended at one."""
+    return f"struct IMAGE_THUNK_DATA{bits}[{count + 1 if terminated else count}]"
+
+
+def _capped(result: object) -> bool:
+    """True when a ``pe.parse_*`` result says a cap stopped its walk (more entries exist than it lists)."""
+    return bool(getattr(result, "truncated", False))
+
+
+def _terminated(result: object) -> bool:
+    """True unless a ``pe.parse_*`` walk says it stopped before the terminator."""
+    return bool(getattr(result, "terminated", True))
 
 
 def _module_base(name: Optional[str]) -> str:
@@ -1734,6 +1747,9 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
                   f"export name pointer table [{directory.number_of_names}]")
             place(directory.ordinal_table, f"uint16_t[{directory.number_of_names}]",
                   f"export ordinal table [{directory.number_of_names}]")
+        if directory.skipped_names:
+            summary.warnings.append(f"export directory: at least {directory.skipped_names} names not typed: "
+                                    "their string is unreadable or their ordinal index is out of range")
         for export in directory.exports:
             string(export.name_offset, export.name, f"export name {_short(export.name)}")
             string(export.forwarder_offset, export.forwarder, f"forwarder {_short(export.forwarder)}")
@@ -1754,9 +1770,14 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
     def _type_thunks(thunks, lookup_rva: int, iat_rva: int, dll: Optional[str]) -> None:
         if not thunks:
             return
+        terminated = _terminated(thunks)
+        if _capped(thunks):
+            summary.warnings.append(f"imports of {_short(dll)}: at least {len(thunks)} entries; only the first "
+                                    f"{len(thunks)} are typed")
+        length = len(thunks) + 1 if terminated else len(thunks)
         for table_rva, label in ((lookup_rva, "import lookup table"), (iat_rva, "import address table")):
             offset = image.rva_to_offset(table_rva, mapped=mapped) if table_rva else None
-            place(offset, _thunk_array(bits, len(thunks)), f"{label} of {_short(dll)} [{len(thunks) + 1}]")
+            place(offset, _thunk_array(bits, len(thunks), terminated), f"{label} of {_short(dll)} [{length}]")
         for thunk in thunks:
             if thunk.hint_name_offset is not None and thunk.name is not None:
                 place(thunk.hint_name_offset, "uint16_t", f"hint of {_short(thunk.name)}")
@@ -1768,9 +1789,12 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
 
     def delay() -> None:
         descriptors = pe.parse_delay_imports(source, image, mapped=mapped)
+        if _capped(descriptors):
+            summary.warnings.append(f"delay-load directory: at least {len(descriptors)} descriptors; only the first "
+                                    f"{len(descriptors)} are typed")
         if not descriptors:
             return
-        count = len(descriptors) + 1
+        count = len(descriptors) + 1 if _terminated(descriptors) else len(descriptors)
         place(descriptors[0].offset, f"struct IMAGE_DELAYLOAD_DESCRIPTOR[{count}]",
               f"IMAGE_DELAYLOAD_DESCRIPTOR[{count}]")
         for descriptor in descriptors:
@@ -1783,9 +1807,14 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
         if directory is None:
             return
         place(directory.offset, f"struct IMAGE_TLS_DIRECTORY{bits}", f"IMAGE_TLS_DIRECTORY{bits}")
+        if _capped(directory.callbacks):
+            summary.warnings.append(f"TLS directory: at least {len(directory.callbacks)} callbacks; only the first "
+                                    f"{len(directory.callbacks)} are typed")
         if directory.callbacks_offset is not None:
-            place(directory.callbacks_offset, f"uint{bits}_t[{len(directory.callbacks) + 1}]",
-                  f"TLS callbacks [{len(directory.callbacks)}]")
+            slots = len(directory.callbacks) + (1 if _terminated(directory.callbacks) else 0)
+            if slots:
+                place(directory.callbacks_offset, f"uint{bits}_t[{slots}]",
+                      f"TLS callbacks [{len(directory.callbacks)}]")
         for index, callback in enumerate(directory.callbacks):
             rva = image.va_to_rva(callback)
             if rva is not None:
@@ -1828,6 +1857,9 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
         entries = pe.parse_debug(source, image, mapped=mapped)
         if not entries:
             return
+        if _capped(entries):
+            summary.warnings.append(f"debug directory: at least {len(entries)} entries; only the first "
+                                    f"{len(entries)} are typed")
         place(entries[0].offset, f"struct IMAGE_DEBUG_DIRECTORY[{len(entries)}]",
               f"IMAGE_DEBUG_DIRECTORY[{len(entries)}]")
         for entry in entries:
@@ -1844,13 +1876,19 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
     def exceptions() -> None:
         table = pe.parse_exceptions(source, image, mapped=mapped)
         if table is not None and table.count:
-            if table.truncated:
-                summary.warnings.append(f"exception directory: only the first {table.count} entries are typed")
+            if table.truncated or table.declared > table.count:
+                summary.warnings.append(f"exception directory: declares {table.declared} entries; only the first "
+                                        f"{table.count} are typed" + ("" if table.truncated else
+                                                                      " (the rest are not readable)"))
             place(table.offset, f"struct IMAGE_RUNTIME_FUNCTION_ENTRY[{table.count}]",
                   f"IMAGE_RUNTIME_FUNCTION_ENTRY[{table.count}]")
 
     def relocations() -> None:
-        for block in pe.parse_relocations(source, image, mapped=mapped):
+        blocks = pe.parse_relocations(source, image, mapped=mapped)
+        if _capped(blocks):
+            summary.warnings.append(f"base relocations: at least {len(blocks)} blocks; only the first "
+                                    f"{len(blocks)} are typed")
+        for block in blocks:
             place(block.offset, "struct IMAGE_BASE_RELOCATION", f"IMAGE_BASE_RELOCATION page {block.page_rva:#x}")
             if block.entry_count:
                 place(block.offset + 8, f"struct IMAGE_BASE_RELOCATION_ENTRY[{block.entry_count}]",
@@ -1860,6 +1898,9 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
         tree = pe.parse_resources(source, image, mapped=mapped)
         if tree is None:
             return
+        if tree.skipped:
+            summary.warnings.append(f"resource directory: at least {tree.skipped} entries not typed: they are "
+                                    f"unreadable or nested deeper than {pe.MAX_RESOURCE_DEPTH} levels")
         for offset, count in tree.directories:
             place(offset, "struct IMAGE_RESOURCE_DIRECTORY", "IMAGE_RESOURCE_DIRECTORY")
             if count:
@@ -1874,7 +1915,11 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
                   "IMAGE_RESOURCE_DATA_ENTRY " + "/".join(_short(str(p)) for p in data.path))
 
     def bound() -> None:
-        for entry in pe.parse_bound_imports(source, image, mapped=mapped):
+        entries = pe.parse_bound_imports(source, image, mapped=mapped)
+        if _capped(entries):
+            summary.warnings.append(f"bound imports: at least {len(entries)} descriptors; only the first "
+                                    f"{len(entries)} are typed")
+        for entry in entries:
             place(entry.offset, "struct IMAGE_BOUND_IMPORT_DESCRIPTOR", f"bound import {_short(entry.module)}")
             if entry.forwarder_refs:
                 place(entry.offset + 8, f"struct IMAGE_BOUND_FORWARDER_REF[{entry.forwarder_refs}]",
@@ -1890,7 +1935,11 @@ def apply_pe_headers(bv, address: int, *, mapped: bool, symbols: bool = True,
             summary.warnings.append("certificate table not typed: its directory holds a file offset, and this is "
                                     "a memory image")
             return
-        for certificate in pe.parse_certificates(source, image, mapped=mapped):
+        found = pe.parse_certificates(source, image, mapped=mapped)
+        if _capped(found):
+            summary.warnings.append(f"certificate table: at least {len(found)} certificates; only the first "
+                                    f"{len(found)} are typed")
+        for certificate in found:
             place(certificate.offset, "struct WIN_CERTIFICATE", f"WIN_CERTIFICATE ({certificate.length:#x} bytes)")
 
     for what, action in (("export directory", exports), ("import descriptors", imports),

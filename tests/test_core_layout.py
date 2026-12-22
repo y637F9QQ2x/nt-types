@@ -117,6 +117,14 @@ def test_path_length_cap():
         parse_path(None)
 
 
+@pytest.mark.parametrize("path, expected", [("TlsSlots[01]", [("TlsSlots", (1,))]),
+                                            ("CurrentDirectores[08]", [("CurrentDirectores", (8,))]),
+                                            ("a[00][0X1f][010]", [("a", (0, 31, 10))])])
+def test_leading_zero_indexes_are_decimal(path, expected):
+    """``int(i, 0)`` rejects "01" with a bare ValueError; a decimal index with leading zeros is just decimal."""
+    assert parse_path(path) == expected
+
+
 def test_field_at():
     tab = TypeTable.from_text("""
         struct INNER { uint16_t x; uint8_t y; };

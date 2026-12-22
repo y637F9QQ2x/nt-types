@@ -410,14 +410,16 @@ def test_apply_prototype_at_address_renames_only_default_names():
     view = _view()
     func = view.add_fake_function(0x1000, [(0x1000, b"\xc3")])
     bn.queue_response("get_text_line_input", "NtClose")
-    text = _command("Apply Prototype at Address...")(view, 0x1000)
+    task = _command("Apply Prototype at Address...")(view, 0x1000)
+    assert isinstance(task, P.CommandTask) and task.can_cancel  # the typing runs off the UI thread
+    text = task.result
     assert "NtClose" in text and func.name == "NtClose" and func.has_user_type and "renamed from sub_1000" in text
     exported = view.add_fake_function(0x1010, [(0x1010, b"\xc3")], name="MyCreateFile")  # auto (export) symbol
     bn.queue_response("get_text_line_input", "NtCreateFile")
-    text = P.apply_prototype_at_address(view, 0x1010)
+    text = P.apply_prototype_at_address(view, 0x1010).result
     assert exported.name == "MyCreateFile" and "kept the name MyCreateFile" in text
     bn.queue_response("get_text_line_input", "ZwClose")
-    text = P.apply_prototype_at_address(view, 0x1040)
+    text = P.apply_prototype_at_address(view, 0x1040).result
     assert "data variable ZwClose" in text and view.data_vars[0x1040].name == "ZwClose"
     assert A.is_default_name("sub_401000") and A.is_default_name("j_sub_1a") and A.is_default_name("")
     assert not A.is_default_name("sub_main") and not A.is_default_name("NtClose")
@@ -435,14 +437,14 @@ def test_apply_prototype_at_a_call_types_the_callee_or_the_slot():
         operation=SimpleNamespace(name="LLIL_CALL"),
         dest=SimpleNamespace(operation=SimpleNamespace(name="LLIL_LOAD"), src=SimpleNamespace(constant=0x10C8)))
     bn.queue_response("get_text_line_input", "NtClose")
-    text = P.apply_prototype_at_address(view, 0x1001)
+    text = P.apply_prototype_at_address(view, 0x1001).result
     assert callee.has_user_type and callee.name == "NtClose" and "callee of the instruction at 0x1001" in text
     bn.queue_response("get_text_line_input", "NtOpenProcess")
-    text = P.apply_prototype_at_address(view, 0x1006)
+    text = P.apply_prototype_at_address(view, 0x1006).result
     assert view.data_vars[0x10C8].name == "NtOpenProcess" and "calls through" in text  # no name yet: named
     bn.STATE["ui"] = True
     bn.queue_response("get_text_line_input", "NtClose")
-    assert _command("Apply Prototype at Address...")(view, 0x100c) is None  # a plain instruction: refused
+    assert _command("Apply Prototype at Address...")(view, 0x100c).result is None  # a plain instruction: refused
     assert "the cursor is inside sub_1000" in bn.MESSAGES[-1][1] and 0x100c not in view.data_vars
 
 
@@ -450,11 +452,11 @@ def test_apply_prototype_name_entry():
     view = _view()
     func = view.add_fake_function(0x1000, [(0x1000, b"\xc3")], name="NtClose", user_name=True)
     bn.queue_response("get_text_line_input", "")  # empty OK: the current name's prototype
-    assert "NtClose" in P.apply_prototype_at_address(view, 0x1000) and func.has_user_type
+    assert "NtClose" in P.apply_prototype_at_address(view, 0x1000).result and func.has_user_type
     bn.queue_response("get_text_line_input", "NtOpenProces")  # a typo: offer close matches
     bn.queue_response("get_choice_input", 0)
     view.add_fake_function(0x1010, [(0x1010, b"\xc3")])
-    assert "NtOpenProcess" in P.apply_prototype_at_address(view, 0x1010)
+    assert "NtOpenProcess" in P.apply_prototype_at_address(view, 0x1010).result
     prompt = [args for name, args in bn.PROMPTS if name == "get_choice_input"][-1]
     assert "Did you mean" in prompt[0] and prompt[2][0] == "NtOpenProcess"
     bn.queue_response("get_text_line_input", "  ")  # empty and no current name: pick from the list
@@ -470,7 +472,7 @@ def test_decorated_names_are_reduced_to_the_export(typed):
     view = _view()
     func = view.add_fake_function(0x1000, [(0x1000, b"\xc3")])
     bn.queue_response("get_text_line_input", typed)
-    text = P.apply_prototype_at_address(view, 0x1000)
+    text = P.apply_prototype_at_address(view, 0x1000).result
     assert func.name == "NtClose" and "renamed from sub_1000" in text and "NtClose" in func.user_type.text
     bn.queue_response("get_text_line_input", typed)
     P.apply_prototype_at_address(view, 0x1040)  # a data pointer is named after the export too
@@ -669,7 +671,9 @@ def test_define_shared_data(mode, address):
     bn.Settings().set_string("nt_types.imageMode", mode)
     bn.STATE["ui"] = True
     view = _view()
-    assert _command("Define KUSER_SHARED_DATA")(view) == address
+    task = _command("Define KUSER_SHARED_DATA")(view)
+    assert isinstance(task, P.CommandTask) and task.can_cancel  # the type import runs off the UI thread
+    assert task.result == address
     assert view.get_segment_at(address) is not None
     assert view.data_vars[address].name == A.SHARED_DATA_NAME
     assert "KUSER_SHARED_DATA" in view.data_vars[address].type.text
@@ -677,6 +681,28 @@ def test_define_shared_data(mode, address):
     assert view.file.navigations[-1][1] == address
     P.define_shared_data_command(view)
     assert "existing segment there was reused" in bn.MESSAGES[-1][1] and "redefined" in bn.MESSAGES[-1][1]
+
+
+def test_shared_data_and_prototype_commands_report_from_their_task(monkeypatch):
+    """The typing runs in a CommandTask: its message, navigation and errors go through the UI thread."""
+    bn.STATE["ui"] = True
+    view = _view()
+    task = P.define_shared_data_command(view)
+    assert task.started and task.result == headers.SHARED_DATA_USER_ADDRESS
+    assert len(bn.MAIN_THREAD) == 2  # the message and the navigation
+    func = view.add_fake_function(0x1000, [(0x1000, b"\xc3")])
+    bn.queue_response("get_text_line_input", "NtClose")
+    before = len(bn.MAIN_THREAD)
+    task = P.apply_prototype_at_address(view, 0x1000)
+    assert func.has_user_type and "NtClose" in task.result and len(bn.MAIN_THREAD) == before + 1
+
+    def broken(*_args, **_kwargs):
+        raise RuntimeError("cannot define it")
+    monkeypatch.setattr(A, "define_shared_data", broken)
+    failed = P.define_shared_data_command(_view())
+    assert failed.result is None and bn.MESSAGES[-1][1] == "cannot define it"
+    assert bn.MESSAGES[-1][3] == bn.MessageBoxIcon.ErrorIcon
+    assert any("Define KUSER_SHARED_DATA failed: cannot define it" in t for t in _logged("error"))
 
 
 @pytest.mark.parametrize("bits", [32, 64])
@@ -750,6 +776,88 @@ def test_apply_pe_headers_reads_far_headers_and_survives_gaps():
     gapped = Gapped(built.image, start=0x20000000, view_type="Mapped")
     summary = A.apply_pe_headers(gapped, 0x20000000, mapped=True)
     assert any("IMAGE_IMPORT_DESCRIPTOR" in d for d in summary.defined)  # .rdata after the gap is still typed
+
+
+def _pe_summary(built, monkeypatch=None, *, views=None, **caps):
+    for name, value in caps.items():
+        monkeypatch.setattr(pe, name, value)
+    view = bn.BinaryView(built.image, start=0x400000, view_type="Mapped")
+    if views is not None:
+        views.append(view)
+    return A.apply_pe_headers(view, 0x400000, mapped=True, symbols=False)
+
+
+def test_apply_pe_headers_warns_about_capped_walks_and_types_no_fake_terminator(monkeypatch):
+    built = synth.build_pe(64, imports=[("ntdll.dll", ["NtClose", "RtlFreeHeap"])])
+    full = _pe_summary(built)
+    assert any("import lookup table of ntdll.dll [3]" in d for d in full.defined) and not full.warnings
+    capped = _pe_summary(built, monkeypatch, MAX_THUNKS=1)
+    assert "imports of ntdll.dll: at least 1 entries; only the first 1 are typed" in capped.warnings
+    assert any("import lookup table of ntdll.dll [1]" in d for d in capped.defined)  # no terminator slot
+    assert any("import address table of ntdll.dll [1]" in d for d in capped.defined)
+
+
+def test_apply_pe_headers_warns_about_capped_directories(monkeypatch):
+    code_rva = synth.build_pe(64, sections=[synth.SectionSpec(".text", b"\xc3" * 0x20)]).rvas[".text"]
+
+    def directories(put, base):
+        callbacks = put(struct.pack("<QQQ", base + code_rva, base + code_rva + 1, 0), 8)
+        tls = struct.pack("<QQQQII", base + code_rva, base + code_rva, base + code_rva, base + callbacks, 0, 0)
+        debug = struct.pack("<IIHHIIII", 0, 0, 0, 0, 13, 0, 0, 0) * 2
+        relocs = struct.pack("<IIHH", code_rva, 12, 0xA000, 0) * 2
+        names = [put(name + b"\x00", 1) for name in (b"one.dll", b"two.dll")]
+        delay = b"".join(struct.pack("<IIIIIIII", 1, name, 0, 0, 0, 0, 0, 0) for name in names) + bytes(32)
+        return {9: (put(tls, 8), len(tls)), 6: (put(debug), len(debug)), 5: (put(relocs), len(relocs)),
+                13: (put(delay), len(delay))}
+    built = synth.build_pe(64, sections=[synth.SectionSpec(".text", b"\xc3" * 0x20)], directories=directories)
+    full = _pe_summary(built)
+    assert not full.warnings and any("IMAGE_DELAYLOAD_DESCRIPTOR[3]" in d for d in full.defined)
+    views = []
+    capped = _pe_summary(built, monkeypatch, views=views, MAX_TLS_CALLBACKS=1, MAX_DEBUG_ENTRIES=1,
+                         MAX_RELOCATION_BLOCKS=1)
+    for warning in ("TLS directory: at least 1 callbacks; only the first 1 are typed",
+                    "debug directory: at least 1 entries; only the first 1 are typed",
+                    "base relocations: at least 1 blocks; only the first 1 are typed"):
+        assert warning in capped.warnings, warning
+    labels = " ".join(capped.defined)
+    assert "TLS callbacks [1]" in labels and "IMAGE_DEBUG_DIRECTORY[1]" in labels
+    callbacks = int(next(d for d in capped.defined if d.endswith("TLS callbacks [1]")).split()[0], 16)
+    assert "[1]" in views[0].data_vars[callbacks].type.text  # one callback, no terminator slot after it
+    delayed = _pe_summary(built, monkeypatch, MAX_IMPORT_DESCRIPTORS=1)
+    assert "delay-load directory: at least 1 descriptors; only the first 1 are typed" in delayed.warnings
+    assert any("IMAGE_DELAYLOAD_DESCRIPTOR[1]" in d for d in delayed.defined)
+
+
+def test_apply_pe_headers_warns_about_unreadable_exception_entries(monkeypatch):
+    built = synth.build_pe(64)
+    monkeypatch.setattr(pe, "parse_exceptions", lambda *a, **k: pe.ExceptionTable(0x200, 2, False, 5))
+    summary = _pe_summary(built)
+    assert ("exception directory: declares 5 entries; only the first 2 are typed (the rest are not readable)"
+            in summary.warnings)
+    monkeypatch.setattr(pe, "parse_exceptions", lambda *a, **k: pe.ExceptionTable(0x200, 2, True, 9))
+    assert "exception directory: declares 9 entries; only the first 2 are typed" in _pe_summary(built).warnings
+
+
+def test_apply_pe_headers_types_every_export_name_and_counts_skipped_ones():
+    built = synth.build_pe(64, exports={"dll": "alias.dll", "base": 1,
+                                        "functions": [("Alpha", 0x10), ("Beta", 0x10), ("Gamma", 0x20)]})
+    headers_ = pe.parse_headers(built.image)
+    directory = pe.parse_exports(built.image, headers_, mapped=True)
+    image = bytearray(built.image)
+    struct.pack_into("<H", image, directory.ordinal_table + 2, 0)  # Beta names Alpha's ordinal too
+    struct.pack_into("<H", image, directory.ordinal_table + 4, 0x40)  # Gamma's index is out of range
+    view = bn.BinaryView(bytes(image), start=0x400000, view_type="Mapped")
+    summary = A.apply_pe_headers(view, 0x400000, mapped=True, symbols=False)
+    labels = " ".join(summary.defined)
+    assert "export name Alpha" in labels and "export name Beta" in labels and "export name Gamma" not in labels
+    assert any(w.startswith("export directory: at least 1 names not typed") for w in summary.warnings)
+
+
+def test_apply_pe_headers_warns_about_dropped_resource_entries(monkeypatch):
+    built = synth.build_pe(64)
+    monkeypatch.setattr(pe, "parse_resources", lambda *a, **k: pe.ResourceTree(0x200, ((0x200, 0),), (), (), 7))
+    summary = _pe_summary(built)
+    assert any(w.startswith("resource directory: at least 7 entries not typed") for w in summary.warnings)
 
 
 def test_apply_pe_headers_asks_for_layout_and_rejects_garbage():
@@ -979,6 +1087,32 @@ def test_nested_undo_groups_survive_exceptions():
     with A.undo_group(view):
         pass
     assert view.undo_groups == 2
+
+
+def test_concurrent_undo_groups_on_one_view_each_open_their_own_step():
+    """Two tasks on one view object: the second must not see the first's depth, and no stale depth survives."""
+    import threading
+
+    view = _view()
+    entered, release = threading.Event(), threading.Event()
+
+    def first():
+        with A.undo_group(view):
+            entered.set()
+            release.wait(10)
+
+    worker = threading.Thread(target=first)
+    worker.start()
+    assert entered.wait(10)
+    second = A.undo_group(view)
+    second.__enter__()  # while the first task is still inside its group
+    release.set()
+    worker.join(10)
+    second.__exit__(None, None, None)
+    assert view.undo_groups == 2 and A._UNDO_DEPTH == {}  # both opened a step; nothing is left behind
+    with A.undo_group(view):
+        pass
+    assert view.undo_groups == 3  # a later command is one undo step again
 
 
 def test_support_types_fall_back_to_one_at_a_time():

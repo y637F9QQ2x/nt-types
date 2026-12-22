@@ -277,7 +277,7 @@ def test_va_based_delay_descriptor_and_unreadable_tls_callbacks():
     def build(put, image_base):
         dll = put(b"old.dll\x00", 1)
         hint = put(struct.pack("<H", 0) + b"Fn\x00", 2)
-        lookup = put(struct.pack("<II", hint, 0))
+        lookup = put(struct.pack("<II", image_base + hint, 0))  # the old format's name table holds VAs too
         iat = put(bytes(8))
         delay = struct.pack("<IIIIIIII", 0, image_base + dll, 0, image_base + iat, image_base + lookup, 0, 0, 0)
         tls = struct.pack("<IIIIII", 0, 0, 0, 0x7FFFFFF0, 0, 0)  # callbacks VA outside the image
@@ -478,3 +478,199 @@ def test_unsorted_sections_are_scanned_only_up_to_96():
     big = synth.build_pe(64, sections=_many_sections(97))
     with pytest.raises(ParseError, match="not sorted"):
         pe.parse_headers(_swap_section_rvas(big, 10, 20))
+
+# --------------------------------------------------------------------------- caps are reported, not silent
+
+
+def _parsed(image, parse, mapped=False):
+    data = image.image if mapped else image.file
+    return parse(data, pe.parse_headers(data), mapped=mapped)
+
+
+def test_complete_walks_are_neither_truncated_nor_unterminated(image):
+    imports = _parsed(image, pe.parse_imports)
+    assert all(not d.thunks.truncated and d.thunks.terminated for d in imports)
+    for parse in (pe.parse_delay_imports, pe.parse_debug, pe.parse_relocations, pe.parse_bound_imports,
+                  pe.parse_certificates):
+        result = _parsed(image, parse)
+        assert isinstance(result, pe.Entries) and not result.truncated, parse.__name__
+    tls = _parsed(image, pe.parse_tls)
+    assert not tls.callbacks.truncated and tls.callbacks.terminated
+    assert pe.Entries((1, 2)) == (1, 2) and pe.Entries() == ()  # still compares as a plain tuple
+
+
+def test_thunk_cap_is_flagged_and_an_exact_fit_is_not(image, monkeypatch):
+    monkeypatch.setattr(pe, "MAX_THUNKS", 1)  # ntdll.dll imports two functions
+    ntdll = _parsed(image, pe.parse_imports)[0]
+    assert len(ntdll.thunks) == 1 and ntdll.thunks.truncated and not ntdll.thunks.terminated
+    monkeypatch.setattr(pe, "MAX_THUNKS", 2)  # the cap ends right at the terminator: nothing is missing
+    ntdll = _parsed(image, pe.parse_imports)[0]
+    assert len(ntdll.thunks) == 2 and not ntdll.thunks.truncated and ntdll.thunks.terminated
+
+
+def test_an_unreadable_lookup_entry_ends_the_walk_without_a_terminator():
+    built = synth.build_pe(64, imports=[("ntdll.dll", ["NtClose"])])
+    headers = pe.parse_headers(built.file)
+    descriptor = pe.parse_imports(built.file, headers, mapped=False)[0]
+    end = headers.rva_to_offset(descriptor.original_first_thunk, mapped=False) + 8
+    reader = SourceReader(_Gapped(built.file, end), len(built.file))  # the terminator slot is unreadable
+    walked = pe.parse_imports(reader, headers, mapped=False)[0].thunks
+    assert len(walked) == 1 and not walked.truncated and not walked.terminated
+
+
+def test_delay_descriptor_cap_is_flagged(monkeypatch):
+    def build(put, image_base):
+        names = [put(name + b"\x00", 1) for name in (b"one.dll", b"two.dll")]
+        entries = b"".join(struct.pack("<IIIIIIII", 1, name, 0, 0, 0, 0, 0, 0) for name in names)
+        return {pe.DIRECTORY_DELAY_IMPORT: (put(entries + bytes(32)), 96)}
+    built = synth.build_pe(64, directories=build)
+    headers = pe.parse_headers(built.file)
+    full = pe.parse_delay_imports(built.file, headers, mapped=False)
+    assert [d.dll_name for d in full] == ["one.dll", "two.dll"] and not full.truncated and full.terminated
+    monkeypatch.setattr(pe, "MAX_IMPORT_DESCRIPTORS", 2)  # exactly at the terminator: complete
+    assert not pe.parse_delay_imports(built.file, headers, mapped=False).truncated
+    monkeypatch.setattr(pe, "MAX_IMPORT_DESCRIPTORS", 1)
+    capped = pe.parse_delay_imports(built.file, headers, mapped=False)
+    assert [d.dll_name for d in capped] == ["one.dll"] and capped.truncated and not capped.terminated
+
+
+@pytest.mark.parametrize("name, parse, count, attribute", [
+    ("MAX_TLS_CALLBACKS", pe.parse_tls, 2, "callbacks"),
+    ("MAX_DEBUG_ENTRIES", pe.parse_debug, 2, None),
+    ("MAX_CERTIFICATES", pe.parse_certificates, 2, None),
+])
+def test_directory_caps_are_flagged(image, monkeypatch, name, parse, count, attribute):
+    def walk():
+        result = _parsed(image, parse)
+        return getattr(result, attribute) if attribute else result
+    monkeypatch.setattr(pe, name, count)  # exactly as many as there are: complete
+    assert len(walk()) == count and not walk().truncated
+    monkeypatch.setattr(pe, name, count - 1)
+    assert len(walk()) == count - 1 and walk().truncated
+
+
+def test_relocation_block_cap_is_flagged(monkeypatch):
+    def build(put, image_base):
+        relocs = struct.pack("<IIHH", 0x1000, 12, 0xA000, 0xA008) * 2 + struct.pack("<II", 0x2000, 3)
+        return {pe.DIRECTORY_BASERELOC: (put(relocs), len(relocs))}
+    built = synth.build_pe(64, directories=build)
+    headers = pe.parse_headers(built.file)
+    assert len(pe.parse_relocations(built.file, headers, mapped=False)) == 2
+    monkeypatch.setattr(pe, "MAX_RELOCATION_BLOCKS", 2)  # only a malformed block follows: not truncated
+    assert not pe.parse_relocations(built.file, headers, mapped=False).truncated
+    monkeypatch.setattr(pe, "MAX_RELOCATION_BLOCKS", 1)
+    capped = pe.parse_relocations(built.file, headers, mapped=False)
+    assert len(capped) == 1 and capped.truncated
+
+
+def test_bound_import_cap_is_flagged(monkeypatch):
+    names = b"a.dll\x00b.dll\x00"
+    entries = [struct.pack("<IHH", 0x1111, 24, 0), struct.pack("<IHH", 0x2222, 30, 0), bytes(8)]
+    built = synth.build_pe(64, directories=lambda put, base: _bound(put, entries, tail=names))
+    headers = pe.parse_headers(built.file)
+    assert [b.module for b in pe.parse_bound_imports(built.file, headers, mapped=False)] == ["a.dll", "b.dll"]
+    monkeypatch.setattr(pe, "MAX_BOUND_IMPORTS", 2)
+    assert not pe.parse_bound_imports(built.file, headers, mapped=False).truncated
+    monkeypatch.setattr(pe, "MAX_BOUND_IMPORTS", 1)
+    capped = pe.parse_bound_imports(built.file, headers, mapped=False)
+    assert [b.module for b in capped] == ["a.dll"] and capped.truncated
+
+
+def test_a_gap_in_the_exception_table_keeps_the_declared_count():
+    entries = 10
+    pdata = struct.pack("<III", 0x1000, 0x1010, 0x1000) * entries
+    built = synth.build_pe(64, directories=lambda put, base: {pe.DIRECTORY_EXCEPTION: (put(pdata), len(pdata))})
+    headers = pe.parse_headers(built.image)
+    full = pe.parse_exceptions(built.image, headers, mapped=True)
+    assert (full.count, full.declared, full.truncated) == (entries, entries, False)
+    gap = full.offset + 12 * 4
+    reader = SourceReader(_Gapped(built.image, gap), len(built.image))
+    cut = pe.parse_exceptions(reader, headers, mapped=True)
+    assert (cut.count, cut.declared, cut.truncated) == (4, entries, False)  # the drop is visible
+
+
+def _export_tables(built):
+    headers = pe.parse_headers(built.file)
+    directory = pe.parse_exports(built.file, headers, mapped=False)
+    return headers, directory
+
+
+def test_every_name_of_an_aliased_ordinal_is_kept():
+    built = synth.build_pe(64, exports={"dll": "alias.dll", "base": 1,
+                                        "functions": [("Alpha", 0x10), ("Beta", 0x20), ("Gamma", 0x30)]})
+    headers, directory = _export_tables(built)
+    data = bytearray(built.file)
+    ordinals = directory.ordinal_table
+    struct.pack_into("<H", data, ordinals + 2, 0)  # Beta (sorted second) names index 0 as well
+    aliased = pe.parse_exports(bytes(data), headers, mapped=False)
+    assert [(e.ordinal, e.name) for e in aliased.exports] == [(1, "Alpha"), (1, "Beta"), (2, None), (3, "Gamma")]
+    assert aliased.exports[0].rva == aliased.exports[1].rva and aliased.skipped_names == 0
+    assert aliased.by_name("Beta").ordinal == 1
+
+
+def test_unreadable_and_out_of_range_export_names_are_counted():
+    built = synth.build_pe(64, exports={"dll": "skip.dll", "base": 1,
+                                        "functions": [("Alpha", 0x10), ("Beta", 0x20), ("Gamma", 0x30)]})
+    headers, directory = _export_tables(built)
+    assert directory.skipped_names == 0
+    data = bytearray(built.file)
+    struct.pack_into("<I", data, directory.name_table, 0x7FFFFFF0)  # Alpha's string is not in the file
+    struct.pack_into("<H", data, directory.ordinal_table + 4, 0x40)  # Gamma's index is out of range
+    damaged = pe.parse_exports(bytes(data), headers, mapped=False)
+    assert damaged.skipped_names == 2 and [e.name for e in damaged.exports] == [None, "Beta", None]
+
+
+def test_dropped_resource_entries_are_counted(monkeypatch):
+    tree = _parsed(synth.build_pe(64, directories=lambda put, base: {
+        pe.DIRECTORY_RESOURCE: (put(_resources()), len(_resources()))}), pe.parse_resources)
+    assert tree.skipped == 0
+    # the root claims 0x200 entries but its entry array runs past the input
+    root = struct.pack("<IIHHHH", 0, 0, 4, 0, 0x100, 0x100)
+    built = synth.build_pe(64, directories=lambda put, base: {pe.DIRECTORY_RESOURCE: (put(root), len(root))})
+    data = built.file[:pe.parse_headers(built.file).rva_to_offset(built.rvas[".rdata"], mapped=False) + 0x40]
+    cut = pe.parse_resources(data, pe.parse_headers(data), mapped=False)
+    assert cut.directories[0][1] == 0 and cut.skipped == 0x200
+    # a subtree below the depth cap and a data entry past the end of the input
+    monkeypatch.setattr(pe, "MAX_RESOURCE_DEPTH", 0)
+    deep = _parsed(synth.build_pe(64, directories=lambda put, base: {
+        pe.DIRECTORY_RESOURCE: (put(_resources()), len(_resources()))}), pe.parse_resources)
+    assert deep.skipped == 1 and deep.data == ()
+    loose = struct.pack("<IIHHHH", 0, 0, 4, 0, 0, 1) + struct.pack("<II", 1, 0x7FFFFF00)
+    far = _parsed(synth.build_pe(64, directories=lambda put, base: {
+        pe.DIRECTORY_RESOURCE: (put(loose), len(loose))}), pe.parse_resources)
+    assert far.skipped == 1 and far.data == ()
+
+
+@pytest.mark.parametrize("image_base", [0x10000000, 0x90000000])
+def test_va_based_delay_name_table_entries_are_vas(image_base):
+    """Old-format (VA-based) delay-load name tables hold VAs, also above 0x80000000 where the ordinal flag lies."""
+    def build(put, _base):
+        dll = put(b"old.dll\x00", 1)
+        hint = put(struct.pack("<H", 0) + b"Fn\x00", 2)
+        lookup = put(struct.pack("<IIII", image_base + hint, 0x80000009, hint, 0))
+        iat = put(bytes(16))
+        delay = struct.pack("<IIIIIIII", 0, image_base + dll, 0, image_base + iat, image_base + lookup, 0, 0, 0)
+        return {pe.DIRECTORY_DELAY_IMPORT: (put(delay + bytes(32)), 64)}
+    built = synth.build_pe(32, directories=build)
+    data = bytearray(built.file)
+    optional = built.nt_offset + 24
+    struct.pack_into("<I", data, optional + 0x1C, image_base)  # ImageBase
+    headers = pe.parse_headers(bytes(data))
+    thunks = pe.parse_delay_imports(bytes(data), headers, mapped=False)[0].thunks
+    assert thunks[0].name == "Fn" and thunks[0].ordinal is None
+    assert thunks[1].ordinal == 9 and thunks[1].name is None
+    assert thunks[2].name is None and thunks[2].ordinal is None  # a bare RVA is not a VA in this format
+
+
+def test_sections_win_over_an_oversized_size_of_headers():
+    built = synth.build_pe(64, sections=[CODE])
+    data = bytearray(built.file)
+    headers = pe.parse_headers(bytes(data))
+    text = headers.sections[0]
+    struct.pack_into("<I", data, headers.optional_offset + 0x3C, text.virtual_address + 0x1000)  # SizeOfHeaders
+    wide = pe.parse_headers(bytes(data))
+    assert wide.size_of_headers > text.virtual_address
+    assert wide.rva_to_offset(text.virtual_address + 0x10, mapped=False) == text.raw_offset + 0x10
+    assert wide.rva_to_offset(0x10, mapped=False) == 0x10  # below every section: the headers
+    gap = text.virtual_address + 0xF00  # past .text's raw data but below SizeOfHeaders: not file-backed
+    assert wide.rva_to_offset(gap, mapped=False) is None

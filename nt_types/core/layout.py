@@ -124,7 +124,9 @@ def parse_path(path: str) -> List[Tuple[str, Tuple[int, ...]]]:
         match = _PATH_PART.fullmatch(part)
         if match is None:
             raise ParseError(f"invalid member path {path!r}")
-        indexes = tuple(int(i, 0) for i in _INDEX.findall(match.group("index")))
+        # decimal unless 0x-prefixed: int(i, 0) would reject a decimal with leading zeros ("[01]")
+        indexes = tuple(int(i, 16) if i[:2].lower() == "0x" else int(i, 10)
+                        for i in _INDEX.findall(match.group("index")))
         result.append((match.group("name"), indexes))
     return result
 
