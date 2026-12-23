@@ -1066,11 +1066,16 @@ def _string_at(bv, address: int) -> Optional[str]:
 
 
 def _ansi_string_name(bv, address: int, bitness: int) -> Optional[str]:
-    """The text of a constant ``ANSI_STRING`` (``LdrGetProcedureAddress``'s name argument)."""
+    """The text of a constant ``ANSI_STRING`` (``LdrGetProcedureAddress``'s name argument).
+
+    ``None`` when the structure or its buffer cannot be read; ``""`` when its ``Length`` is 0.
+    """
     raw = _read_or_empty(bv, address, 16)
     if len(raw) < (16 if bitness == 64 else 8):
         return None
     length = int.from_bytes(raw[0:2], "little")
+    if length == 0:
+        return ""
     buffer = int.from_bytes(raw[8:16], "little") if bitness == 64 else int.from_bytes(raw[4:8], "little")
     text = _string_at(bv, buffer)
     return text[:length] if text else None
@@ -1229,16 +1234,27 @@ def _type_resolver_call(bv, func, il, following: Sequence[object], bitness: int,
                                                       "(a stack string or a computed name); not typed")
         return
     pointer &= (1 << bitness) - 1  # MLIL sign-extends constants: an upper-half address arrives negative
+    # a high word of zero makes it an ordinal: a plain integer (not a pointer operand) is one even where a view
+    # based at 0 has readable bytes; a pointer operand is read as a name first (a string low in such a view)
+    ordinal = callee == "GetProcAddress" and pointer < 0x10000
+    if ordinal and _operation_name(params[position]).endswith("_CONST"):
+        _unresolved(summary, "ordinal_names", f"{address:#x} {callee}: by ordinal {pointer}; not typed")
+        return
     if callee != "GetProcAddress" and pointer == 0:  # Name NULL: the Ordinal argument names the export
         _unresolved(summary, "ordinal_names", f"{address:#x} {callee}: by ordinal; not typed")
         return
     export = _string_at(bv, pointer) if callee == "GetProcAddress" else _ansi_string_name(bv, pointer, bitness)
+    if export == "":  # an ANSI_STRING with Length 0: the loader looks the export up by the Ordinal argument
+        ordinal = _pointer_constant(params[2]) if len(params) > 2 else None
+        which = f" {ordinal & 0xFFFFFFFF}" if ordinal else ""
+        _unresolved(summary, "ordinal_names", f"{address:#x} {callee}: empty name, by ordinal{which}; not typed")
+        return
     canonical = prototypes.resolve(export or "")
     if canonical is None:
         if export:
             _unresolved(summary, "unknown_exports", f"{address:#x} {callee}(\"{export}\"): no bundled prototype; "
                                                     "not typed")
-        elif callee == "GetProcAddress" and pointer < 0x10000:  # a high word of zero makes it an ordinal
+        elif ordinal:  # a pointer operand with no name there: still an ordinal
             _unresolved(summary, "ordinal_names", f"{address:#x} {callee}: by ordinal {pointer}; not typed")
         elif not forwarder:
             _unresolved(summary, "nonconstant_names", f"{address:#x} {callee}: the name at {pointer:#x} is not "

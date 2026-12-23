@@ -147,9 +147,10 @@ creates the import and export symbols the prototype pass works from.
 - Each command is one undo step and shows a report (or a message for one-line
   results). The prototype report lists refusals, kept types and untyped
   results before the typed ones; when it has more than 200 detail lines it
-  shows the first 200 and writes all of them to the log; **Remove PEB/TEB Annotations** strips the plugin's comment lines and
-  tags from functions again (the note on the KUSER_SHARED_DATA placeholder
-  segment stays).
+  shows the first 200 and writes all of them to the log.
+  **Remove PEB/TEB Annotations** strips the plugin's comment lines and tags
+  from functions again (the note on the KUSER_SHARED_DATA placeholder segment
+  stays).
 
 ## Commands
 

@@ -67,6 +67,14 @@ def test_ansi_string_name_rejects_short_or_empty_structures():
     assert A._ansi_string_name(view, 0x1000, 64) is None
 
 
+@pytest.mark.parametrize("buffer", [0, 0x1010])
+def test_ansi_string_name_with_length_0_is_empty_not_unreadable(buffer):
+    view = bn.BinaryView(b"\x00" * 0x20, start=0x1000)
+    view._write(0x1010, b"NtClose\x00")
+    view._write(0x1000, struct.pack("<HHIQ", 0, 8, 0, buffer))
+    assert A._ansi_string_name(view, 0x1000, 64) == ""
+
+
 # --------------------------------------------------------------------------- constants
 
 

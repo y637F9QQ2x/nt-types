@@ -139,9 +139,13 @@ KERNEL_MODULES = frozenset({"ntoskrnl.exe", "ntkrnlpa.exe", "ntkrnlmp.exe", "ntk
 _MAGIC: Mapping[int, int] = MappingProxyType({0x10B: 32, 0x20B: 64})
 _DIRECTORIES_AT: Mapping[int, int] = MappingProxyType({32: 0x60, 64: 0x70})
 _MACHINE_AMD64 = 0x8664
-#: ``.pdata`` entry size per machine: x64 ``RUNTIME_FUNCTION`` (12 bytes), ARM64 and ARM64EC
-#: ``IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY`` (8 bytes).  Other machines are not typed.
+#: ``.pdata`` entry size per machine: x64 ``RUNTIME_FUNCTION`` (12 bytes), ARM64 and the ARM64EC
+#: machine value 0xA641 ``IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY`` (8 bytes).  Other machines are not typed.
+#: A linked ARM64EC image says AMD64 (0x8664) in its file header; :func:`parse_exceptions` tells it apart
+#: by the ``CHPEMetadataPointer`` of its load configuration and uses 8-byte entries for it too.
 EXCEPTION_ENTRY_SIZES: Mapping[int, int] = MappingProxyType({_MACHINE_AMD64: 12, 0xAA64: 8, 0xA641: 8})
+#: Offset of ``IMAGE_LOAD_CONFIG_DIRECTORY64.CHPEMetadataPointer`` (winnt.h).
+_CHPE_METADATA_AT64 = 0xC8
 _RSDS = 0x53445352
 _DEBUG_TYPE_CODEVIEW = 2
 
@@ -844,10 +848,32 @@ def parse_debug(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Tuple[
     return Entries(entries, truncated=truncated and len(entries) == MAX_DEBUG_ENTRIES)
 
 
+def _is_arm64ec(reader: ByteReader, headers: PeHeaders, mapped: bool) -> bool:
+    """True for a PE32+ image whose load configuration covers and sets ``CHPEMetadataPointer`` (ARM64EC).
+
+    An absent, unreadable or too-short load configuration means "not ARM64EC": the exception table is
+    still typed (as x64) rather than failing with the load configuration's problem.
+    """
+    if headers.bitness != 64:
+        return False
+    try:
+        found = _directory(reader, headers, DIRECTORY_LOAD_CONFIG, mapped, "load configuration", 4)
+    except ParseError:
+        return False
+    if found is None:
+        return False
+    offset = found[0]
+    if reader.u32(offset) < _CHPE_METADATA_AT64 + 8 or not reader.has(offset + _CHPE_METADATA_AT64, 8):
+        return False
+    return reader.uint(offset + _CHPE_METADATA_AT64, 8) != 0
+
+
 def parse_exceptions(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> Optional[ExceptionTable]:
     """The ``.pdata`` table: 12-byte x64 ``RUNTIME_FUNCTION`` entries, or 8-byte
     ``IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY`` entries for ARM64 and ARM64EC (``None`` for other machines,
-    see :data:`EXCEPTION_ENTRY_SIZES`).
+    see :data:`EXCEPTION_ENTRY_SIZES`).  An AMD64 image whose load configuration has a non-zero
+    ``CHPEMetadataPointer`` is ARM64EC (see :func:`_is_arm64ec`): its exception directory holds the ARM64
+    entries (the x64 ones are in the CHPE metadata's extra table).
 
     ``declared`` is the number of entries the directory ``Size`` gives;
     ``count`` is smaller when part of the table is unreadable (a dump with a
@@ -858,6 +884,8 @@ def parse_exceptions(data: ImageInput, headers: PeHeaders, *, mapped: bool) -> O
     width = EXCEPTION_ENTRY_SIZES.get(headers.machine)
     if width is None:
         return None
+    if headers.machine == _MACHINE_AMD64 and _is_arm64ec(reader, headers, mapped):
+        width = 8
     found = _directory(reader, headers, DIRECTORY_EXCEPTION, mapped, "exception directory", width)
     if found is None:
         return None

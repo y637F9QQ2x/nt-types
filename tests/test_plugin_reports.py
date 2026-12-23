@@ -77,6 +77,39 @@ def test_untyped_resolver_calls_are_counted_with_a_reason_each():
     assert resolved.details == [] and resolved.kept_details == []
 
 
+def test_getprocaddress_ordinal_is_not_read_as_a_string_in_a_view_based_at_0():
+    view = bn.BinaryView(b"\x00" * 0x200, start=0, arch="x86_64")
+    view.symbols.append(bn.Symbol(bn.SymbolType.ImportAddressSymbol, 0x190, "GetProcAddress"))
+    view._write(0x73, b"NtClose\x00")  # an export with a bundled prototype where ordinal 115 points
+    view._write(0x40, b"Foo\x00")
+    func = view.add_fake_function(0x100, [(0x100, b"\x90" * 4)], name="loader", user_name=True)
+    func.mlil = SimpleNamespace(instructions=[_call(0x100, 0x190, _op("MLIL_CONST", constant=0x73)),
+                                              _call(0x104, 0x190, _op("MLIL_CONST", constant=0x40)),
+                                              _call(0x108, 0x190, _op("MLIL_CONST_PTR", constant=0x40))])
+    resolved = A.type_resolved_pointers(view, view.functions, 64)
+    assert (resolved.calls, resolved.typed) == (0, 0)
+    assert (resolved.ordinal_names, resolved.unknown_exports) == (2, 1)
+    assert resolved.unresolved_details == ["0x100 GetProcAddress: by ordinal 115; not typed",
+                                           "0x104 GetProcAddress: by ordinal 64; not typed",
+                                           "0x108 GetProcAddress(\"Foo\"): no bundled prototype; not typed"]
+
+
+def test_ldr_resolver_with_an_empty_ansi_name_is_by_ordinal():
+    view = _resolver_view()
+    view._write(0x1070, struct.pack("<HHIQ", 0, 0, 0, 0))  # ANSI_STRING: Length 0, Buffer NULL
+    view._write(0x1080, struct.pack("<HHIQ", 0, 8, 0, 0x1050))  # Length 0, a readable buffer
+    func = view.add_fake_function(0x1000, [(0x1000, b"\x90" * 4)], name="loader", user_name=True)
+    out = _op("MLIL_ADDRESS_OF", src="var_8")
+    func.mlil = SimpleNamespace(instructions=[
+        _call(0x1000, 0x1098, _op("MLIL_CONST_PTR", constant=0x1070), extra=(_op("MLIL_CONST", constant=7), out)),
+        _call(0x1004, 0x1098, _op("MLIL_CONST_PTR", constant=0x1080), extra=(_op("MLIL_VAR", src="ord"), out)),
+    ])
+    resolved = A.type_resolved_pointers(view, view.functions, 64)
+    assert (resolved.calls, resolved.nonconstant_names, resolved.ordinal_names) == (0, 0, 2)
+    assert resolved.unresolved_details == ["0x1000 LdrGetProcedureAddress: empty name, by ordinal 7; not typed",
+                                           "0x1004 LdrGetProcedureAddress: empty name, by ordinal; not typed"]
+
+
 def test_a_wrapper_named_like_the_resolver_is_not_counted():
     view = _resolver_view()
     wrapper = view.add_fake_function(0x1000, [(0x1000, b"\x90" * 4)], name="GetProcAddressStub", user_name=True)
@@ -236,6 +269,22 @@ def test_arm64_exception_directory_is_typed_with_8_byte_entries(machine):
     assert not any("IMAGE_RUNTIME_FUNCTION_ENTRY[" in d for d in summary.defined)
     assert "IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY" in view.types
     assert not [w for w in summary.warnings if w.startswith("exception directory")]
+
+
+def test_arm64ec_image_with_an_amd64_header_is_typed_with_8_byte_entries():
+    blob = struct.pack("<IIII", 0x1000, 0x00200001, 0x1040, 0x00400001)
+
+    def directories(put, base):
+        config = bytearray(0x140)
+        struct.pack_into("<I", config, 0, 0x140)
+        struct.pack_into("<Q", config, 0xC8, base + 0x5000)  # CHPEMetadataPointer: an ARM64EC image
+        return {pe.DIRECTORY_EXCEPTION: (put(blob), len(blob)), pe.DIRECTORY_LOAD_CONFIG: (put(bytes(config), 8),
+                                                                                           0x140)}
+    built = synth.build_pe(64, directories=directories)
+    assert pe.parse_headers(built.image).machine == 0x8664
+    _view_, summary = _pe_summary(built)
+    assert any(d.endswith("IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY[2]") for d in summary.defined)
+    assert not any("IMAGE_RUNTIME_FUNCTION_ENTRY[" in d for d in summary.defined)
 
 
 def test_arm64_exception_directory_with_an_unreadable_tail_warns(monkeypatch):

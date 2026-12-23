@@ -719,6 +719,40 @@ def test_x64_exception_table_keeps_12_byte_entries_and_other_machines_none():
         assert pe.parse_exceptions(other.file, pe.parse_headers(other.file), mapped=False) is None
 
 
+def _arm64ec_pe(chpe, config_size=0x140, entries=4, load_config=None):
+    """An AMD64-headed image (as a linked ARM64EC image is) with 8-byte .pdata entries and a load config."""
+    blob = b"".join(struct.pack("<II", 0x1000 + 0x10 * i, 0x00200001 | (i << 2)) for i in range(entries))
+
+    def directories(put, base):
+        config = bytearray(0x140)
+        struct.pack_into("<I", config, 0, config_size)
+        struct.pack_into("<Q", config, 0xC8, chpe)
+        found = load_config if load_config is not None else (put(bytes(config), 8), 0x140)
+        return {pe.DIRECTORY_EXCEPTION: (put(blob), len(blob)), pe.DIRECTORY_LOAD_CONFIG: found}
+    return synth.build_pe(64, directories=directories)
+
+
+@pytest.mark.parametrize("mapped", [False, True])
+def test_arm64ec_image_with_an_amd64_header_has_8_byte_entries(mapped):
+    built = _arm64ec_pe(0x180005000)
+    data = built.image if mapped else built.file
+    headers = pe.parse_headers(data)
+    assert headers.machine == 0x8664
+    table = pe.parse_exceptions(data, headers, mapped=mapped)
+    assert (table.count, table.declared, table.entry_size) == (4, 4, 8)
+
+
+@pytest.mark.parametrize("chpe, config_size, load_config", [
+    (0, 0x140, None),  # no CHPE metadata: a plain x64 image
+    (0x180005000, 0xC8, None),  # the Size does not cover CHPEMetadataPointer
+    (0x180005000, 0x140, (0x7FFF0000, 0x140)),  # the load configuration is not backed by the input
+])
+def test_amd64_image_without_chpe_metadata_keeps_12_byte_entries(chpe, config_size, load_config):
+    built = _arm64ec_pe(chpe, config_size, entries=3, load_config=load_config)  # 24 bytes: two x64 entries
+    table = pe.parse_exceptions(built.file, pe.parse_headers(built.file), mapped=False)
+    assert (table.count, table.entry_size) == (2, 12)
+
+
 def test_arm64_exception_directory_not_backed_by_the_input():
     built = _pdata_pe(0xAA64, 2)
     headers = pe.parse_headers(built.file)
