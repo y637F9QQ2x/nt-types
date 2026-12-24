@@ -15,7 +15,7 @@ Ninja build 10601 or later with Python 3 and no other packages.
 
 ## Usage
 
-All commands are in the `Plugins > NT Types` menu. A typical order:
+All commands are in the `Plugins > NT Types` menu. A typical workflow:
 
 1. Run Apply ntdll Prototypes. For code that targets an older Windows release,
    set NT Types > Windows build (`nt_types.windowsBuild`) to that build before
@@ -45,11 +45,12 @@ There are 32-bit and 64-bit versions, named with their bitness (`PEB32`,
 `PS_ATTRIBUTE_LIST`, `PS_CREATE_INFO`, `PROCESS_BASIC_INFORMATION`,
 `SECURITY_DESCRIPTOR`, `TOKEN_GROUPS` and others. `KUSER_SHARED_DATA`,
 `API_SET_NAMESPACE`, `SID`, `ACL`, `TOKEN_PRIVILEGES`,
-`FILE_BASIC_INFORMATION`, `OSVERSIONINFOEXW` and the PE structures (`IMAGE_*`
-headers, thunks, TLS, load configuration, debug and CodeView, exception (x64,
-and ARM64/ARM64EC `IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY`), relocation, resource,
-delay-load, bound-import, CLR and certificate entries) have one definition
-each.
+`FILE_BASIC_INFORMATION` and `OSVERSIONINFOEXW` have one definition each. The
+PE structures (`IMAGE_*` headers, thunks, TLS, load configuration, debug and
+CodeView, exception (x64, and ARM64/ARM64EC
+`IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY`), relocation, resource, delay-load,
+bound-import, CLR and certificate entries) are defined too, with the headers,
+thunk, TLS and load-configuration structures in 32-bit and 64-bit versions.
 
 PEB/TEB pointer members point at the real structures (`FastPebLock`,
 `LoaderLock`, `ApiSetMap`, `TlsBitmap`, `ExceptionList`, `ActiveFrame`,
@@ -161,7 +162,7 @@ global is named `p<Export>` unless it has a name). Variables you typed are
 kept unless `nt_types.overwriteVariables` is set, and globals with a
 function-pointer type unless `nt_types.overwritePrototypes` is set; a re-run
 counts what is already typed as up to date. The report counts the resolver
-calls it does not type, with a line each: a name that is not a constant string
+calls that are not typed, with a line each: a name that is not a constant string
 (a stack string or a computed name), a name given by ordinal, or an export
 without a bundled prototype.
 
@@ -174,11 +175,10 @@ values it shows are not real.
 ### PE headers
 
 PE headers can be typed at any address, laid out as a memory image or as a
-file. A bounds-checked parser that reads on demand
-parses the headers and every data directory (gaps in a memory dump only lose
-what is really missing), and the plugin types them, the name strings included.
-Import address table slots, exports and TLS callbacks get symbols (in the file
-layout, at their file offsets).
+file. A bounds-checked parser reads the headers and every data directory on
+demand (gaps in a memory dump only lose what is really missing); the plugin
+types them, the name strings included. Import address table slots, exports and
+TLS callbacks get symbols (in the file layout, at their file offsets).
 
 ### Undo and reports
 
@@ -269,28 +269,42 @@ We are grateful to the authors of the sources and related tools below:
   documentation are where these structures and values are defined; only the
   facts needed for interoperability are recorded here.
 - [Binary Ninja](https://binary.ninja) (Vector 35) ships Windows types of its
-  own. As checked with build 6.0.10905, the platform types of `windows-x86`
+  own. As checked with build 6.0.10905: the platform types of `windows-x86`
   and `windows-x86_64` define the PEB, TEB, loader-data, process-parameter,
   `KUSER_SHARED_DATA`, `NT_TIB` and `CONTEXT` structures, `PROCESSINFOCLASS`,
   `THREADINFOCLASS` and `IMAGE_*` structures, and those of
-  `windows-kernel-x86_64` include `KPCR`. The bundled ntdll.dll type libraries
-  hold prototypes for about 1,200 ntdll functions (1,195 in the x86_64
-  library, 1,182 in the x86 one), native API calls such as
-  `NtQueryInformationProcess` and `NtAllocateVirtualMemory` among them. The
+  `windows-kernel-x86_64` include `KPCR`; the bundled ntdll.dll type
+  libraries hold prototypes for about 1,200 ntdll functions (1,195 in the
+  x86_64 library, 1,182 in the x86 one), native API calls such as
+  `NtQueryInformationProcess` and `NtAllocateVirtualMemory` among them; the
   `windows-x86` and `windows-x86_64` platforms type the FS (x86) or GS (x64)
   base register as a pointer to the `TEB`, so the decompiler shows accesses
-  such as `gsbase->ProcessEnvironmentBlock->ProcessHeap`. The PE view types
-  the headers and data directories (import, export, TLS, load configuration
-  and others) of the image it opens. This extension keeps an import that
-  already has a function-pointer type, for example from a type library,
-  unless `nt_types.overwritePrototypes` is set.
+  such as `gsbase->ProcessEnvironmentBlock->ProcessHeap`; and the PE view
+  types the headers and data directories (import, export, TLS, load
+  configuration and others) of the image it opens. This extension keeps an
+  import that already has a function-pointer type, for example from a type
+  library, unless `nt_types.overwritePrototypes` is set. It defines a Windows
+  type name the prototypes use only when neither the view nor its platform
+  has it, or when the platform's definition is smaller than the bundled one
+  (the report lists each such case), and its `PEB`, `TEB`, ... aliases only
+  when neither the view nor its platform has the name.
 
-  Next to Binary Ninja's own types, this extension adds the structures under
-  names that carry their bitness (`PEB32`, `PEB64`, `TEB32` and others), the
-  layouts of five older builds, the ntdll prototypes, the FS/GS annotation,
-  the `KUSER_SHARED_DATA` placeholder segment and PE header typing at any
-  address, as described under Features. On x64, 853 of the 1,502 exports it
-  has prototypes for are also named in Binary Ninja's ntdll.dll type library.
+  What this extension adds next to Binary Ninja's own types: its structures
+  under names that carry their bitness (`PEB32`, `PEB64`, `TEB32`, ...), in
+  the Windows 11 24H2 layout checked member by member against data from the
+  public symbols, with the PEB, TEB, loader, process-parameter, KPCR and
+  `KUSER_SHARED_DATA` structures also in the layouts of five older builds
+  (Windows 7 SP1, 8.1, 10 1507, 10 1809 and 11 22H2, chosen with
+  `nt_types.windowsBuild`), and further structures such as
+  `API_SET_NAMESPACE`, `LDR_DDAG_NODE` and `PS_ATTRIBUTE_LIST`; prototypes
+  for about 1,500 ntdll exports and their `Zw*` aliases (on x64, 853 of the
+  1,502 exports it has prototypes for are also named in Binary Ninja's
+  ntdll.dll type library); a comment and a tag at each FS/GS access that
+  names the TEB member, or the KPCR member in kernel-mode images, and types
+  for the variables that receive the PEB and similar pointers (pointers to
+  its own structures); `KUSER_SHARED_DATA` typed at its fixed address, with
+  a zero-filled placeholder segment when the view has none there; and PE
+  header types at any address, for example in a memory dump.
 - [binjaextras](https://github.com/xorhex/binjaextras) by xorhex (MIT), listed
   in the Extension Manager, applies an API's prototype from Binary Ninja's
   type libraries to a function that is renamed to that API, and with its
@@ -310,9 +324,12 @@ We are grateful to the authors of the sources and related tools below:
   and win32u.dll files you give it, and [API Typer](https://github.com/y637F9QQ2x/api-typer)
   ("Name and type runtime-resolved APIs automatically") names and types the
   API pointers that a binary resolves at run time with `GetProcAddress`-style
-  calls, with prototypes from the platform's type libraries. Features
-  describes how this extension handles direct system calls and resolved
-  pointers.
+  calls, with prototypes from the platform's type libraries. In this
+  extension, direct system-call stubs are commented and tagged with their
+  service number (and the Windows 11 24H2 name when `nt_types.syscallTable`
+  is `24h2`), and `GetProcAddress` and `LdrGetProcedureAddress` results are
+  typed when the export name is a constant that has a bundled ntdll
+  prototype.
 
 No code from these projects is used; this implementation follows the public
 Windows documentation, the Windows SDK headers and Microsoft's public symbols.
