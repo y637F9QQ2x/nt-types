@@ -102,7 +102,7 @@ def test_version(manifest):
     from nt_types import __version__
 
     version = manifest["version"]
-    assert version == "1.1.4" == __version__
+    assert version == "1.1.5" == __version__
     assert VERSION_RE.match(version) and SERVER_VERSION_RE.match(version)
     assert len(version) <= 16
 
