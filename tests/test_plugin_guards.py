@@ -387,7 +387,7 @@ def _export_address_table(built, image):
     return parse_exports(reader, image, mapped=False).address_table  # a file offset in the file layout
 
 
-# --------------------------------------------------------------------------- PE header and resolver edge cases
+# --------------------------------------------------------------------------- PE header, resolver and access-annotation edge cases
 
 
 def _two_codeview_entries(put, base):
