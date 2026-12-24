@@ -35,22 +35,23 @@ creates the import and export symbols the prototype pass works from.
 
 ### Structures
 
-There are 32-bit and 64-bit versions, named with their bitness (`PEB32`,
-`PEB64` and so on), of `PEB`, `TEB`, `PEB_LDR_DATA`, `LDR_DATA_TABLE_ENTRY`
+`PEB`, `TEB`, `PEB_LDR_DATA`, `LDR_DATA_TABLE_ENTRY`
 (with offset pointers for the three link orders),
 `RTL_USER_PROCESS_PARAMETERS`, `KPCR`/`KPRCB` (the processor block up to
 `ProcessorState`), `CONTEXT`, `EXCEPTION_RECORD`, `EXCEPTION_POINTERS`,
 `EXCEPTION_REGISTRATION_RECORD`, `RTL_CRITICAL_SECTION`, `RTL_SRWLOCK`,
 `RTL_BITMAP`, `TEB_ACTIVE_FRAME`, `LDR_DDAG_NODE`, `INITIAL_TEB`,
 `PS_ATTRIBUTE_LIST`, `PS_CREATE_INFO`, `PROCESS_BASIC_INFORMATION`,
-`SECURITY_DESCRIPTOR`, `TOKEN_GROUPS` and others. `KUSER_SHARED_DATA`,
+`SECURITY_DESCRIPTOR`, `TOKEN_GROUPS` and others come in 32-bit and 64-bit
+versions named with their bitness (`PEB32`, `PEB64` and so on). `KUSER_SHARED_DATA`,
 `API_SET_NAMESPACE`, `SID`, `ACL`, `TOKEN_PRIVILEGES`,
 `FILE_BASIC_INFORMATION` and `OSVERSIONINFOEXW` have one definition each. The
 PE structures (`IMAGE_*` headers, thunks, TLS, load configuration, debug and
 CodeView, exception (x64, and ARM64/ARM64EC
 `IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY`), relocation, resource, delay-load,
-bound-import, CLR and certificate entries) are defined too, with the headers,
-thunk, TLS and load-configuration structures in 32-bit and 64-bit versions.
+bound-import, CLR and certificate entries) are defined too, with the optional
+header, NT headers, thunk, TLS and load-configuration structures in 32-bit and
+64-bit versions.
 
 PEB/TEB pointer members point at the real structures (`FastPebLock`,
 `LoaderLock`, `ApiSetMap`, `TlsBitmap`, `ExceptionList`, `ActiveFrame`,
