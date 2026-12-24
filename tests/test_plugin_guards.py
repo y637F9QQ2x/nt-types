@@ -354,7 +354,7 @@ def test_file_layout_symbols_sit_at_file_offsets():
     image = parse_headers(SourceReader(lambda o, n: built.file[o:o + n], len(built.file)))
     rva = built.export_rvas["f"]
     offset = image.rva_to_offset(rva, mapped=False)
-    assert offset != rva and offset == 0x200  # the case from the review: RVA 0x1000, file offset 0x200
+    assert offset != rva and offset == 0x200  # file-layout case: RVA 0x1000, file offset 0x200
     view = bn.BinaryView(built.file, start=0x5000, view_type="Raw")
     summary = A.apply_pe_headers(view, 0x5000, mapped=False)
     functions = {s.name: s.address for s in view.user_symbols.values() if s.type == bn.SymbolType.FunctionSymbol}
@@ -387,7 +387,7 @@ def _export_address_table(built, image):
     return parse_exports(reader, image, mapped=False).address_table  # a file offset in the file layout
 
 
-# --------------------------------------------------------------------------- review regressions
+# --------------------------------------------------------------------------- PE header and resolver edge cases
 
 
 def _two_codeview_entries(put, base):
